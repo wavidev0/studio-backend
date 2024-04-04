@@ -8,7 +8,13 @@ const storage = require("../../middleware/multer");
 const upload = multer({
   storage,
 });
-route.get("/", serviceController.getAll);
-route.post("/create", upload.single("image"), serviceController.create);
+
+const checkAccess = require('../../middleware/checkAccess')
+
+
+route.get("/",checkAccess(), serviceController.getAll);
+route.post("/create", upload.single("image"), checkAccess(),serviceController.create);
+route.patch("/update", upload.single("image"),checkAccess(), serviceController.update);
+route.patch("/delete",checkAccess(), serviceController.delete);
 
 module.exports = route;

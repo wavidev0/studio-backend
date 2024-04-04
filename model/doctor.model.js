@@ -1,56 +1,84 @@
-const mongoose = require('mongoose')
+const mongoose = require("mongoose");
+const { DOCTOR_PAYMENT_TYPE, DOCTOR_TYPE } = require("../types/constant");
 
-const doctorSchema = new mongoose.Schema({
-  uniqueId: {
-    type: Number,
-    default: null,
-  },
-
-  name: { type: String, default: "" },
-  image: { type: String, default: "" },
-  email: { type: String, default: "" },
-  password: String,
-  age: { type: Number },
-  mobile: { type: String, default: "" },
-  gender: { type: String, default: "" },
-  dob: { type: String, default: "" },
-
-  isBlock: { type: Boolean, default: false },
-  fcmToken: { type: String, default: null },
-  isDelete: { type: Boolean, default: false },
-
-  latitude: { type: String, default: "" },
-  longitude: { type: String, default: "" },
-  country: { type: String, default: "" },
-
-  bookingCount: { type: Number, default: null },
-  wallet: { type: Number, default: null },
-
-  service: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Service",
+const doctorSchema = new mongoose.Schema(
+  {
+    uniqueId: {
+      type: Number,
+      default: null,
     },
-  ],
 
-  designation: { type: String, default: "" },
-  degree: [{ type: String, default: "" }],
-  language: [{ type: String, default: "" }],
-  experience: { type: Number, default: null },
-  charge: { type: Number, default: null },
-  type: { type: Number, default: null }, //offline online both
+    name: { type: String, default: "" },
+    image: { type: String, default: "" },
+    email: { type: String, default: "" },
+    password: String,
+    age: { type: Number },
+    mobile: { type: String, default: "" },
+    gender: { type: String, default: "" },
+    dob: { type: String, default: "" },
 
-  clinicName: { type: String, default: "" },
-  address: { type: String, default: "" },
-  locationCoordinates: {
+    isBlock: { type: Boolean, default: false },
+    fcmToken: { type: String, default: null },
+    isDelete: { type: Boolean, default: false },
+
+    bookingCount: { type: Number, default: 0 },
+    currentBookingCount: { type: Number, default: 0 },
+    wallet: { type: Number, default: 0 },
+    totalWallet: { type: Number, default: 0 },
+
+    service: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Service",
+      },
+    ],
+
+    charge: { type: Number, default: 0 },
+    commission:{type: Number, default: 0},
+    designation: { type: String, default: "" },
+    degree: [{ type: String, default: "" }],
+    language: [{ type: String, default: "" }],
+    experience: { type: Number, default: null },
+    type: { type: Number, default: 3 ,enum:DOCTOR_TYPE}, //offline online both
+
     latitude: { type: String, default: "" },
     longitude: { type: String, default: "" },
+    country: { type: String, default: "" },
+    clinicName: { type: String, default: "" },
+    address: { type: String, default: "" },
+
+    awards: [{ type: String, default: "" }],
+    yourSelf: { type: String, default: "" },
+    education: { type: String, default: "" },
+    experienceDetails: { type: String, default: "" },
+
+    reviewCount: { type: Number, default: 0 },
+    rating: { type: Number, default: 0 },
+
+    schedule: [
+      {
+        day: { type: String, default: "" },
+        startTime: { type: String, default: "" },
+        endTime: { type: String, default: "" },
+        breakStartTime: { type: String, default: "" },
+        breakEndTime: { type: String, default: "" },
+        time: { type: Number, default: 15 },
+      },
+    ],
+
+    paymentType: { type: Number, default: 0, enum: DOCTOR_PAYMENT_TYPE },
+    bankDetails: {
+      bankName: { type: String, default: "" },
+      accountNumber: { type: String, default: "" },
+      IFSCCode: { type: String, default: "" },
+      branchName: { type: String, default: "" },
+    },
+    upiId: { type: String, default: "" },
   },
+  {
+    timestamps: true,
+    versionKey: false,
+  }
+);
 
-  awards: [{ type: String, default: "" }],
-  yourSelf: { type: String, default: "" },
-  education: { type: String, default: "" },
-  experienceDetails: { type: String, default: "" },
-});
-
-module.exports = mongoose.model("Doctor",doctorSchema)
+module.exports = mongoose.model("Doctor", doctorSchema);

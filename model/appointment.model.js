@@ -1,0 +1,78 @@
+const mongoose = require("mongoose");
+const {
+  CANCEL_BY,
+  PAYMENT_STATUS,
+  PAYMENT_GATEWAY,
+  APPOINTMENT_STATUS,
+} = require("../types/constant");
+
+const appointmentSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+
+    doctor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Doctor",
+    },
+
+    service: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Service",
+    },
+
+    time: { type: String, default: "" },
+
+    status: {
+      type: Number,
+      enum: APPOINTMENT_STATUS,
+      default: 1,
+    },
+
+    appointmentId: { type: String, unique: true },
+
+    date: {
+      type: String,
+      default: "",
+    },
+
+    isReviewed: { type: Boolean, default: false },
+
+    paymentStatus: { type: Number, default: 1, enum: PAYMENT_STATUS }, // 0 for pending 1 for paid
+
+    paymentGateway: { type: Number, default: null, enum: PAYMENT_GATEWAY },
+
+    duration: { type: Number, default: 0 },
+
+    amount: { type: Number, default: 0 },
+    tax: { type: Number, default: 0 },
+    withoutTax: { type: Number, default: 0 },
+
+    adminEarning: { type: Number, default: 0 },
+    adminCommissionPercent: { type: Number, default: 0 },
+
+    doctorEarning: { type: Number, default: 0 },
+
+    isSettle: { type: Boolean, default: false },
+
+    cancel: {
+      reason: String,
+      person: {
+        type: String,
+        enum: CANCEL_BY,
+      },
+      time: String,
+      date: String,
+    },
+    checkInTime: String,
+    checkOutTime: String,
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+  }
+);
+
+module.exports = mongoose.model("appointment", appointmentSchema);

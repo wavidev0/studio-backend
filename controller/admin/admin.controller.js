@@ -29,7 +29,7 @@ exports.createAdmin = async (req, res) => {
     return res.status(200).json({
       status: true,
       message: "Admin Created Successfully!!",
-      admin,
+      data:admin,
     });
   } catch (error) {
     console.log(error);
@@ -77,7 +77,7 @@ exports.adminLogin = async (req, res) => {
         return res.status(200).json({
           status: true,
           message: "Admin Login Successfully!!",
-          token,
+          data:token,
         });
       } else {
         return res
@@ -107,7 +107,7 @@ exports.getProfile = async (req, res) => {
         .status(200)
         .json({ status: false, message: "Admin does not Exist" });
     }
-    return res.status(200).json({ status: true, message: "success", admin });
+    return res.status(200).json({ status: true, message: "success", data:admin });
   } catch (error) {
     console.log(error);
     return res

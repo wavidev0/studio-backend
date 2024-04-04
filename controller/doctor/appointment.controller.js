@@ -1,0 +1,446 @@
+const Appointment = require("../../model/appointment.model");
+const Doctor = require("../../model/doctor.model");
+const Setting = require("../../model/setting.model");
+const User = require("../../model/user.model");
+const Service = require("../../model/service.model");
+const Holiday = require("../../model/doctorHoliday.model");
+const DoctorBusy = require("../../model/doctorBusy.model");
+const Wallet = require("../../model/userWallet.model");
+const moment = require("moment");
+
+exports.appointMentForDoctor = async (req, res) => {
+  try {
+    if (!req.query.doctorId || !req.query.status) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details" });
+    }
+
+    const status = parseInt(req.query.status);
+
+    if (status && status !== 1 && status !== 3 && status !== 4) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid appointment Type" });
+    }
+    const doctor = await Doctor.findById(req.query.doctorId);
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor Not Found" });
+    }
+
+    const start = parseInt(req.query.start) || 0;
+    const limit = parseInt(req.query.limit) || 20;
+    const skip = start * limit;
+
+    const pipeline = [
+      { $match: { doctor: doctor._id } },
+      { $match: getStatusFilter(status) },
+      { $sort: { date: -1, time: 1 } },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "user",
+        },
+      },
+      { $unwind: "$user" },
+      //   {
+      //     $lookup: {
+      //       from: "doctors",
+      //       localField: "doctor",
+      //       foreignField: "_id",
+      //       as: "doctor",
+      //     },
+      //   },
+      //   { $unwind: "$doctor" },
+      {
+        $lookup: {
+          from: "services",
+          localField: "service",
+          foreignField: "_id",
+          as: "service",
+        },
+      },
+      { $unwind: "$service" },
+      {
+        $project: {
+          _id: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          status: 1,
+          user: { _id: 1, fname: 1, lname: 1, image: 1 },
+          service: 1,
+          date: 1,
+          time: 1,
+          paymentStatus: 1,
+          appointmentId: 1,
+          amount: 1,
+          withoutTax: 1,
+          cancel: 1,
+          doctorEarning: 1,
+          type: 1,
+        },
+      },
+      {
+        $skip: skip,
+      },
+      {
+        $limit: limit,
+      },
+    ];
+
+    const appointment = await Appointment.aggregate(pipeline);
+
+    return res
+      .status(200)
+      .send({ status: true, message: "Success", data: appointment });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal Server Error!!",
+    });
+  }
+};
+
+exports.appointmentTypeStatusWise = async (req, res) => {
+  try {
+
+    const {type,status,doctorId} = req.query
+
+    // type 1 = today, 2 = yesterday, 3 = this week, 4 = this month
+    if ( type != 1 && type != 2 && type != 3 && type != 4) {
+      return res.status(200).send({ status: false, message: "Invalid Type" });
+    }
+
+    if (
+      status != "ALL" &&
+      status != 1 &&
+      status != 3 &&
+      status != 4
+    ) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid appointment Status" });
+    }
+
+    if (!doctorId || !status || !type) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details" });
+    }
+
+    const doctor = await Doctor.findById(doctorId);
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor Not Found" });
+    }
+
+    let dateFilterQuery = {};
+
+    if (type == 1) {
+      const startOfDay = moment().startOf("day");
+      const endOfDay = moment().endOf("day");
+
+      dateFilterQuery = {
+        analytic: { $gte: new Date(startOfDay), $lte: new Date(endOfDay) },
+      };
+    } else if (type == 2) {
+      const startOfDay = moment().startOf("day").subtract(1, "days");
+      const endOfDay = moment().endOf("day").subtract(1, "days");
+      dateFilterQuery = {
+        analytic: { $gte: new Date(startOfDay), $lte: new Date(endOfDay) },
+      };
+    } else if (type == 3) {
+      const startOfDay = moment().startOf("week");
+      const endOfDay = moment().endOf("week");
+      dateFilterQuery = {
+        analytic: { $gte: new Date(startOfDay), $lte: new Date(endOfDay) },
+      };
+    } else if (type == 4) {
+      const startOfDay = moment().startOf("month");
+      const endOfDay = moment().endOf("month");
+      dateFilterQuery = {
+        analytic: { $gte: new Date(startOfDay), $lte: new Date(endOfDay) },
+      };
+    } else {
+      return res.status(200).send({ status: false, message: "Invalid Status" });
+    }
+
+    if (status == "ALL") {
+      statusQuery = { $in: [1, 2, 3, 4] };
+    } else if (status == 1) {
+      statusQuery = { $in: [1, 2] };
+    } else if (status == 3) {
+      statusQuery = 3;
+    } else if (status == 4) {
+      statusQuery = 4;
+    } else {
+      return res.status(200).send({ status: false, message: "Invalid Type" });
+    }
+
+    const appointments = await Appointment.aggregate([
+      {
+        $match: {
+          doctor: doctor._id,
+          $or: [{ status: statusQuery }, { status: { $eq: statusQuery } }],
+        },
+      },
+      {
+        $addFields: {
+          analytic: { $toDate: "$date" },
+        },
+      },
+      {
+        $match: dateFilterQuery,
+      },
+
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "user",
+        },
+      },
+      {
+        $unwind: "$user",
+      },
+      {
+        $lookup: {
+          from: "services",
+          localField: "service",
+          foreignField: "_id",
+          as: "service",
+        },
+      },
+      {
+        $unwind: "$user",
+      },
+
+      {
+        $project: {
+          _id: 1,
+          status: 1,
+          // expertId: 1,
+          service: "$service.name",
+          user: "$user.name",
+          doctorEarning: 1,
+          cancel: 1,
+          date: 1,
+          time: 1,
+          date: 1,
+          amount: 1,
+          withoutTax: 1,
+          paymentStatus: 1,
+          appointmentId: 1,
+          checkInTime: 1,
+          checkOutTime: 1,
+          createdAt: 1,
+        },
+      },
+      {
+        $sort: { date: -1, time: 1 },
+      },
+    ]);
+
+    return res
+    .status(200)
+    .send({ status: true, message: "Success", data: appointments });
+
+
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal Server Error!!",
+    });
+  }
+};
+
+exports.confirmAppointment = async (req, res) => {
+  try {
+    const { appointmentId } = req.query;
+    const appointment = await Appointment.findById(appointmentId);
+    if (!appointment) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Appointment not found" });
+    }
+
+    // if (appointment.paymentStatus == 1) {
+    //   return res
+    //     .status(200)
+    //     .send({
+    //       status: false,
+    //       message: "Payment of this service is not made by user yet",
+    //     });
+    // }
+    if (appointment.status !== 1) {
+      return res
+        .status(200)
+        .send({ status: false, message: "This appointment is not pending" });
+    }
+    appointment.status = 2;
+    appointment.checkInTime = moment().format("hh:mm A");
+
+    await appointment.save();
+    return res
+      .status(200)
+      .send({ status: true, message: "Patient successfully check In " });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal Server Error!!",
+    });
+  }
+};
+
+exports.completeAppointment = async (req, res) => {
+  try {
+    const { appointmentId } = req.query;
+
+    const appointment = await Appointment.findById(appointmentId);
+    if (!appointment) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Appointment not found" });
+    }
+
+    const doctor = await Doctor.findById(appointment.doctor);
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor not found" });
+    }
+
+ 
+    appointment.status = 3;
+    appointment.checkInOut = moment().format("hh:mm A");
+
+    doctor.wallet += appointment.doctorEarning;
+    doctor.totalWallet += appointment.doctorEarning;
+
+    await Promise.all([appointment.save(), doctor.save()]);
+    return res
+      .status(200)
+      .send({ status: true, message: "Patient successfully check out" });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal Server Error!!",
+    });
+  }
+};
+
+exports.cancelAppointmentByUser = async (req, res) => {
+  try {
+    if (!req.body.appointmentId || !req.body.reason || !req.body.person) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid details" });
+    }
+
+    const appointment = await Appointment.findById(req?.body?.appointmentId);
+    if (!appointment) {
+      return res.status(200).send({ status: false, message: "data not found" });
+    }
+
+    const [user, doctor] = await Promise.all([
+      User.findById(appointment.user),
+      Doctor.findById(appointment.doctor),
+    ]);
+
+    if (!user) {
+      return res.status(200).send({ status: false, message: "User not found" });
+    }
+
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({
+          status: false,
+          message: "doctor not found Of this appointment",
+        });
+    }
+
+    if (appointment.status == 4) {
+      return res
+        .status(200)
+        .send({ status: false, message: "appointment is already cancel" });
+    }
+
+    if (appointment.status == 2) {
+      return res.status(200).send({
+        status: false,
+        message:
+          "You are already checked In.Cancellation is not allowed after checkIn.Contact Salon for more details",
+      });
+    }
+
+    appointment.status = 4;
+    appointment.cancel.reason = req.body.reason;
+    appointment.cancel.time = moment().format("hh:mm A");
+    appointment.cancel.date = moment().format("YYYY-MM-DD");
+
+    await appointment.save();
+
+    return res
+      .status(200)
+      .send({ status: true, message: "success!!", data: appointment });
+  } catch (error) {
+    console.log(error);
+    return res
+      .status(500)
+      .send({ status: false, message: "Internal server error" });
+  }
+};
+// exports.payForService = async (req, res) => {
+//   try {
+//     const { appointmentId } = req.query;
+//     const appointment = await Appointment.findById(appointmentId);
+//     if (!appointment) {
+//       return res
+//         .status(200)
+//         .send({ status: false, message: "Appointment not found" });
+//     }
+
+//     if (appointment.paymentStatus == 2) {
+//       return res.status(200).send({
+//         status: false,
+//         message: "Client has Already Paid For The Service ",
+//       });
+//     } else if (booking.paymentStatus == 1) {
+//       appointment.paymentStatus = 2;
+
+//       await appointment.save();
+//       return res.status(200).send({
+//         status: true,
+//         message: "Client  Paid For The Service Successfully",
+//       });
+//     }
+//   } catch (error) {
+//     console.log(error);
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message || "Internal Server Error!!",
+//     });
+//   }
+// };
+
+function getStatusFilter(status) {
+  switch (status) {
+    case 1:
+      return { status: { $in: [1, 2] } };
+    case "ALL":
+      return {};
+    default:
+      return { status };
+  }
+}

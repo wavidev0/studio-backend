@@ -1,0 +1,217 @@
+const Doctor = require("../../model/doctor.model");
+
+exports.login = async (req, res) => {
+  try {
+    if (!req.body.email || !req.body.password) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Oops Invalid Details" });
+    }
+
+    const doctor = await Doctor.findOne({
+      email: req.body.email,
+      password: req.body.password,
+      isDelete: false,
+    });
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor not found" });
+    }
+
+    if (doctor.isBlock) {
+      return res
+        .status(200)
+        .json({ status: false, message: "You are blocked by admin!!" });
+    }
+
+    doctor.fcmToken = req?.body?.fcmToken
+      ? req?.body?.fcmToken
+      : doctor?.fcmToken;
+
+    await doctor.save();
+    return res.status(200).json({
+      status: true,
+      message: "finally, doctor login Successfully!!",
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server error",
+    });
+  }
+};
+
+exports.getDoctorDetails = async (req, res) => {
+  try {
+    if (!req.query.doctorId) {
+      return res
+        .status(201)
+        .send({ status: false, message: "DoctorId is required" });
+    }
+    const doctor = await Doctor.findOne({
+      _id: req.query.doctorId,
+      isDelete: false,
+    }).populate("service");
+    if (!doctor) {
+      return res
+        .status(201)
+        .send({ status: false, message: "Doctor not found" });
+    }
+    if (doctor.isBlock) {
+      return res.status(201).send({
+        status: false,
+        message: "Your are blocked by admin,contact admin for further details",
+      });
+    }
+
+    return res.status(200).send({
+      status: true,
+      message: "Doctor found successfully",
+      data: doctor,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+};
+
+exports.updateTime = async (req, res) => {
+  try {
+    if (!req.query.doctorId || !req.query.day) {
+      return res
+        .status(201)
+        .send({ status: false, message: "Invalid details" });
+    }
+    const doctor = await Doctor.findOne({
+      _id: req.query.doctorId,
+      isDelete: false,
+    }).populate("service");
+    if (!doctor) {
+      return res
+        .status(201)
+        .send({ status: false, message: "Doctor not found" });
+    }
+    if (doctor.isBlock) {
+      return res.status(201).send({
+        status: false,
+        message: "Your are blocked by admin,contact admin for further details",
+      });
+    }
+    const weekDay = doctor.schedule.find((time) => time.day === req.query.day);
+
+    weekDay.startTime = req.body.startTime
+      ? req.body.startTime
+      : weekDay.startTime;
+    weekDay.endTime = req.body.endTime ? req.body.endTime : weekDay.endTime;
+    weekDay.breakStartTime = req.body.breakStartTime
+      ? req.body.breakStartTime
+      : weekDay.breakStartTime;
+    weekDay.breakEndTime = req.body.breakEndTime
+      ? req.body.breakEndTime
+      : weekDay.breakEndTime;
+
+    weekDay.time = req.body.time ? req.body.time : weekDay.time;
+
+    await doctor.save();
+    return res.status(200).send({
+      status: true,
+      message: "Doctor schedule update successfully",
+      data: doctor.schedule,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+};
+
+exports.updateProfile = async (req, res) => {
+  
+  try {
+    if (!req.query.doctorId) {
+      if (req.file) deleteFile(req.file);
+      return res
+        .status(201)
+        .send({ status: false, message: "DoctorId is required" });
+    }
+    const doctor = await Doctor.findOne({
+      _id: req.query.doctorId,
+      isDelete: false,
+    }).populate("service");
+    if (!doctor) {
+      if (req.file) deleteFile(req.file);
+      return res
+        .status(201)
+        .send({ status: false, message: "Doctor not found" });
+    }
+    if (doctor.isBlock) {
+      if (req.file) deleteFile(req.file);
+      return res.status(201).send({
+        status: false,
+        message: "Your are blocked by admin,contact admin for further details",
+      });
+    }
+
+    doctor.name = req.body.name ? req.body.name : doctor.name;
+    doctor.age = req.body.age ? req.body.age : doctor.age;
+    doctor.mobile = req.body.mobile ? req.body.mobile : doctor.mobile;
+    doctor.gender = req.body.gender ? req.body.gender : doctor.gender;
+    doctor.dob = req.body.dob ? req.body.dob : doctor.dob;
+    doctor.country = req.body.country ? req.body.country : doctor.country;
+    doctor.designation = req.body.designation
+      ? req.body.designation
+      : doctor.designation;
+    doctor.service = req.body.service
+      ? req.body.service.split(",")
+      : doctor.service;
+    doctor.degree = req.body.degree
+      ? req.body.degree.split(",")
+      : doctor.degree;
+    doctor.language = req.body.language
+      ? req.body.language.split(",")
+      : doctor.language;
+    doctor.experience = req.body.experience
+      ? req.body.experience
+      : doctor.experience;
+    doctor.charge = req.body.charge ? req.body.charge : doctor.charge;
+    doctor.type = req.body.type ? req.body.type : doctor.type;
+    doctor.clinicName = req.body.clinicName
+      ? req.body.clinicName
+      : doctor.clinicName;
+    doctor.address = req.body.address ? req.body.address : doctor.address;
+    doctor.awards = req.body.awards
+      ? req.body.awards.split(",")
+      : doctor.awards;
+    doctor.yourSelf = req.body.yourSelf ? req.body.yourSelf : doctor.yourSelf;
+    doctor.education = req.body.education
+      ? req.body.education
+      : doctor.education;
+    doctor.experienceDetails = req.body.experienceDetails
+      ? req.body.experienceDetails
+      : doctor.experienceDetails;
+    doctor.image = req.file
+      ? process.env.BASE_URL + req.file.path
+      : doctor.image;
+
+      await doctor.save()
+
+    return res.status(200).send({
+      status: true,
+      message: "Doctor found successfully",
+      data:doctor
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+};

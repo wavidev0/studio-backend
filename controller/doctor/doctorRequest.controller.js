@@ -1,5 +1,7 @@
 const Request = require("../../model/doctorRequest.model");
 const { deleteFile } = require("../../middleware/deleteFile");
+const moment = require("moment");
+
 exports.createRequest = async (req, res) => {
   try {
     console.log('req.body', req.body)
@@ -55,13 +57,13 @@ exports.createRequest = async (req, res) => {
         .send({ status: false, message: "Invalid Details" });
     }
 
-    if (type === 1 || type === 2 &&( !clinicName || !address) ) {
+    if (type === 1 || type === 2 &&  !clinicName || !address)  {
         if (req.file) {
           deleteFile(req.file);
         }
         return res
           .status(201)
-          .send({ status: false, message: "Invalid Details" });
+          .send({ status: false, message: "Clinic name and Clinic address is required for on clinic services" });
     }
 
     const request = new Request();
@@ -71,20 +73,18 @@ exports.createRequest = async (req, res) => {
     request.age = age;
     request.mobile = mobile;
     request.gender = gender;
-    request.dob = dob;
     request.country = country;
     request.designation = designation;
-    request.dob = dob.split;
+    request.dob = moment(dob, 'YYYY-MM-DD').format('YYYY-MM-DD');
     request.service = service.split(",");
     request.degree = degree.split(",");
     request.language = language.split(",");
     request.experience = experience;
     request.charge = charge;
     request.type = type;
-    if (type === 1 || type === 2) {
-      request.clinicName = clinicName;
-      request.address = address;
-    }
+    request.clinicName = clinicName ? clinicName :"";
+      request.address = address ? address : "";
+  
     request.awards = awards.split(",");
     request.yourSelf = yourSelf;
     request.education = education;

@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const userWalletSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-    amount: { type: Number, default: null },
+    amount: { type: Number, default: 0 },
   },
   {
     timestamps: true,

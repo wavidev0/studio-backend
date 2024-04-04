@@ -1,5 +1,6 @@
 const Service = require('../../model/service.model')
 const {deleteFile} = require('../../middleware/deleteFile')
+const fs = require('fs')
 
 exports.create = async (req, res) => {
     try {
@@ -68,15 +69,6 @@ exports.create = async (req, res) => {
           $match: { isDelete: false },
         },
         {
-          $project: {
-            _id: 1,
-            name: 1,
-            status: 1,
-            image: 1,
-            createdAt: 1,
-          },
-        },
-        {
           $match: { ...query },
         },
         {
@@ -108,6 +100,80 @@ exports.create = async (req, res) => {
       return res.status(500).json({
         status: false,
         error: error.message || "Internal Server Error",
+      });
+    }
+  };
+
+
+  exports.update = async (req, res) => {
+    try {
+      if (!req.query.serviceId) {
+        return res
+          .status(200)
+          .send({ status: false, message: "Oops ! Invalid details!!" });
+      }
+      const service = await Service.findById(req.query.serviceId);
+      if (!service) {
+        if (req.files.image) deleteFile(req.files.image[0]);
+        return res
+          .status(200)
+          .send({ status: false, message: "service not exist" });
+      }
+      service.name = req.body.name ? req.body.name : service.name;
+      if (req.file) {
+        var image_ = service.image.split("storage");
+        if (image_[1] !== "/noImage.png") {
+          if (fs.existsSync("storage" + image_[1])) {
+            fs.unlinkSync("storage" + image_[1]);
+          }
+        }
+  
+        service.image = req.file
+          ? process?.env?.BASE_URL + req?.file?.path
+          : service.image;
+      }
+      await service.save();
+      return res.status(200).send({
+        status: true,
+        message: "service Updated Successfully",
+        service,
+      });
+    } catch (error) {
+      console.log(error);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Internal Server Error!!",
+      });
+    }
+  };
+  
+  exports.delete = async (req, res) => {
+  
+    try {
+      if (!req.query.serviceId) {
+        return res
+          .status(200)
+          .send({ status: false, message: "Oops ! Invalid details!!" });
+      }
+  
+      const service = await Service.findById(req.query.serviceId);
+      if (!service) {
+        return res
+          .status(200)
+          .send({ status: false, message: "Oops ! Invalid details!!" });
+      }
+  
+      service.isDelete = true;
+      await service.save();
+  
+      return res
+        .status(200)
+        .send({ status: true, message: "service deleted successfully" });
+    } catch (error) {
+      console.log(error);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Internal Server Error!!",
       });
     }
   };

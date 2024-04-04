@@ -1,4 +1,5 @@
 const User = require("../../model/user.model");
+const Wallet = require("../../model/userWallet.model");
 
 //Cryptr
 const Cryptr = require("cryptr");
@@ -21,7 +22,6 @@ const userFunction = async (user, data_) => {
     ? user.uniqueId
     : Math.floor(Math.random() * 1000000 + 999999);
   user.name = data.name ? data.name.trim() : user?.name;
-
 
   user.email = data.email ? data.email.trim() : user?.email;
   user.password = data?.password
@@ -97,7 +97,7 @@ exports.checkUser = async (req, res) => {
 
 exports.loginSignup = async (req, res) => {
   try {
-    if (!req.body.loginType || !req.body.loginType) {
+    if (!req.body.loginType ) {
       return res
         .status(200)
         .json({ status: false, message: "Oops ! Invalid details!!" });
@@ -140,11 +140,16 @@ exports.loginSignup = async (req, res) => {
         const newUser = new User();
 
         const user = await userFunction(newUser, req);
+        const wallet = new Wallet({
+          user: user._id,
+        });
+        await wallet.save()
 
         return res.status(200).json({
           status: true,
           message: "finally, user Signup Successfully!",
           user,
+          wallet,
           signup: true,
         });
       }
@@ -234,11 +239,16 @@ exports.loginSignup = async (req, res) => {
       const user = await userFunction(newUser, req);
 
       console.log("user------last", user);
+      const wallet = new Wallet({
+        user: user._id,
+      });
+      await wallet.save()
 
       return res.status(200).json({
         status: true,
         message: "finally, user Signup Successfully!",
         user,
+        wallet,
         signup: true,
       });
     }
@@ -265,7 +275,6 @@ exports.getProfile = async (req, res) => {
     if (!user) {
       return res.status(200).send({ status: false, message: "User Not Found" });
     }
-
 
     return res.status(200).send({
       status: true,

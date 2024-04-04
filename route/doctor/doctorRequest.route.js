@@ -2,7 +2,7 @@ const express = require("express");
 const route = express.Router();
 
 
-const checkAccessWithSecretKey = require("../../middleware/checkAccess");
+const checkAccess = require("../../middleware/checkAccess");
 const requestController = require('../../controller/doctor/doctorRequest.controller')
 const multer = require("multer");
 const storage = require("../../middleware/multer");

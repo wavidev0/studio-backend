@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { DOCTOR_TYPE } = require("../types/constant");
+const { DOCTOR_REQUEST_STATUS } = require("../types/constant");
 
 const doctorRequestSchema = new mongoose.Schema(
     {
@@ -36,6 +37,8 @@ const doctorRequestSchema = new mongoose.Schema(
   yourSelf: { type: String, default: "" },
   education: { type: String, default: "" },
   experienceDetails: { type: String, default: "" },
+
+  status:{type:Number,default:0,enum:DOCTOR_REQUEST_STATUS}
 },
 {
     timestamps: true,

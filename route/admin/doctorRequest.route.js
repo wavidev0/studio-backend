@@ -6,6 +6,11 @@ const requestController = require("../../controller/admin/doctorRequest.controll
 const multer = require("multer");
 const storage = require("../../middleware/multer");
 
+const upload = multer({
+    storage,
+}) 
+
 route.get("/", requestController.getAll);
+route.post('/accept', upload.single('image'), requestController.acceptRequest);
 
 module.exports = route;

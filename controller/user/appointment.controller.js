@@ -1,0 +1,559 @@
+const Appointment = require("../../model/appointment.model");
+const Doctor = require("../../model/doctor.model");
+const Setting = require("../../model/setting.model");
+const User = require("../../model/user.model");
+const Service = require("../../model/service.model");
+const Holiday = require("../../model/doctorHoliday.model");
+const DoctorBusy = require("../../model/doctorBusy.model");
+const Wallet = require("../../model/userWallet.model");
+const moment = require("moment");
+
+exports.checkDates = async (req, res) => {
+  try {
+    if (!req.query.date || !req.query.doctorId) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Oops Invalid Details!!" });
+    }
+    const dayOfWeek = moment(req.query.date).format("dddd");
+
+    const doctor = await Doctor.findOne({
+      _id: req.query.doctorId,
+      isDelete: false,
+    });
+
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor Not Found!!!" });
+    }
+    const holiday = await Holiday.findOne({
+      date: req.query.date,
+      doctor: doctor._id,
+    });
+
+    console.log("holiday-------------------------", holiday);
+    if (holiday) {
+      return res.status(200).send({
+        status: true,
+        timeSlots: [],
+        isOpen: false,
+        message: "Doctor is not available !!!",
+      });
+    }
+
+    const appointmentDay = doctor.schedule.find(
+      (time) => time.day == dayOfWeek
+    );
+    if (!appointmentDay) {
+      return res.status(201).send({
+        status: false,
+        message: "Doctor is not available this day!!!",
+      });
+    }
+
+    const appointments = await Appointment.aggregate([
+      {
+        $addFields: {
+          filter: { $toDate: "$date" },
+        },
+      },
+      {
+        $match: {
+          doctor: doctor._id,
+          status: { $in: [1, 2] },
+        },
+      },
+    ]);
+
+
+    const timeSlots = [].concat(
+      ...appointments.map((appointment) => appointment.time)
+    );
+    const busyDoctor = await DoctorBusy.findOne({
+      doctor: doctor._id,
+      date: req.query.date,
+    });
+    const mergedTimeSlots = busyDoctor
+      ? [...timeSlots, ...busyDoctor.time]
+      : timeSlots;
+
+    return res.status(200).send({
+      status: true,
+      message: "success",
+      data: mergedTimeSlots,
+      appointmentDay,
+      isOpen: true,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};
+
+exports.checkSlot = async (req, res) => {
+  console.log("req.body", req.body);
+  try {
+    const {
+      serviceId,
+      userId,
+      doctorId,
+      date,
+      time,
+      amount,
+      withoutTax,
+      paymentGateway,
+      duration,
+      type,
+    } = req.body;
+
+    if (
+      !serviceId ||
+      !userId ||
+      !doctorId ||
+      !date ||
+      !time ||
+      !amount ||
+      !withoutTax ||
+      !paymentGateway ||
+      !duration ||
+      !type
+    ) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details!!" });
+    }
+
+    const [user, doctor, setting, service, wallet] = await Promise.all([
+      User.findOne({ _id: userId }),
+      Doctor.findOne({ _id: doctorId }),
+      Setting.findOne({}).sort({ createdAt: -1 }),
+      Service.findOne({ _id: serviceId, status: true }),
+      Wallet.findOne({ user: userId }),
+    ]);
+
+    if (!user) {
+      return res.status(200).send({ status: false, message: "User not found" });
+    }
+    if (user.isBlock) {
+      return res.status(200).send({
+        status: false,
+        message: "User is blocked. Please contact admin",
+      });
+    }
+    if (!wallet) {
+      return res
+        .status(200)
+        .send({ status: false, message: "User wallet data not found" });
+    }
+    console.log("wallet", wallet);
+    if (wallet.amount < amount) {
+      return res.status(200).send({
+        status: false,
+        message: "Insufficient fund to book this appointment",
+      });
+    }
+
+    if (!doctor || doctor.isBlock) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor not found" });
+    }
+
+    if (!service) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Service not found" });
+    }
+
+    const isTimeAlreadyBooked = await Appointment.exists({
+      $and: [
+        { date: date },
+        { doctor: doctor._id },
+        { status: { $eq: 1 } },
+        {
+          time: {
+            $eq: time,
+          },
+        },
+      ],
+    });
+
+    if (isTimeAlreadyBooked) {
+      return res.status(200).send({
+        status: false,
+        message: `Selected time slot is already booked for Date ${
+          req.body.date
+        } for Doctor ${" " + doctor.name}`,
+      });
+    }
+
+    const isValidService = doctor.service.includes(serviceId.trim());
+    if (!isValidService) {
+      return res.status(200).send({
+        status: false,
+        message: "Selected service is not valid for the doctor",
+      });
+    }
+
+    const appointmentDay = moment(date, "YYYY-MM-DD");
+    const dayOfWeek = appointmentDay.format("dddd");
+
+    const doctorTime = doctor.schedule.find((time) => time.day == dayOfWeek);
+
+    if (!doctorTime) {
+      return res.status(200).send({
+        status: false,
+        message: "Doctor is not available on selected day",
+      });
+    }
+
+    const doctorOpenTime = moment(doctorTime.startTime, "hh:mm A");
+    const doctorCloseTime = moment(doctorTime.endTime, "hh:mm A");
+
+    const breakStartTime = moment(doctorTime.breakStartTime, "hh:mm A");
+    const breakEndTime = moment(doctorTime.breakEndTime, "hh:mm A");
+
+    const appointmentStartTime = moment(time, "hh:mm A");
+
+    const isWithinDoctorHours =
+      appointmentStartTime.isSameOrAfter(doctorOpenTime) &&
+      appointmentStartTime.isSameOrBefore(doctorCloseTime);
+
+    const isDuringBreak =
+      appointmentStartTime.isSameOrAfter(breakStartTime) &&
+      appointmentStartTime.isSameOrBefore(breakEndTime);
+
+    if (!isWithinDoctorHours || isDuringBreak) {
+      return res.status(200).send({
+        status: false,
+        message:
+          "Selected time slot is outside the doctor's working hours or during a break",
+      });
+    }
+
+    if (doctor.type == 1 && type == 2) {
+      return res.status(200).send({
+        status: false,
+        message: `Selected doctor do not provide on clinic service.select online option to book appoint with ${doctor.name}`,
+      });
+    }
+
+    if (doctor.type == 2 && type == 1) {
+      return res.status(200).send({
+        status: false,
+        message: `Selected doctor do not provide online service.select clinic option to book appoint with ${doctor.name}`,
+      });
+    }
+    if (type !== 1 && type !== 2 && type !== 3) {
+      return res.status(200).send({
+        status: false,
+        message: `Invalid service type`,
+      });
+    }
+    const validWithoutTax = withoutTax == doctor.charge;
+    if (!validWithoutTax) {
+      return res.status(200).send({
+        status: false,
+        message: "Invalid service amount",
+      });
+    }
+
+    const taxAmount = parseFloat((setting.tax * withoutTax) / 100);
+    const totalAmount = parseFloat(withoutTax) + parseFloat(taxAmount);
+    const validFinalAmount = totalAmount == amount;
+
+    if (!validFinalAmount) {
+      return res.status(200).send({
+        status: false,
+        message: "Invalid total amount",
+      });
+    }
+
+    const validDuration = doctor.schedule[0].time === duration;
+
+    if (!validDuration) {
+      return res.status(200).send({
+        status: false,
+        message: "Invalid duration for appointment",
+      });
+    }
+    return res.status(200).send({
+      status: true,
+      message: "Slots Checked Successfully for book appointment!!",
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};
+
+exports.bookAppointment = async (req, res) => {
+  console.log("req.body", req.body);
+  try {
+    const {
+      serviceId,
+      userId,
+      doctorId,
+      date,
+      time,
+      amount,
+      withoutTax,
+      paymentGateway,
+      duration,
+      type,
+    } = req.body;
+
+    if (
+      !serviceId ||
+      !userId ||
+      !doctorId ||
+      !date ||
+      !time ||
+      !amount ||
+      !withoutTax ||
+      !paymentGateway ||
+      !duration ||
+      !type
+    ) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details!!" });
+    }
+
+    const [user, doctor, setting, service, wallet] = await Promise.all([
+      User.findOne({ _id: userId }),
+      Doctor.findOne({ _id: doctorId }),
+      Setting.findOne({}).sort({ createdAt: -1 }),
+      Service.findOne({ _id: serviceId, status: true }),
+      Wallet.findOne({ user: userId }),
+    ]);
+
+    if (!user) {
+      return res.status(200).send({ status: false, message: "User not found" });
+    }
+    if (user.isBlock) {
+      return res.status(200).send({
+        status: false,
+        message: "User is blocked. Please contact admin",
+      });
+    }
+    if (!wallet) {
+      return res
+        .status(200)
+        .send({ status: false, message: "User wallet data not found" });
+    }
+    console.log("wallet", wallet);
+    if (wallet.amount < amount) {
+      return res.status(200).send({
+        status: false,
+        message: "Insufficient fund to book this appointment",
+      });
+    }
+
+    if (!doctor || doctor.isBlock) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor not found" });
+    }
+
+    if (!service) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Service not found" });
+    }
+
+    const isTimeAlreadyBooked = await Appointment.exists({
+      $and: [
+        { date: date },
+        { doctor: doctor._id },
+        { status: { $eq: 1 } },
+        {
+          time: {
+            $eq: time,
+          },
+        },
+      ],
+    });
+
+    if (isTimeAlreadyBooked) {
+      return res.status(200).send({
+        status: false,
+        message: `Selected time slot is already booked for Date ${
+          req.body.date
+        } for Doctor ${" " + doctor.name}`,
+      });
+    }
+
+    const isValidService = doctor.service.includes(serviceId.trim());
+    if (!isValidService) {
+      return res.status(200).send({
+        status: false,
+        message: "Selected service is not valid for the doctor",
+      });
+    }
+
+    const appointmentDay = moment(date, "YYYY-MM-DD");
+    const dayOfWeek = appointmentDay.format("dddd");
+
+    const doctorTime = doctor.schedule.find((time) => time.day == dayOfWeek);
+
+    if (!doctorTime) {
+      return res.status(200).send({
+        status: false,
+        message: "Doctor is not available on selected day",
+      });
+    }
+
+    const doctorOpenTime = moment(doctorTime.startTime, "hh:mm A");
+    const doctorCloseTime = moment(doctorTime.endTime, "hh:mm A");
+
+    const breakStartTime = moment(doctorTime.breakStartTime, "hh:mm A");
+    const breakEndTime = moment(doctorTime.breakEndTime, "hh:mm A");
+
+    const appointmentStartTime = moment(time, "hh:mm A");
+
+    const isWithinDoctorHours =
+      appointmentStartTime.isSameOrAfter(doctorOpenTime) &&
+      appointmentStartTime.isSameOrBefore(doctorCloseTime);
+
+    const isDuringBreak =
+      appointmentStartTime.isSameOrAfter(breakStartTime) &&
+      appointmentStartTime.isSameOrBefore(breakEndTime);
+
+    if (!isWithinDoctorHours || isDuringBreak) {
+      return res.status(200).send({
+        status: false,
+        message:
+          "Selected time slot is outside the doctor's working hours or during a break",
+      });
+    }
+
+    if (doctor.type == 1 && type == 2) {
+      return res.status(200).send({
+        status: false,
+        message: `Selected doctor do not provide on clinic service.select online option to book appoint with ${doctor.name}`,
+      });
+    }
+
+    if (doctor.type == 2 && type == 1) {
+      return res.status(200).send({
+        status: false,
+        message: `Selected doctor do not provide online service.select clinic option to book appoint with ${doctor.name}`,
+      });
+    }
+    if (type !== 1 && type !== 2 && type !== 3) {
+      return res.status(200).send({
+        status: false,
+        message: `Invalid service type`,
+      });
+    }
+    const validWithoutTax = withoutTax == doctor.charge;
+    if (!validWithoutTax) {
+      return res.status(200).send({
+        status: false,
+        message: "Invalid service amount",
+      });
+    }
+
+    const tax = parseFloat((setting.tax * withoutTax) / 100);
+    const totalAmount = parseFloat(withoutTax) + parseFloat(tax);
+    const validFinalAmount = totalAmount == amount;
+
+    if (!validFinalAmount) {
+      return res.status(200).send({
+        status: false,
+        message: "Invalid total amount",
+      });
+    }
+
+    const validDuration = doctor.schedule[0].time === duration;
+
+    if (!validDuration) {
+      return res.status(200).send({
+        status: false,
+        message: "Invalid duration for appointment",
+      });
+    }
+
+    const adminEarning = ((doctor.commission * withoutTax) / 100).toFixed(2);
+
+    const doctorEarning = parseFloat(withoutTax) - parseFloat(adminEarning);
+    const adminCommissionPercent = doctor.commission;
+    let paymentStatus;
+
+    if (paymentGateway !== 3) {
+      paymentStatus = 2;
+    } else {
+      paymentStatus = 1;
+    }
+
+    const [appointment, updatedDoctor, updatedWallet] = await Promise.all([
+      Appointment.create({
+        user: user._id,
+        doctor: doctor._id,
+        date,
+        time,
+        duration,
+        amount,
+        tax,
+        withoutTax,
+        paymentGateway,
+        doctorEarning,
+        adminEarning,
+        adminCommissionPercent,
+        appointmentId: await generateUniqueBookingId(),
+        paymentStatus,
+        service:service._id
+      }),
+      Doctor.updateOne(
+        { _id: doctorId },
+        {
+          $inc: {
+            bookingCount: 1,
+            currentBookingCount: 1,
+            wallet: doctorEarning,
+            totalWallet: doctorEarning,
+          },
+        }
+      ),
+      Wallet.updateOne(
+        { user: userId },
+        {
+          $inc: {
+            amount: -amount,
+          },
+        }
+      ),
+    ]);
+
+    return res.status(200).send({
+      status: true,
+      message: "appointment send successfully!!",
+      data: appointment,
+      doctor,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};
+
+async function generateUniqueBookingId() {
+  let newAppointmentId;
+
+  do {
+    newAppointmentId = Math.floor(Math.random() * 1000000 + 999999);
+  } while (await Appointment.exists({ appointmentId: newAppointmentId }));
+
+  return newAppointmentId;
+}
