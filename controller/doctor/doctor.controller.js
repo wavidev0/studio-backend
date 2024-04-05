@@ -54,11 +54,13 @@ exports.getDoctorDetails = async (req, res) => {
       _id: req.query.doctorId,
       isDelete: false,
     }).populate("service");
+
     if (!doctor) {
       return res
         .status(201)
         .send({ status: false, message: "Doctor not found" });
     }
+    
     if (doctor.isBlock) {
       return res.status(201).send({
         status: false,

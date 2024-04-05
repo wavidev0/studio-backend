@@ -108,20 +108,14 @@ exports.appointMentForDoctor = async (req, res) => {
 
 exports.appointmentTypeStatusWise = async (req, res) => {
   try {
-
-    const {type,status,doctorId} = req.query
+    const { type, status, doctorId } = req.query;
 
     // type 1 = today, 2 = yesterday, 3 = this week, 4 = this month
-    if ( type != 1 && type != 2 && type != 3 && type != 4) {
+    if (type != 1 && type != 2 && type != 3 && type != 4) {
       return res.status(200).send({ status: false, message: "Invalid Type" });
     }
 
-    if (
-      status != "ALL" &&
-      status != 1 &&
-      status != 3 &&
-      status != 4
-    ) {
+    if (status != "ALL" && status != 1 && status != 3 && status != 4) {
       return res
         .status(200)
         .send({ status: false, message: "Invalid appointment Status" });
@@ -249,10 +243,8 @@ exports.appointmentTypeStatusWise = async (req, res) => {
     ]);
 
     return res
-    .status(200)
-    .send({ status: true, message: "Success", data: appointments });
-
-
+      .status(200)
+      .send({ status: true, message: "Success", data: appointments });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -319,7 +311,6 @@ exports.completeAppointment = async (req, res) => {
         .send({ status: false, message: "doctor not found" });
     }
 
- 
     appointment.status = 3;
     appointment.checkInOut = moment().format("hh:mm A");
 
@@ -362,12 +353,10 @@ exports.cancelAppointmentByUser = async (req, res) => {
     }
 
     if (!doctor) {
-      return res
-        .status(200)
-        .send({
-          status: false,
-          message: "doctor not found Of this appointment",
-        });
+      return res.status(200).send({
+        status: false,
+        message: "doctor not found Of this appointment",
+      });
     }
 
     if (appointment.status == 4) {

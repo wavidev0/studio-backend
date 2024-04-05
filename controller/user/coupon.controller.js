@@ -1,0 +1,42 @@
+const Coupon = require("../../model/coupon.model");
+const User = require("../../model/user.model");
+const Wallet = require("../../model/userWallet.model");
+const moment = require("moment");
+
+exports.getCoupon = async (req, res) => {
+  try {
+    const { amount, userId } = req.query;
+    const type = parseInt(req.query.type)
+    if (!amount || !type || !userId) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details!!" });
+    }
+    const user = await User.findOne({
+      _id: userId,
+      isDelete: false,
+    });
+    if (!user) {
+      return res.status(200).send({ status: false, message: "User Not Found" });
+    }
+
+    const todayDate = moment().format("YYYY-MM-DD");
+
+    const coupon = await Coupon.find({
+      type: type,
+      isActive: true,
+      minAmountToApply: { $lte: amount },
+      expiryDate: { $gte: todayDate },
+      user: { $nin: [userId] },
+    });
+    return res.status(200).send({ status: true, data: coupon });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};
+
+

@@ -14,7 +14,7 @@ module.exports = async (req, res, next) => {
 
     const decodeToken = await jwt.verify(Authorization, process.env.JWT_SECRET);
 
-    console.log('decodeToken', decodeToken)
+    console.log("decodeToken", decodeToken);
 
     const admin = await Admin.findById(decodeToken?._id);
 
@@ -23,11 +23,9 @@ module.exports = async (req, res, next) => {
     next();
   } catch (error) {
     console.log("error", error);
-    return res
-      .status(500)
-      .send({
-        status: false,
-        message: error.message || "Internal server error",
-      });
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal server error",
+    });
   }
 };

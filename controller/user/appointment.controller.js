@@ -6,6 +6,7 @@ const Service = require("../../model/service.model");
 const Holiday = require("../../model/doctorHoliday.model");
 const DoctorBusy = require("../../model/doctorBusy.model");
 const Wallet = require("../../model/userWallet.model");
+const Coupon = require("../../model/coupon.model");
 const moment = require("moment");
 
 exports.checkDates = async (req, res) => {
@@ -65,7 +66,6 @@ exports.checkDates = async (req, res) => {
         },
       },
     ]);
-
 
     const timeSlots = [].concat(
       ...appointments.map((appointment) => appointment.time)
@@ -349,7 +349,7 @@ exports.bookAppointment = async (req, res) => {
         .status(200)
         .send({ status: false, message: "User wallet data not found" });
     }
-    console.log("wallet", wallet);
+
     if (wallet.amount < amount) {
       return res.status(200).send({
         status: false,
@@ -454,24 +454,6 @@ exports.bookAppointment = async (req, res) => {
         message: `Invalid service type`,
       });
     }
-    const validWithoutTax = withoutTax == doctor.charge;
-    if (!validWithoutTax) {
-      return res.status(200).send({
-        status: false,
-        message: "Invalid service amount",
-      });
-    }
-
-    const tax = parseFloat((setting.tax * withoutTax) / 100);
-    const totalAmount = parseFloat(withoutTax) + parseFloat(tax);
-    const validFinalAmount = totalAmount == amount;
-
-    if (!validFinalAmount) {
-      return res.status(200).send({
-        status: false,
-        message: "Invalid total amount",
-      });
-    }
 
     const validDuration = doctor.schedule[0].time === duration;
 
@@ -481,10 +463,92 @@ exports.bookAppointment = async (req, res) => {
         message: "Invalid duration for appointment",
       });
     }
+    const todayDate = moment().format("YYYY-MM-DD");
+    let coupon;
+    let discountAmount;
+    if (req.body.coupon) {
+      coupon = await Coupon.findOne({
+        type: 2,
+        code: req.body.coupon,
+        isActive: true,
+        // minAmountToApply: { $lte: amount },
+        expiryDate: { $gte: todayDate },
+        user: { $nin: [userId] },
+      });
 
-    const adminEarning = ((doctor.commission * withoutTax) / 100).toFixed(2);
+      if (coupon) {
+        if (coupon.type === 2) {
+          if (coupon.discountType === 1) {
+            discountAmount = coupon.maxDiscount;
+          }
+          if (coupon.discountType === 2) {
+            discountAmount = (amount * coupon.discountPercent) / 100;
+            if (discountAmount > coupon.maxDiscount) {
+              discountAmount = coupon.maxDiscount;
+            }
+          }
+        } else {
+          return res.status(200).send({
+            status: false,
+            message: "This coupon is not valid for you right now",
+          });
+        }
+      } else {
+        return res.status(200).send({
+          status: false,
+          message: "Coupon is not found or you are not eligible for it",
+        });
+      }
+    }
 
-    const doctorEarning = parseFloat(withoutTax) - parseFloat(adminEarning);
+    const validWithoutTax = withoutTax == doctor.charge;
+    if (!validWithoutTax) {
+      return res.status(200).send({
+        status: false,
+        message: "Invalid service amount",
+      });
+    }
+
+    let totalAmount;
+    let validFinalAmount;
+    let adminEarning;
+
+    const doctorEarning =
+      parseFloat(withoutTax) -
+      ((doctor.commission * withoutTax) / 100).toFixed(2);
+
+    const tax = parseFloat((setting.tax * withoutTax) / 100);
+
+    if (coupon) {
+      totalAmount = parseFloat(withoutTax) + parseFloat(tax) - discountAmount;
+
+      adminEarning = (
+        (doctor.commission * withoutTax) / 100 -
+        discountAmount
+      ).toFixed(2);
+
+      console.log("come in coupon");
+      coupon.user.push(userId);
+      await coupon.save();
+    } else {
+      totalAmount = parseFloat(withoutTax) + parseFloat(tax);
+      validFinalAmount = totalAmount == amount;
+
+      console.log("totalAmount", totalAmount);
+      console.log("amount", amount);
+
+      if (!validFinalAmount) {
+        return res.status(200).send({
+          status: false,
+          message: "Invalid total amount",
+        });
+      }
+
+      adminEarning = ((doctor.commission * withoutTax) / 100).toFixed(2);
+
+      console.log("come in without coupon -------");
+    }
+
     const adminCommissionPercent = doctor.commission;
     let paymentStatus;
 
@@ -501,7 +565,7 @@ exports.bookAppointment = async (req, res) => {
         date,
         time,
         duration,
-        amount,
+        amount: totalAmount,
         tax,
         withoutTax,
         paymentGateway,
@@ -510,7 +574,7 @@ exports.bookAppointment = async (req, res) => {
         adminCommissionPercent,
         appointmentId: await generateUniqueBookingId(),
         paymentStatus,
-        service:service._id
+        service: service._id,
       }),
       Doctor.updateOne(
         { _id: doctorId },

@@ -1,0 +1,128 @@
+const Coupon = require("../../model/coupon.model");
+const voucher_codes = require("voucher-code-generator");
+
+exports.create = async (req, res) => {
+  try {
+    const {
+      expiryDate,
+      discountPercent,
+      minAmountToApply,
+      type,
+      discountType,
+      maxDiscount,
+      description,
+      title,
+    } = req.body;
+    if (
+      !expiryDate ||
+      !minAmountToApply ||
+      !type ||
+      !discountType ||
+      !description ||
+      !title ||
+      !maxDiscount
+    ) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details" });
+    }
+    if (discountType == 2 && (!maxDiscount || !discountPercent)) {
+      return res.status(200).send({
+        status: false,
+        message:
+          "maxDiscount and discount percent required when you choose discount type as percent",
+      });
+    }
+
+    const coupon = await new Coupon({
+      expiryDate,
+      discountPercent,
+      maxDiscount,
+      minAmountToApply,
+      type,
+      discountType,
+      maxDiscount,
+      title,
+      description,
+    });
+
+    const code = voucher_codes.generate({
+      length: 8,
+      prefix: "10$OFF-",
+    });
+
+    coupon.code = code[0].toUpperCase();
+    console.log("code----------", coupon.code);
+
+    await coupon.save();
+    return res.status(200).send({
+      status: true,
+      message: "Coupon generate successfully",
+      data: coupon,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
+exports.activeInactive = async (req, res) => {
+  try {
+    if (!req.query.couponId) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details" });
+    }
+
+    const coupon = await Coupon.findById(req.query.couponId);
+    if (!coupon) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Coupon not found" });
+    }
+
+    coupon.isActive = !coupon.isActive;
+    await coupon.save();
+    return res.status(200).send({
+      status: true,
+      message: "Coupon update successfully",
+      data: coupon,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
+exports.delete = async (req, res) => {
+  try {
+    if (!req.query.couponId) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details" });
+    }
+
+    const coupon = await Coupon.findById(req.query.couponId);
+    if (!coupon) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Coupon not found" });
+    }
+    await Coupon.deleteOne({ _id: req.query.couponId });
+    return res
+      .status(200)
+      .send({ status: true, message: "Coupon deleted successfully" });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};

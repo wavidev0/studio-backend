@@ -24,7 +24,6 @@ exports.BANNER_TYPE = {
 exports.NOTIFICATION_TYPE = {
   USER: 1,
   DOCTOR: 2,
-
 };
 
 exports.COMPLAIN_TYPE = {
@@ -63,11 +62,21 @@ exports.PAYMENT_GATEWAY = {
   razorPay: 1,
   stripe: 2,
   flutter: 3,
-  payAfterService:4
+  payAfterService: 4,
 };
 
 exports.CANCEL_BY = {
-  admin:1,
-  patient:2,
-  doctor:3
-}
+  admin: 1,
+  patient: 2,
+  doctor: 3,
+};
+
+exports.COUPON_TYPE = {
+  wallet: 1, // use only at time of when user add money to wallet
+  appointment: 2, // use only at time of when user checkout appointment
+};
+
+exports.DISCOUNT_TYPE = {
+  flat: 1, // flag discount in amount
+  percent: 2, // percent of discount on money
+};
