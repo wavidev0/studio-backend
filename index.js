@@ -6,20 +6,104 @@ const port = process.env.PORT || 5001;
 const moment = require("moment");
 var logger = require("morgan");
 const path = require("path");
+const cron = require("node-cron");
 app.use(express.json());
 
 app.use(cors());
 app.use(logger("dev"));
 require("./middleware/mongodb");
+const Doctor = require('./model/doctor.model')
+const Attendance = require('./model/attendance.model')
 const indexRoute = require("./route/index");
 app.use(indexRoute);
-app.use("storage",express.static(path.join(__dirname,"public")))
+
+
+async function updateAttendance(doctorId, action) {
+  try {
+    const todayDate = moment().format("YYYY-MM-DD");
+
+    let attendanceRecord = await Attendance.findOne({
+      doctor: doctorId,
+      month: moment().format("YYYY-MM"),
+    }).populate("doctor");
+
+    const doctor = await Doctor.findById(doctorId);
+
+    let savedAttendance;
+
+    if (!attendanceRecord) {
+      attendanceRecord = new Attendance();
+      attendanceRecord.doctor = doctor._id;
+      attendanceRecord.month = moment().format("YYYY-MM");
+    }
+
+    const dateIndex = attendanceRecord.attendDates.indexOf(todayDate);
+    const absentIndex = attendanceRecord.absentDates.indexOf(todayDate);
+
+    if (action == 2) {
+      if (absentIndex !== -1 || dateIndex !== -1) {
+        console.log(
+          `Attendance for today has already been marked for ${doctor.name}`
+        );
+        return;
+      }
+
+      if (dateIndex !== -1) {
+        attendanceRecord.attendCount -= 1;
+        attendanceRecord.attendDates.splice(dateIndex, 1);
+      }
+
+      attendanceRecord.absentCount += 1;
+      attendanceRecord.absentDates.push(todayDate);
+    }
+
+    attendanceRecord.totalDays =
+      attendanceRecord.attendCount + attendanceRecord.absentCount;
+
+    doctor.isAttend = false;
+
+    await doctor.save();
+
+    savedAttendance = await attendanceRecord.save();
+
+    console.log(
+      `Absent
+       marked successfully for ${doctor.name}`
+    );
+  } catch (error) {
+    console.log("error", error);
+  }
+}
+
+// Expert who are not attend are count as absent for the day
+cron.schedule("50 23 * * *", async () => {
+  try {
+    const allDoctors = await Doctor.find({ isDelete: false });
+
+    // Iterate through each expertId and call the API with action 'absent'
+    for (const doctor of allDoctors) {
+      const doctorId = doctor._id;
+
+      // Call the API for each expert with action 'absent'
+      await updateAttendance(doctorId, 2);
+    }
+
+    const doctor = await Doctor.updateMany({ isAttend: false });
+ 
+    console.log("Cron job executed successfully.");
+  } catch (error) {
+    console.error("Error executing cron job:", error);
+  }
+});
+
+
+app.use("storage", express.static(path.join(__dirname, "public")))
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/*", function (req, res) {
-    res.status(200).sendFile(path.join(__dirname, "public", "index.html"));
-  });
+  res.status(200).sendFile(path.join(__dirname, "public", "index.html"));
+});
 
-app.listen(port ,()=>{
-    console.log(`magic happen on ${port} `);
+app.listen(port, () => {
+  console.log(`magic happen on ${port} `);
 })

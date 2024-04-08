@@ -1,7 +1,7 @@
 exports.DOCTOR_PAYMENT_TYPE = {
   BANK: 1,
-  CASH: 2,
-  UPI: 3,
+  UPI: 2,
+  CASH: 3,
 };
 
 exports.DOCTOR_TYPE = {
@@ -80,3 +80,9 @@ exports.DISCOUNT_TYPE = {
   flat: 1, // flag discount in amount
   percent: 2, // percent of discount on money
 };
+
+exports.DOCTOR_PAYMENT_REQUEST_TYPE = {
+  pending:1,
+  accepted:2,
+  declined:3
+}

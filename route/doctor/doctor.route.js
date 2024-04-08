@@ -18,6 +18,7 @@ route.get(
 
 route.patch("/updateTime", checkAccess(), doctorController.updateTime);
 route.patch("/updateProfile", checkAccess(), upload.single('image'),doctorController.updateProfile);
+route.patch("/updateBankDetails", checkAccess(),doctorController.updateBankDetails);
 
 
 module.exports = route;

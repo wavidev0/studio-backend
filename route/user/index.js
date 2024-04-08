@@ -9,7 +9,15 @@ const wallet = require("./wallet.route");
 const appointment = require("./appointment.route");
 const coupon = require("./coupon.route");
 const review = require("./review.route");
+const banner = require("./banner.route");
+const complain = require("./complain.route");
+const notification = require("./notification.route");
+const otp = require("./otp.route");
 
+route.use("/forgetPassword", otp)
+route.use("/notification", notification)
+route.use("/complain", complain)
+route.use("/banner", banner);
 route.use('/review',review)
 route.use('/coupon',coupon)
 route.use("/appointment", appointment);

@@ -1,0 +1,35 @@
+const Notification = require("../../model/notification.model");
+const User = require("../../model/user.model");
+const FCM = require("fcm-node");
+
+const fcm = new FCM(process?.env?.SERVER_KEY);
+
+exports.getNotificationForUser = async (req, res) => {
+    try {
+      if (!req.query.userId) {
+        return res
+          ?.status(200)
+          .send({ status: false, message: "Invalid details" });
+      }
+      const user = await User.findById(req.query.userId);
+      if (!user) {
+        return res
+          .status(200)
+          .send({ status: false, message: "User does not exist" });
+      }
+  
+  
+      const notification = await Notification.find({ user: user._id });
+      return res.status(200).json({
+        status: true,
+        message: "Success",
+        notification,
+      });
+    } catch (error) {
+      console.log(error);
+      return res.status(500).send({
+        status: false,
+        message: error.message || "Internal Server Error",
+      });
+    }
+  };

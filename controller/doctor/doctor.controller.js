@@ -60,7 +60,7 @@ exports.getDoctorDetails = async (req, res) => {
         .status(201)
         .send({ status: false, message: "Doctor not found" });
     }
-    
+
     if (doctor.isBlock) {
       return res.status(201).send({
         status: false,
@@ -135,7 +135,7 @@ exports.updateTime = async (req, res) => {
 };
 
 exports.updateProfile = async (req, res) => {
-  
+
   try {
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
@@ -202,12 +202,12 @@ exports.updateProfile = async (req, res) => {
       ? process.env.BASE_URL + req.file.path
       : doctor.image;
 
-      await doctor.save()
+    await doctor.save()
 
     return res.status(200).send({
       status: true,
       message: "Doctor found successfully",
-      data:doctor
+      data: doctor
     });
   } catch (error) {
     console.error(error);
@@ -217,3 +217,56 @@ exports.updateProfile = async (req, res) => {
     });
   }
 };
+
+exports.updateBankDetails = async (req, res) => {
+  try {
+    if (!req.query.doctorId) {
+      if (req.file) deleteFile(req.file);
+      return res
+        .status(201)
+        .send({ status: false, message: "DoctorId is required" });
+    }
+    const doctor = await Doctor.findOne({
+      _id: req.query.doctorId,
+      isDelete: false,
+    })
+
+    if (!doctor) {
+      if (req.file) deleteFile(req.file);
+      return res
+        .status(201)
+        .send({ status: false, message: "Doctor not found" });
+    }
+
+    if (doctor.isBlock) {
+      if (req.file) deleteFile(req.file);
+      return res.status(201).send({
+        status: false,
+        message: "Your are blocked by admin,contact admin for further details",
+      });
+    }
+
+    doctor.bankDetails = {
+      bankName: req.body.bankName ? req.body.bankName : bankName,
+      accountNumber: req.body.accountNumber ? req.body.accountNumber : accountNumber,
+      IFSCCode: req.body.IFSCCode ? req.body.IFSCCode : IFSCCode,
+      branchName: req.body.branchName ? req.body.branchName : branchName,
+    }
+    doctor.upiId = req.body.upiId ? req.body.upiId : doctor.upiId
+    doctor.paymentType = req.body.paymentType ? req.body.paymentType : doctor.paymentType
+    await doctor.save()
+    return res.status(200).send({
+      status: true,
+      message: "Doctor bank details successfully",
+      data: doctor
+    })
+
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+}
+

@@ -10,7 +10,17 @@ const doctor = require("./doctor.route");
 const suggestService = require("./suggestService.route");
 const coupon = require("./coupon.route");
 const review = require("./review.route");
+const attendance = require("./attendance.route");
+const banner = require("./banner.route");
+const complain = require("./complain.route");
+const notification = require("./notification.route");
+const withdrawRequest = require('./withdrawRequest.route');
 
+route.use("/withdrawRequest", withdrawRequest)
+route.use("/notification", notification)
+route.use("/complain", complain)
+route.use("/banner", banner);
+route.use('/attendance',attendance)
 route.use('/review',review)
 route.use('/coupon',coupon)
 route.use('/suggestService',suggestService)

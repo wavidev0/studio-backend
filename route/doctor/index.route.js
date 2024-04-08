@@ -6,7 +6,15 @@ const doctor = require("./doctor.route");
 const suggestService = require("./suggestService.route");
 const doctorBusy = require("./doctorBusy.route");
 const appointment = require("./appointment.route");
+const attendance = require("./attendance.route");
+const complain = require("./complain.route");
+const notification = require("./notification.route");
+const withdrawRequest = require('./withdrawRequest.route');
 
+route.use("/withdrawRequest", withdrawRequest)
+route.use("/notification", notification)
+route.use("/complain", complain)
+route.use('/attendance',attendance)
 route.use('/appointment',appointment)
 route.use('/busyDoctor',doctorBusy)
 route.use('/suggestService',suggestService)

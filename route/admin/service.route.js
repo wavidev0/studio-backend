@@ -16,5 +16,6 @@ route.get("/",checkAccess(), serviceController.getAll);
 route.post("/create", upload.single("image"), checkAccess(),serviceController.create);
 route.patch("/update", upload.single("image"),checkAccess(), serviceController.update);
 route.patch("/delete",checkAccess(), serviceController.delete);
+route.patch("/status",checkAccess(), serviceController.handleStatus);
 
 module.exports = route;

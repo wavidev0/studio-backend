@@ -66,7 +66,7 @@ const doctorSchema = new mongoose.Schema(
       },
     ],
 
-    paymentType: { type: Number, default: 0, enum: DOCTOR_PAYMENT_TYPE },
+    paymentType: { type: Number, default: 1, enum: DOCTOR_PAYMENT_TYPE },
     bankDetails: {
       bankName: { type: String, default: "" },
       accountNumber: { type: String, default: "" },
@@ -74,6 +74,9 @@ const doctorSchema = new mongoose.Schema(
       branchName: { type: String, default: "" },
     },
     upiId: { type: String, default: "" },
+
+    isAttend: { type: Boolean, default: false },
+    showDialog: { type: Boolean, default: false },
   },
   {
     timestamps: true,

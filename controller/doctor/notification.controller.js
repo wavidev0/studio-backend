@@ -1,0 +1,35 @@
+const Notification = require("../../model/notification.model");
+const Doctor = require("../../model/doctor.model");
+const FCM = require("fcm-node");
+
+const fcm = new FCM(process?.env?.SERVER_KEY);
+
+exports.getNotificationForDoctor = async (req, res) => {
+    try {
+      if (!req.query.doctorId) {
+        return res
+          ?.status(200)
+          .send({ status: false, message: "Invalid details" });
+      }
+      const doctor = await Doctor.findById(req.query.doctorId);
+      if (!doctor) {
+        return res
+          .status(200)
+          .send({ status: false, message: "doctor does not exist" });
+      }
+  
+  
+      const notification = await Notification.find({ doctor: doctor._id });
+      return res.status(200).json({
+        status: true,
+        message: "Success",
+        notification,
+      });
+    } catch (error) {
+      console.log(error);
+      return res.status(500).send({
+        status: false,
+        message: error.message || "Internal Server Error",
+      });
+    }
+  };
