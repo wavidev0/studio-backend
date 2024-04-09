@@ -62,3 +62,88 @@ exports.createWithdrawRequest = async (req, res) => {
         });
     }
 }
+
+
+exports.get = async (req, res) => {
+    try {
+        const start = parseInt(req?.query?.start) || 0;
+        const limit = parseInt(req?.query?.limit) || 20;
+        const startDate = req.query.startDate || "ALL";
+        const endDate = req.query.endDate || "ALL";
+        const skip = start * limit;
+
+        if (!req.query.doctorId) {
+            return res
+                .status(201)
+                .send({ status: false, message: "DoctorId is required" });
+        }
+        const doctor = await Doctor.findOne({
+            _id: req.query.doctorId,
+            isDelete: false,
+        })
+
+        if (!doctor) {
+            return res
+                .status(201)
+                .send({ status: false, message: "Doctor not found" });
+        }
+
+        if (doctor.isBlock) {
+            return res.status(201).send({
+                status: false,
+                message: "Your are blocked by admin,contact admin for further details",
+            });
+        }
+
+
+        let dateFilter = {};
+        if (startDate != "ALL" && endDate != "ALL") {
+            dateFilter = {
+                payDate: {
+                    $gte: startDate,
+                    $lte: endDate,
+
+                },
+            };
+        }
+
+        const request = await WithdrawRequest.aggregate([
+            {
+                $match: { status: 2, doctor: doctor._id, ...dateFilter }
+            },
+            {
+                $lookup: {
+                    from: "doctors",
+                    localField: "doctor",
+                    foreignField: "_id",
+                    pipeline: [
+                        {
+                            $project: {
+                                name: 1,
+                                image: 1,
+                            },
+                        },
+                    ],
+                    as: "doctor",
+                },
+            },
+            {
+                $unwind: "$doctor",
+            },
+            { $sort: { payDate: -1 } },
+            { $skip: skip },
+            { $limit: limit },
+
+        ])
+
+        return res.status(200).send({ status: true, message: "Success", data: request })
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            status: false,
+            error: error.message || "Internal Server Error!!",
+        });
+    }
+}
+

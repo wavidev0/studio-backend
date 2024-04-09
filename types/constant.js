@@ -62,7 +62,7 @@ exports.PAYMENT_GATEWAY = {
   razorPay: 1,
   stripe: 2,
   flutter: 3,
-  payAfterService: 4,
+  // payAfterService: 4,
 };
 
 exports.CANCEL_BY = {

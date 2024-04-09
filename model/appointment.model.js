@@ -23,6 +23,11 @@ const appointmentSchema = new mongoose.Schema(
       ref: "Service",
     },
 
+    patient: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "SubPatient",
+    },
+
     time: { type: String, default: "" },
 
     status: {
@@ -50,6 +55,9 @@ const appointmentSchema = new mongoose.Schema(
     tax: { type: Number, default: 0 },
     withoutTax: { type: Number, default: 0 },
 
+    discount: { type: Number, default: 0 },
+    coupon: String,
+    
     adminEarning: { type: Number, default: 0 },
     adminCommissionPercent: { type: Number, default: 0 },
 
@@ -66,8 +74,12 @@ const appointmentSchema = new mongoose.Schema(
       time: String,
       date: String,
     },
+
     checkInTime: String,
     checkOutTime: String,
+
+    details: String,
+    image: String
   },
   {
     timestamps: true,

@@ -1,6 +1,7 @@
 const WithdrawRequest = require('../../model/withdrawRequest.model');
 const Doctor = require('../../model/doctor.model');
 const moment = require('moment')
+const DoctorWalletHistory = require('../../model/doctorWalletHistory.model')
 
 exports.getAll = async (req, res, next) => {
     try {
@@ -91,7 +92,7 @@ exports.pay = async (req, res) => {
                 .status(200)
                 .send({ status: false, message: "doctor of withdraw request not found" });
         }
-        doctor.wallet -= request.amount
+        doctor.wallet -= request.amount;
         console.log('doctor.wallet', doctor.wallet)
         if (doctor.wallet < 0) {
             return res
@@ -102,12 +103,17 @@ exports.pay = async (req, res) => {
         request.payDate = moment().format('YYYY-MM-DD')
 
         await Promise.all([
+            DoctorWalletHistory.create({
+                amount: request.amount,
+                doctor: doctor._id,
+                type:2
+            }),
             request.save(),
             doctor.save()
         ])
 
 
-        return res.status(200).send({ status: true, message: "doctor paid successfully", data: request })
+        return res.status(200).send({ status: true, message: "Doctor paid successfully", data: request })
     } catch (error) {
         console.log(error);
         return res.status({

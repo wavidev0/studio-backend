@@ -7,5 +7,6 @@ const requestController = require('../../controller/doctor/withdrawRequest.contr
 
 
 route.post("/create",checkAccessWithSecretKey(),requestController.createWithdrawRequest)
+route.get("/get",checkAccessWithSecretKey(),requestController.get)
 
 module.exports = route;

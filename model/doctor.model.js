@@ -62,9 +62,9 @@ const doctorSchema = new mongoose.Schema(
         endTime: { type: String, default: "" },
         breakStartTime: { type: String, default: "" },
         breakEndTime: { type: String, default: "" },
-        time: { type: Number, default: 15 },
       },
     ],
+    timeSlot:{type:Number,default:30},
 
     paymentType: { type: Number, default: 1, enum: DOCTOR_PAYMENT_TYPE },
     bankDetails: {

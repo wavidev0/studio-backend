@@ -7,6 +7,8 @@ const Holiday = require("../../model/doctorHoliday.model");
 const DoctorBusy = require("../../model/doctorBusy.model");
 const Wallet = require("../../model/userWallet.model");
 const moment = require("moment");
+const DoctorWalletHistory = require("../../model/doctorWalletHistory.model");
+
 
 exports.appointMentForDoctor = async (req, res) => {
   try {
@@ -263,6 +265,16 @@ exports.confirmAppointment = async (req, res) => {
         .status(200)
         .send({ status: false, message: "Appointment not found" });
     }
+    const doctor = await Doctor.findOne({
+      _id: appointment.doctor,
+      isDelete: false,
+    })
+
+    if (!doctor) {
+      return res
+        .status(201)
+        .send({ status: false, message: "Doctor not found" });
+    }
 
     // if (appointment.paymentStatus == 1) {
     //   return res
@@ -272,6 +284,7 @@ exports.confirmAppointment = async (req, res) => {
     //       message: "Payment of this service is not made by user yet",
     //     });
     // }
+
     if (appointment.status !== 1) {
       return res
         .status(200)
@@ -316,8 +329,14 @@ exports.completeAppointment = async (req, res) => {
 
     doctor.wallet += appointment.doctorEarning;
     doctor.totalWallet += appointment.doctorEarning;
+    const doctorWallet = await DoctorWalletHistory.create({
+      amount: appointment.amount,
+      doctor: doctor._id,
+      appointment: appointment._id,
+      type: 1
+    })
 
-    await Promise.all([appointment.save(), doctor.save()]);
+    await Promise.all([appointment.save(), doctor.save(), doctorWallet.save()]);
     return res
       .status(200)
       .send({ status: true, message: "Patient successfully check out" });
