@@ -15,7 +15,13 @@ const banner = require("./banner.route");
 const complain = require("./complain.route");
 const notification = require("./notification.route");
 const withdrawRequest = require('./withdrawRequest.route');
+const appointment = require('./appointment.route');
+const userWallet = require('./userWallet.route');
+const doctorWallet = require('./doctorWallet.route');
 
+route.use("/doctorWallet", doctorWallet)
+route.use("/userWallet", userWallet)
+route.use("/appointment", appointment)
 route.use("/withdrawRequest", withdrawRequest)
 route.use("/notification", notification)
 route.use("/complain", complain)

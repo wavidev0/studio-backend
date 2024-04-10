@@ -8,6 +8,7 @@ route.get("/get",checkAccess(),appointmentController.appointMentForDoctor);
 route.get("/typeStatusWise",checkAccess(),appointmentController.appointmentTypeStatusWise);
 route.put("/checkIn",checkAccess(),appointmentController.confirmAppointment);
 route.put("/checkOut",checkAccess(),appointmentController.completeAppointment);
-route.put("/cancel",checkAccess(),appointmentController.cancelAppointmentByUser);
+route.put("/cancel",checkAccess(),appointmentController.cancelAppointment);
+route.patch("/cancelAppointment", checkAccess(), appointmentController.cancelAppointment);
 
 module.exports = route;

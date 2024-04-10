@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const app = express();
-const port = process.env.PORT || 5001;
+const port = process.env.PORT || 5047;
 const moment = require("moment");
 var logger = require("morgan");
 const path = require("path");

@@ -8,6 +8,7 @@ const DoctorBusy = require("../../model/doctorBusy.model");
 const Wallet = require("../../model/userWallet.model");
 const Coupon = require("../../model/coupon.model");
 const SubPatient = require("../../model/subPatient.model");
+const WalletHistory = require('../../model/userWalletHistory.model')
 const mongoose = require('mongoose')
 const moment = require("moment");
 
@@ -382,9 +383,7 @@ exports.bookAppointment = async (req, res) => {
           .status(200)
           .send({ status: false, message: "Patient not found" });
       }
-      console.log('subPatient.user', subPatient.user)
-      console.log('user._id', user._id)
-      console.log('subPatient', subPatient)
+
       if (!subPatient.user.equals(user._id)) {
         return res
           .status(200)
@@ -626,10 +625,17 @@ exports.bookAppointment = async (req, res) => {
         }
       ),
 
+
     ]);
 
+    const walletHistory = new WalletHistory()
 
-
+    walletHistory.amount = amount;
+    walletHistory.type = 2
+    walletHistory.appointment = appointment._id
+    walletHistory.date = moment().format('YYYY-MM-DD')
+    walletHistory.wallet = updatedWallet._id;
+    await walletHistory.save();
 
     return res.status(200).send({
       status: true,
@@ -649,13 +655,13 @@ exports.bookAppointment = async (req, res) => {
 
 exports.cancelAppointment = async (req, res) => {
   try {
-    if (!req.query.appointmentId) {
+    if (!req.query.appointmentId || !req.query.reason) {
       return res
         .status(200)
         .send({ status: false, message: "Oops Invalid Details!!" });
     }
 
-    const appointment = await Appointment.findById(req.query.appointment);
+    const appointment = await Appointment.findById(req.query.appointmentId);
     if (!appointment) {
       return res
         .status(200)
@@ -683,12 +689,20 @@ exports.cancelAppointment = async (req, res) => {
     }
 
     appointment.status = 4;
+    appointment.cancel.person = 1
+    appointment.cancel.time = moment().format('HH:mm:ss')
+    appointment.cancel.date = moment().format('YYYY-MM-DD')
+    appointment.cancel.reason = req.query.reason
     userWallet.amount += appointment.amount;
+    const walletHistory = await WalletHistory.findOne({ appointment: appointment._id });
+    if (walletHistory) {
+      await walletHistory.delete();
+    }
     await Promise.all([
       appointment.save(),
       userWallet.save()
     ])
-
+    return res.status.send({ status: true, message: "Appointment cancel successfully", data: appointment });
 
   } catch (error) {
     console.log(error);
@@ -701,13 +715,14 @@ exports.cancelAppointment = async (req, res) => {
 
 exports.rescheduleAppointment = async (req, res) => {
   try {
-    if (!req.query.appointmentId || !req.query.date || !req.query.time) {
+    if (!req.body.appointmentId || !req.body.date || !req.body.time) {
       return res
         .status(200)
         .send({ status: false, message: "Oops Invalid Details!!" });
     }
+    const type = req.body.type
 
-    const appointment = await Appointment.findById(req.query.appointment);
+    const appointment = await Appointment.findById(req.body.appointmentId);
     if (!appointment) {
       return res
         .status(200)
@@ -731,12 +746,12 @@ exports.rescheduleAppointment = async (req, res) => {
 
     const isTimeAlreadyBooked = await Appointment.exists({
       $and: [
-        { date: appointment.date },
+        { date: req.body.date },
         { doctor: doctor._id },
         { status: { $eq: 1 } },
         {
           time: {
-            $eq: appointment.time,
+            $eq: req.body.time,
           },
         },
       ],
@@ -752,7 +767,7 @@ exports.rescheduleAppointment = async (req, res) => {
 
 
 
-    const appointmentDay = moment(date, "YYYY-MM-DD");
+    const appointmentDay = moment(req.body.date, "YYYY-MM-DD");
     const dayOfWeek = appointmentDay.format("dddd");
 
     const doctorTime = doctor.schedule.find((time) => time.day == dayOfWeek);
@@ -770,7 +785,7 @@ exports.rescheduleAppointment = async (req, res) => {
     const breakStartTime = moment(doctorTime.breakStartTime, "hh:mm A");
     const breakEndTime = moment(doctorTime.breakEndTime, "hh:mm A");
 
-    const appointmentStartTime = moment(time, "hh:mm A");
+    const appointmentStartTime = moment(req.body.time, "hh:mm A");
 
     const isWithinDoctorHours =
       appointmentStartTime.isSameOrAfter(doctorOpenTime) &&
@@ -809,6 +824,12 @@ exports.rescheduleAppointment = async (req, res) => {
     }
 
 
+    appointment.time = req.body.time
+    appointment.date = req.body.date
+    appointment.type = req.body.type ? parseInt(req.body.type) : appointment.type
+    await appointment.save()
+
+    return res.status(200).send({ status: true, message: "Success", data: appointment })
 
   } catch (error) {
     console.log(error);

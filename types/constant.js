@@ -86,3 +86,8 @@ exports.DOCTOR_PAYMENT_REQUEST_TYPE = {
   accepted:2,
   declined:3
 }
+
+exports.WALLET_HISTORY_TYPE ={
+  deposit:1,
+  withdraw:2
+}

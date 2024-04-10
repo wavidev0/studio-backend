@@ -1,13 +1,15 @@
 const mongoose = require("mongoose");
-const { PAYMENT_GATEWAY } =  require("../types/constant")
+const { PAYMENT_GATEWAY, WALLET_HISTORY_TYPE } = require("../types/constant")
 
 const userWalletHistorySchema = new mongoose.Schema(
     {
         user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
         wallet: { type: mongoose.Schema.Types.ObjectId, ref: "UserWallet" },
-        amount: { type: Number, default: null },
+        amount: { type: Number, default: 0 },
         date: { type: String, default: "" },
-        paymentGateway: { type: Number, enum:PAYMENT_GATEWAY },
+        paymentGateway: { type: Number, enum: PAYMENT_GATEWAY },
+        type: { type: Number, enum: WALLET_HISTORY_TYPE },// 1 for amount loaded, 2 for amount deduct at the time of appointment
+        appointment: { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' },
     },
     {
         timestamps: true,

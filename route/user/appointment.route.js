@@ -14,6 +14,8 @@ const checkAccess = require('../../middleware/checkAccess')
 route.get("/checkDate", checkAccess(), appointmentController.checkDates);
 route.get("/checkSlot", checkAccess(), appointmentController.checkSlot);
 route.post("/newAppointment", checkAccess(), upload.fields([{ name: "image", maxCount: 10 }]), appointmentController.bookAppointment);
+route.patch("/rescheduleAppointment", checkAccess(), appointmentController.rescheduleAppointment);
+route.patch("/cancelAppointment", checkAccess(), appointmentController.cancelAppointment);
 
 
 module.exports = route;

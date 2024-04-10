@@ -57,7 +57,7 @@ const appointmentSchema = new mongoose.Schema(
 
     discount: { type: Number, default: 0 },
     coupon: String,
-    
+
     adminEarning: { type: Number, default: 0 },
     adminCommissionPercent: { type: Number, default: 0 },
 
