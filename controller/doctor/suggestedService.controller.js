@@ -1,4 +1,4 @@
-const Suggestion = require("../../model/suggestedService.model");
+const Suggestion = require("../../models/suggestedService.model");
 
 exports.create = async (req, res) => {
   try {

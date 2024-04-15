@@ -1,6 +1,6 @@
 const { deleteFiles } = require("../../middleware/deleteFile");
-const SubPatient = require("../../model/subPatient.model");
-const User = require("../../model/user.model");
+const SubPatient = require("../../models/subPatient.model");
+const User = require("../../models/user.model");
 
 exports.addSubPatient = async (req, res) => {
   try {

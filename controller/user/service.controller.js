@@ -1,4 +1,4 @@
-const Service = require("../../model/service.model");
+const Service = require("../../models/service.model");
 
 exports.getAll = async (req, res) => {
   try {

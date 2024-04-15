@@ -1,7 +1,7 @@
-const Review = require("../../model/review.model");
-const User = require("../../model/user.model");
-const Doctor = require("../../model/doctor.model");
-const Appointment = require("../../model/appointment.model");
+const Review = require("../../models/review.model");
+const User = require("../../models/user.model");
+const Doctor = require("../../models/doctor.model");
+const Appointment = require("../../models/appointment.model");
 
 exports.getAll = async (req, res) => {
   try {

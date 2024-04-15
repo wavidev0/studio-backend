@@ -1,5 +1,5 @@
-const Service = require('../../model/service.model')
-const Doctor = require('../../model/doctor.model')
+const Service = require('../../models/service.model')
+const Doctor = require('../../models/doctor.model')
 const { deleteFile } = require('../../middleware/deleteFile')
 const fs = require('fs')
 

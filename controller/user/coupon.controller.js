@@ -1,6 +1,6 @@
-const Coupon = require("../../model/coupon.model");
-const User = require("../../model/user.model");
-const Wallet = require("../../model/userWallet.model");
+const Coupon = require("../../models/coupon.model");
+const User = require("../../models/user.model");
+const Wallet = require("../../models/userWallet.model");
 const moment = require("moment");
 
 exports.getCoupon = async (req, res) => {

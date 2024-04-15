@@ -1,4 +1,4 @@
-const Doctor = require("../../model/doctor.model");
+const Doctor = require("../../models/doctor.model");
 
 exports.getAllDoctors = async (req, res) => {
   try {

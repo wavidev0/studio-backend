@@ -1,4 +1,4 @@
-const Request = require("../../model/doctorRequest.model");
+const Request = require("../../models/doctorRequest.model");
 const { deleteFile } = require("../../middleware/deleteFile");
 const moment = require("moment");
 

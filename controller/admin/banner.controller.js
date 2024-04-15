@@ -1,5 +1,5 @@
-const Banner = require("../../model/banner.model");
-const Service = require("../../model/service.model");
+const Banner = require("../../models/banner.model");
+const Service = require("../../models/service.model");
 const { deleteFile } = require('../../middleware/deleteFile')
 
 exports.create = async (req, res) => {

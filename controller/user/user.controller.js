@@ -1,5 +1,5 @@
-const User = require("../../model/user.model");
-const Wallet = require("../../model/userWallet.model");
+const User = require("../../models/user.model");
+const Wallet = require("../../models/userWallet.model");
 
 //Cryptr
 const Cryptr = require("cryptr");

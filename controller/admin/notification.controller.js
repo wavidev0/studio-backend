@@ -1,6 +1,6 @@
-const Notification = require("../../model/notification.model");
-const User = require("../../model/user.model");
-const Doctor = require("../../model/doctor.model");
+const Notification = require("../../models/notification.model");
+const User = require("../../models/user.model");
+const Doctor = require("../../models/doctor.model");
 const FCM = require("fcm-node");
 
 const fcm = new FCM(process?.env?.SERVER_KEY);
@@ -130,7 +130,7 @@ exports.particularDoctorNotification = async (req, res) => {
 
 exports.allUserNotification = async (req, res) => {
   try {
-    const userId = await User.find({ isDelete: false }).distinct("_id");
+    const userId = await User.find({ isDelete: false ,isBlock:false}).distinct("_id");
 
     await userId.map(async (data) => {
       const notification = new Notification();

@@ -1,5 +1,5 @@
-const Doctor = require('../../model/doctor.model')
-const History = require('../../model/doctorWalletHistory.model')
+const Doctor = require('../../models/doctor.model')
+const History = require('../../models/doctorWalletHistory.model')
 
 
 exports.getWalletHistory = async (req, res) => {

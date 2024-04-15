@@ -1,5 +1,5 @@
-const Notification = require("../../model/notification.model");
-const User = require("../../model/user.model");
+const Notification = require("../../models/notification.model");
+const User = require("../../models/user.model");
 const FCM = require("fcm-node");
 
 const fcm = new FCM(process?.env?.SERVER_KEY);

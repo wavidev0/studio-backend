@@ -1,14 +1,14 @@
-const Appointment = require("../../model/appointment.model");
-const Doctor = require("../../model/doctor.model");
-const Setting = require("../../model/setting.model");
-const User = require("../../model/user.model");
-const Service = require("../../model/service.model");
-const Holiday = require("../../model/doctorHoliday.model");
-const DoctorBusy = require("../../model/doctorBusy.model");
-const Wallet = require("../../model/userWallet.model");
+const Appointment = require("../../models/appointment.model");
+const Doctor = require("../../models/doctor.model");
+const Setting = require("../../models/setting.model");
+const User = require("../../models/user.model");
+const Service = require("../../models/service.model");
+const Holiday = require("../../models/doctorHoliday.model");
+const DoctorBusy = require("../../models/doctorBusy.model");
+const Wallet = require("../../models/userWallet.model");
 const moment = require("moment");
-const DoctorWalletHistory = require("../../model/doctorWalletHistory.model");
-const WalletHistory = require('../../model/userWalletHistory.model')
+const DoctorWalletHistory = require("../../models/doctorWalletHistory.model");
+const WalletHistory = require('../../models/userWalletHistory.model')
 
 
 exports.appointMentForDoctor = async (req, res) => {

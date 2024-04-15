@@ -1,9 +1,9 @@
-const Chat = require("../../model/chat.model");
+const Chat = require("../../models/chat.model");
 
 //import chatTopic
-const ChatTopic = require("../../model/chatTopic.model");
-const User = require("../../model/user.model");
-const Doctor = require("../../model/doctor.model");
+const ChatTopic = require("../../models/chatTopic.model");
+const User = require("../../models/user.model");
+const Doctor = require("../../models/doctor.model");
 
 //fcm-node
 var fcmNode = require("fcm-node");
@@ -130,8 +130,8 @@ exports.getOldChatForUser = async (req, res) => {
 
     let chatTopic;
     const [sender, receiver, foundChatTopic] = await Promise.all([
-      User.findById(req.query.sender),
-      Doctor.findById(req.query.receiver),
+      Doctor.findById(req.query.sender),
+      User.findById(req.query.receiver),
       ChatTopic.findOne({
         $or: [
           { $and: [{ sender: req.query.sender }, { receiver: req.query.receiver }] },
@@ -153,8 +153,8 @@ exports.getOldChatForUser = async (req, res) => {
     if (!chatTopic) {
       chatTopic = new ChatTopic();
 
-      chatTopic.sender = SVGAnimatedNumber._id;
-      chatTopic.receiver = receiverSVGAnimatedNumber._id;
+      chatTopic.sender = sender._id;
+      chatTopic.receiver = receiver._id;
     }
 
     const [savedChatTopic, chat] = await Promise.all([

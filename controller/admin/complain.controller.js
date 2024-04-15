@@ -1,5 +1,5 @@
-const User = require("../../model/user.model");
-const Complain = require("../../model/complain.model");
+const User = require("../../models/user.model");
+const Complain = require("../../models/complain.model");
 const moment = require("moment");
 const FCM = require("fcm-node");
 const fcm = new FCM(process?.env?.SERVER_KEY);

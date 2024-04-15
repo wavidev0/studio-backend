@@ -12,8 +12,8 @@ app.use(express.json());
 app.use(cors());
 app.use(logger("dev"));
 require("./middleware/mongodb");
-const Doctor = require('./model/doctor.model')
-const Attendance = require('./model/attendance.model')
+const Doctor = require('./models/doctor.model')
+const Attendance = require('./models/attendance.model')
 const indexRoute = require("./route/index");
 app.use(indexRoute);
 

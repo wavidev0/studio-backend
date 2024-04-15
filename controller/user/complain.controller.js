@@ -1,6 +1,6 @@
-const Appointment = require("../../model/appointment.model");
-const User = require("../../model/user.model");
-const Complain = require("../../model/complain.model");
+const Appointment = require("../../models/appointment.model");
+const User = require("../../models/user.model");
+const Complain = require("../../models/complain.model");
 const FCM = require("fcm-node");
 const { deleteFile } = require("../../middleware/deleteFile");
 const fcm = new FCM(process?.env?.SERVER_KEY);

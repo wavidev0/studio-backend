@@ -1,6 +1,6 @@
-const WithdrawRequest = require('../../model/withdrawRequest.model');
-const Doctor = require('../../model/doctor.model');
-const Setting = require('../../model/service.model')
+const WithdrawRequest = require('../../models/withdrawRequest.model');
+const Doctor = require('../../models/doctor.model');
+const Setting = require('../../models/service.model')
 exports.createWithdrawRequest = async (req, res) => {
 
     try {

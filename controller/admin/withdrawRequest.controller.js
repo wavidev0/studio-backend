@@ -1,7 +1,7 @@
-const WithdrawRequest = require('../../model/withdrawRequest.model');
-const Doctor = require('../../model/doctor.model');
+const WithdrawRequest = require('../../models/withdrawRequest.model');
+const Doctor = require('../../models/doctor.model');
 const moment = require('moment')
-const DoctorWalletHistory = require('../../model/doctorWalletHistory.model')
+const DoctorWalletHistory = require('../../models/doctorWalletHistory.model')
 
 exports.getAll = async (req, res, next) => {
     try {

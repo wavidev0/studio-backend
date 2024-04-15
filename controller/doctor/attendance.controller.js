@@ -1,6 +1,6 @@
-const Attendance = require("../../model/attendance.model");
-const Doctor = require('../../model/doctor.model')
-const Appointment = require('../../model/appointment.model')
+const Attendance = require("../../models/attendance.model");
+const Doctor = require('../../models/doctor.model')
+const Appointment = require('../../models/appointment.model')
 const moment = require("moment");
 
 exports.getAttendanceForDoctor = async (req, res) => {

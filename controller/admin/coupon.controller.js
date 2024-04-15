@@ -1,4 +1,4 @@
-const Coupon = require("../../model/coupon.model");
+const Coupon = require("../../models/coupon.model");
 const voucher_codes = require("voucher-code-generator");
 
 exports.create = async (req, res) => {

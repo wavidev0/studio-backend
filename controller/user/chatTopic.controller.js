@@ -2,6 +2,7 @@ const ChatTopic = require("../../models/chatTopic.model");
 
 //import model
 const User = require("../../models/user.model");
+const Doctor = require("../../models/doctor.model");
 
 //day.js
 const dayjs = require("dayjs");
@@ -20,44 +21,45 @@ exports.getChatList = async (req, res) => {
 
     const userId = new mongoose.Types.ObjectId(req.query.userId);
 
+
     const start = req.query.start ? parseInt(req.query.start) : 1;
     const limit = req.query.limit ? parseInt(req.query.limit) : 10;
 
     const [user, chatList] = await Promise.all([
       User.findById(userId),
 
+
       ChatTopic.aggregate([
         {
           $match: {
-            $or: [{ senderUser: userId }, { receiverUser: userId }],
+            receiver: userId,
           },
         },
         {
           $lookup: {
             from: "users",
-            let: {
-              senderUser: "$senderUser",
-              receiverUser: "$receiverUser",
-            },
-            pipeline: [
-              {
-                $match: {
-                  $expr: {
-                    $cond: {
-                      if: { $eq: ["$$senderUser", userId] },
-                      then: { $eq: ["$$receiverUser", "$_id"] },
-                      else: { $eq: ["$$senderUser", "$_id"] },
-                    },
-                  },
-                },
-              },
-            ],
+            localField: "receiver",
+            foreignField: "_id",
             as: "user",
           },
         },
         {
           $unwind: {
             path: "$user",
+            preserveNullAndEmptyArrays: false,
+          },
+        },
+        {
+          $lookup: {
+            from: "doctors",
+            localField: "sender",
+            foreignField: "_id",
+            as: "doctor",
+          },
+        },
+        {
+          $unwind: {
+            path: "$doctor",
             preserveNullAndEmptyArrays: false,
           },
         },
@@ -78,7 +80,9 @@ exports.getChatList = async (req, res) => {
         {
           $project: {
             chatTopic: "$chat.chatTopic",
-            senderUser: "$chat.senderUser",
+            sender: "$doctor._id",
+            senderName: "$doctor.name",
+            senderImage: "$doctor.image",
             message: "$chat.message",
 
             name: "$user.name",
@@ -134,7 +138,7 @@ exports.getChatList = async (req, res) => {
           },
         },
         { $sort: { createdAt: 1 } },
-        { $skip: (start - 1) * limit }, //how many records you want to skip
+        { $skip: (start - 1) * limit },
         { $limit: limit },
       ]),
     ]);
@@ -146,6 +150,7 @@ exports.getChatList = async (req, res) => {
     if (user.isBlock) {
       return res.status(200).json({ status: false, message: "you are blocked by the admin." });
     }
+
 
     return res.status(200).json({ status: true, message: "Success", data: chatList });
   } catch (error) {
@@ -176,14 +181,14 @@ exports.chatWithUserSearch = async (req, res) => {
     }
 
     const response = await User.find({
-      $or: [{ name: { $regex: req.query.searchString, $options: "i" } }, { userName: { $regex: req.query.searchString, $options: "i" } }],
+      name: { $regex: req.query.searchString, $options: "i" },
       isBlock: false,
     });
 
     const searchDataPromises = response.map(async (user) => {
       const chatTopic = await ChatTopic.findOne({
         $or: [
-          { $and: [{ senderUser: user._id }, { receiverUserId: userId }] },
+          { $and: [{ sender: user._id }, { receiverUserId: userId }] },
           { $and: [{ senderUser: userId }, { receiverUserId: user._id }] },
         ],
       });

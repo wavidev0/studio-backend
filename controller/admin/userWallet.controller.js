@@ -1,6 +1,6 @@
-const User = require('../../model/user.model')
-const Wallet = require('../../model/userWallet.model')
-const History = require('../../model/userWalletHistory.model')
+const User = require('../../models/user.model')
+const Wallet = require('../../models/userWallet.model')
+const History = require('../../models/userWalletHistory.model')
 
 exports.getWalletHistory = async (req, res) => {
     try {

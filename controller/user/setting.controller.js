@@ -1,4 +1,4 @@
-const Setting = require("../../model/setting.model");
+const Setting = require("../../models/setting.model");
 
 
 exports.get = async (req, res) => {

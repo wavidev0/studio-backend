@@ -1,5 +1,5 @@
-const Suggestion = require("../../model/suggestedService.model");
-const Service = require("../../model/service.model");
+const Suggestion = require("../../models/suggestedService.model");
+const Service = require("../../models/service.model");
 const { deleteFile } = require("../../middleware/deleteFile");
 
 exports.getAll = async (req, res) => {

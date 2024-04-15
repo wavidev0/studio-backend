@@ -6,8 +6,8 @@ const moment = require("moment");
 
 //mongoose
 const mongoose = require("mongoose");
-const ChatTopic = require("./model/chatTopic.model");
-const Chat = require("./model/chat.model");
+const ChatTopic = require("./models/chatTopic.model");
+const Chat = require("./models/chat.model");
 
 
 io.on("connection", async (socket) => {
@@ -32,7 +32,7 @@ io.on("connection", async (socket) => {
 
         const socket1 = await io.in(globalRoom).fetchSockets();
         console.log("socket1 in message:", socket1.length);
-        
+
 
         io.in("globalRoom:" + chatTopic?.sender?._id.toString()).emit("message", data);
         io.in("globalRoom:" + chatTopic?.receiver?._id.toString()).emit("message", data);

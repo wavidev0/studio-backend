@@ -1,10 +1,10 @@
-const OTP = require("../../model/otp.model");
+const OTP = require("../../models/otp.model");
 
 //nodemailer
 const nodemailer = require("nodemailer");
 
 //import model
-const User = require("../../model/user.model");
+const User = require("../../models/user.model");
 
 //create OTP and send the email for password security
 exports.store = async (req, res) => {

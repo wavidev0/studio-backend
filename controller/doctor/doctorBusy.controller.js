@@ -1,6 +1,6 @@
-const Doctor = require("../../model/doctor.model");
-const DoctorBusy = require("../../model/doctorBusy.model");
-const Holiday = require("../../model/doctorHoliday.model");
+const Doctor = require("../../models/doctor.model");
+const DoctorBusy = require("../../models/doctorBusy.model");
+const Holiday = require("../../models/doctorHoliday.model");
 const moment = require("moment");
 exports.busyDoctor = async (req, res, next) => {
   try {

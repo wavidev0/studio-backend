@@ -14,7 +14,9 @@ const complain = require("./complain.route");
 const notification = require("./notification.route");
 const otp = require("./otp.route");
 const chat = require("./chat.route");
+const chatTopic = require("./chatTopic.route");
 
+route.use("/chatTopic", chatTopic)
 route.use("/chat", chat)
 route.use("/forgetPassword", otp)
 route.use("/notification", notification)

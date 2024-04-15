@@ -1,5 +1,5 @@
-const Request = require("../../model/doctorRequest.model");
-const Doctor = require("../../model/doctor.model");
+const Request = require("../../models/doctorRequest.model");
+const Doctor = require("../../models/doctor.model");
 const { deleteFile } = require("../../middleware/deleteFile");
 
 exports.getAll = async (req, res) => {

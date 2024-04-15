@@ -1,10 +1,10 @@
 
-const Appointment = require("../../model/appointment.model");
-const Doctor = require("../../model/doctor.model");
-const User = require("../../model/user.model");
-const Wallet = require("../../model/userWallet.model");
+const Appointment = require("../../models/appointment.model");
+const Doctor = require("../../models/doctor.model");
+const User = require("../../models/user.model");
+const Wallet = require("../../models/userWallet.model");
 const moment = require("moment");
-const WalletHistory = require('../../model/userWalletHistory.model')
+const WalletHistory = require('../../models/userWalletHistory.model')
 
 exports.getAppointMent = async (req, res) => {
     try {

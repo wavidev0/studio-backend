@@ -1,4 +1,4 @@
-const Admin = require("../../model/admin.model");
+const Admin = require("../../models/admin.model");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
 const Cryptr = require("cryptr");
