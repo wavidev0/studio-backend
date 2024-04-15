@@ -7,6 +7,8 @@ const appointmentController = require("../../controller/admin/appointment.contro
 
 route.get("/get", checkAccess(), appointmentController.getAppointMent);
 route.get("/getParticularDoctor", checkAccess(), appointmentController.getParticularDoctor);
+route.get("/getParticularUser", checkAccess(), appointmentController.getParticularUser);
+route.get("/dailyAppointments", checkAccess(), appointmentController.dailyAppointments);
 route.patch("/cancelAppointment", checkAccess(), appointmentController.cancelAppointment);
 
 module.exports = route;

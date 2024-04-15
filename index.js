@@ -96,6 +96,13 @@ cron.schedule("50 23 * * *", async () => {
   }
 });
 
+//socket io
+const http = require("http");
+const server = http.createServer(app);
+global.io = require("socket.io")(server);
+
+//socket.js
+require("./socket");
 
 app.use("storage", express.static(path.join(__dirname, "public")))
 app.use(express.static(path.join(__dirname, "public")));
@@ -107,3 +114,4 @@ app.get("/*", function (req, res) {
 app.listen(port, () => {
   console.log(`magic happen on ${port} `);
 })
+

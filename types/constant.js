@@ -91,3 +91,16 @@ exports.WALLET_HISTORY_TYPE ={
   deposit:1,
   withdraw:2
 }
+
+exports.MESSAGE_TYPE = {
+  MESSAGE: 1,
+  IMAGE: 2,
+  VIDEOCALL: 3,
+  AUDIO: 4,
+};
+
+exports.CALL_TYPE = {
+  RECEIVED: 1,
+  DECLINED: 2,
+  MISCALLED: 3,
+};

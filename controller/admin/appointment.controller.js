@@ -1,17 +1,10 @@
 
 const Appointment = require("../../model/appointment.model");
 const Doctor = require("../../model/doctor.model");
-const Setting = require("../../model/setting.model");
 const User = require("../../model/user.model");
-const Service = require("../../model/service.model");
-const Holiday = require("../../model/doctorHoliday.model");
-const DoctorBusy = require("../../model/doctorBusy.model");
 const Wallet = require("../../model/userWallet.model");
 const moment = require("moment");
-const DoctorWalletHistory = require("../../model/doctorWalletHistory.model");
 const WalletHistory = require('../../model/userWalletHistory.model')
-
-
 
 exports.getAppointMent = async (req, res) => {
     try {
@@ -27,7 +20,6 @@ exports.getAppointMent = async (req, res) => {
         } else {
             status = parseInt(req.query.status);
         }
-
 
         if (status != "ALL" && status != 1 && status != 3 && status != 4) {
             return res
@@ -90,6 +82,7 @@ exports.getAppointMent = async (req, res) => {
                     withoutTax: 1,
                     cancel: 1,
                     doctorEarning: 1,
+                    adminEarning: 1,
                     type: 1,
                 },
             },
@@ -100,13 +93,31 @@ exports.getAppointMent = async (req, res) => {
                 $limit: limit,
             },
         ];
+        let amount = 0
+        let adminEarning = 0
+        let doctorEarning = 0
 
-        const appointment = await Appointment.aggregate(pipeline);
-        const total = await Appointment.countDocuments({ ...getStatusFilter(status), ...dateFilter })
+        const [appointment, total] = await Promise.all([
+            Appointment.aggregate(pipeline),
+            Appointment.countDocuments({ ...getStatusFilter(status), ...dateFilter })
+        ]);
+
+
+
+        for (const appointmentData of appointment) {
+            amount += appointmentData.amount
+            adminEarning += appointmentData.adminEarning
+            doctorEarning += appointmentData.doctorEarning
+        }
+        const totalData = {
+            amount: amount.toFixed(2),
+            adminEarning: adminEarning.toFixed(2),
+            doctorEarning: doctorEarning.toFixed(2)
+        }
 
         return res
             .status(200)
-            .send({ status: true, message: "Success", total, data: appointment });
+            .send({ status: true, message: "Success", totalData, total, data: appointment });
     } catch (error) {
         console.log(error);
         return res.status(500).json({
@@ -197,6 +208,7 @@ exports.getParticularUser = async (req, res) => {
                     doctor: { _id: 1, name: 1, image: 1 },
                     paymentStatus: 1,
                     appointmentId: 1,
+                    adminEarning: 1,
                     amount: 1,
                     withoutTax: 1,
                     cancel: 1,
@@ -307,6 +319,7 @@ exports.getParticularDoctor = async (req, res) => {
                     time: 1,
                     doctor: { _id: 1, name: 1, image: 1 },
                     paymentStatus: 1,
+                    adminEarning: 1,
                     appointmentId: 1,
                     amount: 1,
                     withoutTax: 1,
@@ -326,9 +339,19 @@ exports.getParticularDoctor = async (req, res) => {
         const appointment = await Appointment.aggregate(pipeline);
         const total = await Appointment.countDocuments({ ...getStatusFilter(status), user: user._id, ...dateFilter })
 
+        let amount
+        let adminEarning
+        let doctorEarning
+
+        const totalData = appointment.map((a) => {
+            amount += a.amount
+            adminEarning += a.adminEarning
+            doctorEarning += a.doctorEarning
+        })
+
         return res
             .status(200)
-            .send({ status: true, message: "Success", total, data: appointment });
+            .send({ status: true, message: "Success", total, data: appointment, totalData });
     } catch (error) {
         console.log(error);
         return res.status(500).json({
@@ -399,7 +422,7 @@ exports.cancelAppointment = async (req, res) => {
 }
 
 
-exports.dailyBookings = async (req, res) => {
+exports.dailyAppointments = async (req, res) => {
     try {
         const startDate = req.query.startDate || "ALL";
         const endDate = req.query.endDate || "ALL";

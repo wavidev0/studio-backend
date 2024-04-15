@@ -1,6 +1,6 @@
 const WithdrawRequest = require('../../model/withdrawRequest.model');
 const Doctor = require('../../model/doctor.model');
-
+const Setting = require('../../model/service.model')
 exports.createWithdrawRequest = async (req, res) => {
 
     try {
@@ -10,10 +10,26 @@ exports.createWithdrawRequest = async (req, res) => {
                 .status(201)
                 .send({ status: false, message: "DoctorId is required" });
         }
-        const doctor = await Doctor.findOne({
-            _id: req.query.doctorId,
-            isDelete: false,
-        })
+        const [doctor, setting] = await Promise.all([
+            Doctor.findOne({
+                _id: req.query.doctorId,
+                isDelete: false,
+
+            }),
+            Setting.findOne({})
+        ])
+
+
+        if (!setting) {
+            return res
+                .status(201)
+                .send({ status: false, message: "Setting not found" });
+        }
+        if (amount < setting.minWithdraw) {
+            return res
+                .status(201)
+                .send({ status: false, message: `Minimum withdraw amount is ${setting.minWithdraw}` });
+        }
 
         if (!doctor) {
             return res

@@ -16,6 +16,9 @@ const settingSchema = new mongoose.Schema(
 
     maintenanceMode: { type: Boolean, default: false },
 
+    zegoAppId: { type: String, default: "ZEGO APP ID" },
+    zegoAppSignIn: { type: String, default: "ZEGO APP SIGN IN" },
+
     currencySymbol: { type: String, default: "" },
     currencyName: { type: String, default: "" },
 
@@ -25,6 +28,8 @@ const settingSchema = new mongoose.Schema(
     cashAfterService: { type: Boolean, default: false },
 
     commissionPercent :{ type: Number, default: 10 },
+
+    minWithdraw: { type: Number, default:0}
   },
   {
     timestamps: true,

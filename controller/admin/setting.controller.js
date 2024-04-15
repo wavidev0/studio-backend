@@ -49,6 +49,12 @@ exports.update = async (req, res) => {
       ? req.body.stripeSecretKey
       : setting.stripeSecretKey;
 
+    setting.zegoAppId = req.body.zegoAppId
+      ? req.body.zegoAppId
+      : setting.zegoAppId;
+    setting.zegoAppSignIn = req.body.zegoAppSignIn
+      ? req.body.zegoAppSignIn
+      : setting.zegoAppSignIn;
 
     setting.flutterWaveKey = req.body.flutterWaveKey
       ? req.body.flutterWaveKey
@@ -60,7 +66,11 @@ exports.update = async (req, res) => {
       ? req.body.currencyName
       : setting.currencyName;
 
-      setting.commissionPercent = req.body.commissionPercent
+    setting.minWithdraw = req.body.minWithdraw
+      ? req.body.minWithdraw
+      : setting.minWithdraw;
+
+    setting.commissionPercent = req.body.commissionPercent
       ? req.body.commissionPercent
       : setting.commissionPercent;
     await setting.save();
@@ -99,7 +109,7 @@ exports.handleSwitch = async (req, res) => {
       setting.isStripePay = !setting.isStripePay;
     }
     if (type == 3) {
-        setting.maintenanceMode = !setting.maintenanceMode;
+      setting.maintenanceMode = !setting.maintenanceMode;
     }
     if (type == 4) {
       setting.isFlutterWave = !setting.isFlutterWave;
