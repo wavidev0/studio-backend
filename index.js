@@ -104,12 +104,8 @@ global.io = require("socket.io")(server);
 //socket.js
 require("./socket");
 
-app.use("storage", express.static(path.join(__dirname, "public")))
-app.use(express.static(path.join(__dirname, "public")));
+app.use("/storage", express.static(path.join(__dirname, "storage")));
 
-app.get("/*", function (req, res) {
-  res.status(200).sendFile(path.join(__dirname, "public", "index.html"));
-});
 
 app.listen(port, () => {
   console.log(`magic happen on ${port} `);

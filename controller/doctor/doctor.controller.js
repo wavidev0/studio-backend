@@ -117,7 +117,7 @@ exports.updateTime = async (req, res) => {
       ? req.body.breakEndTime
       : weekDay.breakEndTime;
 
-    weekDay.time = req.body.time ? req.body.time : weekDay.time;
+    weekDay.timeSlot = req.body.timeSlot ? req.body.timeSlot : weekDay.timeSlot;
 
     await doctor.save();
     return res.status(200).send({

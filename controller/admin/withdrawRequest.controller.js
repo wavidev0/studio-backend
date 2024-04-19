@@ -90,7 +90,7 @@ exports.pay = async (req, res) => {
         if (!doctor) {
             return res
                 .status(200)
-                .send({ status: false, message: "doctor of withdraw request not found" });
+                .send({ status: false, message: "doctor not found" });
         }
         doctor.wallet -= request.amount;
         console.log('doctor.wallet', doctor.wallet)
@@ -106,7 +106,7 @@ exports.pay = async (req, res) => {
             DoctorWalletHistory.create({
                 amount: request.amount,
                 doctor: doctor._id,
-                type:2
+                type: 2
             }),
             request.save(),
             doctor.save()
@@ -154,3 +154,4 @@ exports.decline = async (req, res) => {
         });
     }
 }
+

@@ -34,12 +34,12 @@ const doctorSchema = new mongoose.Schema(
     ],
 
     charge: { type: Number, default: 0 },
-    commission:{type: Number, default: 0},
+    commission: { type: Number, default: 0 },
     designation: { type: String, default: "" },
     degree: [{ type: String, default: "" }],
     language: [{ type: String, default: "" }],
     experience: { type: Number, default: null },
-    type: { type: Number, default: 3 ,enum:DOCTOR_TYPE}, //offline online both
+    type: { type: Number, default: 3, enum: DOCTOR_TYPE }, //offline online both
 
     latitude: { type: String, default: "" },
     longitude: { type: String, default: "" },
@@ -62,9 +62,9 @@ const doctorSchema = new mongoose.Schema(
         endTime: { type: String, default: "" },
         breakStartTime: { type: String, default: "" },
         breakEndTime: { type: String, default: "" },
+        timeSlot: { type: Number, default: 30 },
       },
     ],
-    timeSlot:{type:Number,default:30},
 
     paymentType: { type: Number, default: 1, enum: DOCTOR_PAYMENT_TYPE },
     bankDetails: {

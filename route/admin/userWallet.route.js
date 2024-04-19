@@ -8,6 +8,7 @@ const checkAccess = require("../../middleware/checkAccess");
 
 
 route.get('/get', checkAccess(), userWalletController.getWalletHistory);
+route.get('/getRechargeHistory', checkAccess(), userWalletController.allRechargeHistory);
 
 
 module.exports = route;
