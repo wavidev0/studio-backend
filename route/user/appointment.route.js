@@ -16,6 +16,7 @@ route.get("/checkSlot", checkAccess(), appointmentController.checkSlot);
 route.post("/newAppointment", checkAccess(), upload.fields([{ name: "image", maxCount: 10 }]), appointmentController.bookAppointment);
 route.patch("/rescheduleAppointment", checkAccess(), appointmentController.rescheduleAppointment);
 route.patch("/cancelAppointment", checkAccess(), appointmentController.cancelAppointment);
+route.get("/isCallEnableForUser", checkAccess(), appointmentController.isCallEnableForUser);
 
 
 module.exports = route;

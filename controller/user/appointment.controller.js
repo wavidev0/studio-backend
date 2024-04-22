@@ -840,6 +840,46 @@ exports.rescheduleAppointment = async (req, res) => {
   }
 }
 
+exports.isCallEnableForUser = async (req, res) => {
+  try {
+    const { doctorId, userId } = req.query;
+
+    if (!doctorId || !userId) {
+      return res.status(200).send({ status: false, message: "Invalid Details" })
+    }
+
+    const user = await User.findById(userId)
+    if (!user) {
+      return res
+        .status(200)
+        .send({ status: false, message: "user not found!" });
+    }
+
+    const doctor = await Doctor.findOne({ _id: doctorId, isBlock: false })
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor not found!" });
+    }
+
+
+    const data = await Appointment.find({ status: 1, doctor: doctor._id, user: user._id })
+    console.log("data",data);
+    if(data.length > 0){
+      return res.status(200).send({ status: true, message: "Success", callEnable:true})
+    }
+    if(data.length == 0){
+      return res.status(200).send({ status: true, message: "Success", callEnable: false })
+    }
+
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+}
 
 async function generateUniqueBookingId() {
   let newAppointmentId;
