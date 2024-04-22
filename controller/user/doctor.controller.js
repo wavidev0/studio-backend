@@ -1,15 +1,24 @@
 const Doctor = require("../../models/doctor.model");
+const Service = require("../../models/service.model");
 
 exports.getAllDoctors = async (req, res) => {
   try {
     const start = parseInt(req?.query?.start) || 0;
     const limit = parseInt(req?.query?.limit) || 10;
     const skipAmount = start * limit;
+    const serviceId = req?.query?.serviceId
+    const service = await Service.findOne({ _id: serviceId, status: true })
+    if (!service) {
+      return res.status(200).json({
+        status: false,
+        message: "Service not available right now",
+      });
+    }
 
     const [data, total] = await Promise.all([
       Doctor.aggregate([
         {
-          $match: { isDelete: false ,isBlock:false},
+          $match: { isDelete: false, isBlock: false, service: { $in: [service._id] }, },
         },
         {
           $lookup: {
@@ -20,7 +29,7 @@ exports.getAllDoctors = async (req, res) => {
           },
         },
         {
-          $sort: { rating: -1 }, 
+          $sort: { rating: -1 },
         },
         {
           $skip: skipAmount,
@@ -35,11 +44,11 @@ exports.getAllDoctors = async (req, res) => {
     ]);
 
     return res.status(200).json({
-        status: true,
-        message: "Data found",
-        total,
-        data,
-      });
+      status: true,
+      message: "Data found",
+      total,
+      data,
+    });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
