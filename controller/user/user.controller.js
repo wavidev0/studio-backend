@@ -1,6 +1,6 @@
 const User = require("../../models/user.model");
 const Wallet = require("../../models/userWallet.model");
-
+const {capitalizeFirstLetter} =  require('../../middleware/capitalize')
 //Cryptr
 const Cryptr = require("cryptr");
 const cryptr = new Cryptr("myTotallySecretKey");
@@ -21,7 +21,7 @@ const userFunction = async (user, data_) => {
   user.uniqueId = user.uniqueId
     ? user.uniqueId
     : Math.floor(Math.random() * 1000000 + 999999);
-  user.name = data.name ? data.name.trim() : user?.name;
+  user.name = data.name ? capitalizeFirstLetter(data.name.trim()) : user?.name;
 
   user.email = data.email ? data.email.trim() : user?.email;
   user.password = data?.password
@@ -30,13 +30,12 @@ const userFunction = async (user, data_) => {
 
   user.loginType = data?.loginType ? data?.loginType : user.loginType;
   user.age = data?.age ? data.age : user?.age;
-  user.mobile = data?.mobile ? data.mobile : user?.mobile;
+  user.dob = data?.dob || user?.dob;
+  user.mobile = data?.mobile || user?.mobile;
   user.gender = data?.gender ? data.gender : user?.gender;
   user.analyticDate = new Date().toLocaleString();
-  user.bio = data?.bio ? data.bio : user?.bio;
-  user.fcmToken = data?.fcmToken ? data.fcmToken : user?.fcmToken;
-  user.identity = data?.identity ? data.identity : user?.identity;
-
+  user.bio = data?.bio|| user?.bio;
+  user.fcmToken = data?.fcmToken || user?.fcmToken;
   await user.save();
 
   //return user with decrypt password

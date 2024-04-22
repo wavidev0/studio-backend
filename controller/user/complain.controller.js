@@ -86,7 +86,6 @@ exports.raiseComplain = async (req, res) => {
   }
 };
 
-
 exports.pendingSolvedComplains = async (req, res) => {
   try {
     const start = req.query.start || 0;

@@ -117,7 +117,6 @@ exports.createChat = async (req, res) => {
   }
 };
 
-
 //get old chat between the users
 exports.getOldChatForUser = async (req, res) => {
   try {

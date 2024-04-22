@@ -102,8 +102,6 @@ exports.getAppointMent = async (req, res) => {
             Appointment.countDocuments({ ...getStatusFilter(status), ...dateFilter })
         ]);
 
-
-
         for (const appointmentData of appointment) {
             amount += appointmentData.amount
             adminEarning += appointmentData.adminEarning

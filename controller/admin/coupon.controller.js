@@ -20,7 +20,8 @@ exports.create = async (req, res) => {
       !discountType ||
       !description ||
       !title ||
-      !maxDiscount
+      !maxDiscount ||
+      !prefix
     ) {
       return res
         .status(200)
@@ -44,15 +45,15 @@ exports.create = async (req, res) => {
       maxDiscount,
       title,
       description,
+      
     });
 
     const code = voucher_codes.generate({
       length: 8,
-      prefix: "10$OFF-",
+      prefix: prefix,
     });
 
     coupon.code = code[0].toUpperCase();
-    console.log("code----------", coupon.code);
 
     await coupon.save();
     return res.status(200).send({

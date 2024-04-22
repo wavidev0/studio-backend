@@ -139,8 +139,8 @@ exports.update = async (req, res) => {
         : admin.image;
     }
 
-    admin.name = req.body.name ? req.body.name : admin.name;
-    admin.email = req.body.email ? req.body.email : admin.email;
+    admin.name = req.body.name ||admin.name;
+    admin.email = req.body.email ||admin.email;
 
     await admin.save();
 
