@@ -37,9 +37,21 @@ exports.getAllDoctors = async (req, res) => {
         {
           $limit: limit,
         },
+        {
+          $project:{
+            name: 1,
+            image: 1,
+            service: 1,
+            rating: 1,
+            degree: 1,
+            designation: 1,
+            clinicName:1,
+            
+          }
+        }
       ]),
       Doctor.countDocuments({
-        isDelete: false,
+        isDelete: false, isBlock: false, service: { $in: [service._id] },
       }),
     ]);
 

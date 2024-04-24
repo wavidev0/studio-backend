@@ -47,7 +47,6 @@ exports.create = async (req, res) => {
   }
 };
 
-
 exports.getAll = async (req, res) => {
   try {
     const start = parseInt(req?.query?.start) || 0;
@@ -104,7 +103,6 @@ exports.getAll = async (req, res) => {
     });
   }
 };
-
 
 exports.update = async (req, res) => {
   try {
@@ -211,6 +209,24 @@ exports.handleStatus = async (req, res) => {
     return res.status(500).json({
       status: false,
       error: error.message || "Internal Server Error!!",
+    });
+  }
+};
+
+exports.getAllForDropdown = async (req, res) => {
+  try {
+
+    const data = await Service.find({isDelete:false,status:true}).select("_id name")
+    return res.status(200).json({
+      status: true,
+      message: "Services found",
+      data,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
     });
   }
 };
