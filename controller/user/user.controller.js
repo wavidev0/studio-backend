@@ -1,6 +1,6 @@
 const User = require("../../models/user.model");
 const Wallet = require("../../models/userWallet.model");
-const {capitalizeFirstLetter} =  require('../../middleware/capitalize')
+const { capitalizeFirstLetter } = require('../../middleware/capitalize')
 //Cryptr
 const Cryptr = require("cryptr");
 const cryptr = new Cryptr("myTotallySecretKey");
@@ -13,10 +13,10 @@ const userFunction = async (user, data_) => {
   user.image = data.image
     ? data.image
     : !user.image && !file
-    ? `${process?.env?.BASE_URL}storage/male.png`
-    : file
-    ? process?.env?.BASE_URL + file.path
-    : user.image;
+      ? `${process?.env?.BASE_URL}storage/male.png`
+      : file
+        ? process?.env?.BASE_URL + file.path
+        : user.image;
 
   user.uniqueId = user.uniqueId
     ? user.uniqueId
@@ -34,7 +34,7 @@ const userFunction = async (user, data_) => {
   user.mobile = data?.mobile || user?.mobile;
   user.gender = data?.gender ? data.gender : user?.gender;
   user.analyticDate = new Date().toLocaleString();
-  user.bio = data?.bio|| user?.bio;
+  user.bio = data?.bio || user?.bio;
   user.fcmToken = data?.fcmToken || user?.fcmToken;
   await user.save();
 
@@ -94,9 +94,10 @@ exports.checkUser = async (req, res) => {
   }
 };
 
+
 exports.loginSignup = async (req, res) => {
   try {
-    if (!req.body.loginType ) {
+    if (!req.body.loginType) {
       return res
         .status(200)
         .json({ status: false, message: "Oops ! Invalid details!!" });

@@ -54,6 +54,35 @@ exports.accept = async (req, res) => {
   }
 };
 
+exports.decline = async (req, res) => {
+  try {
+    if (!req.query.id ) {
+      return res
+        .status(201)
+        .send({ status: false, message: "Invalid details" });
+    }
+    const suggestedService = await Suggestion.findById(req.query.id);
+    if (!suggestedService) {
+      return res
+        .status(201)
+        .send({ status: false, message: "Service not found" });
+    }
+
+
+    await suggestedService.deleteOne();
+
+    return res.status(200).json({ status: true, message: "Service decline successfully" });
+
+
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error!!",
+    });
+  }
+};
+
 const capitalizeFirstLetter = (str) => {
   return str.charAt(0).toUpperCase() + str.slice(1);
 };

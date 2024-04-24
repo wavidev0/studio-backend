@@ -17,5 +17,6 @@ route.post("/create", upload.single("image"), checkAccess(),serviceController.cr
 route.patch("/update", upload.single("image"),checkAccess(), serviceController.update);
 route.patch("/delete",checkAccess(), serviceController.delete);
 route.patch("/status",checkAccess(), serviceController.handleStatus);
+route.get('/getAllForDropdown', admin, serviceController.getAllForDropdown);
 
 module.exports = route;
