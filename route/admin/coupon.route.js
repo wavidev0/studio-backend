@@ -6,7 +6,8 @@ const couponController = require("../../controller/admin/coupon.controller");
 
 route.post("/create",checkAccess(), couponController.create);
 route.put("/active",checkAccess(), couponController.activeInactive);
-route.delete("/delete",checkAccess(), couponController.delete);
+route.delete("/delete", checkAccess(), couponController.delete);
+route.get("/get", checkAccess(), couponController.getCoupon);
 
 
 

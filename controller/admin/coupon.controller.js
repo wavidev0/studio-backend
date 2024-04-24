@@ -127,3 +127,21 @@ exports.delete = async (req, res) => {
     });
   }
 };
+
+
+exports.getCoupon = async (req,res) =>{
+  try {
+    const coupon = await Coupon.find().sort({createdAt:-1})
+    return res.status(200).send({
+      status: true,
+      data: coupon
+    })
+    
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal server error",
+    });
+  }
+}
