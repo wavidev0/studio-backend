@@ -94,7 +94,6 @@ exports.checkUser = async (req, res) => {
   }
 };
 
-
 exports.loginSignup = async (req, res) => {
   try {
     if (!req.body.loginType) {
@@ -143,6 +142,7 @@ exports.loginSignup = async (req, res) => {
         const wallet = new Wallet({
           user: user._id,
         });
+        
         await wallet.save()
 
         return res.status(200).json({

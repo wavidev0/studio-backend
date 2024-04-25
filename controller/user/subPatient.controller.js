@@ -11,7 +11,8 @@ exports.addSubPatient = async (req, res) => {
       !req.body.gender ||
       !req.body.relation
     ) {
-   
+      console.log('req.body', req.body)
+      console.log('req.query', req.query)
       return res
         .status(201)
         .json({ status: false, message: "Oops ! Invalid details!" });
@@ -31,6 +32,9 @@ exports.addSubPatient = async (req, res) => {
       relation: req.body.relation,
       user: user._id,
     });
+    if(req.file){
+      patient.image = process.env.BASE_URL + req.file.path
+    }
 
     await Promise.all([
       patient.save(),
