@@ -36,7 +36,7 @@ exports.create = async (req, res) => {
     }
 
     const coupon = await new Coupon({
-      expiryDate,
+      expiryDate: moment(expiryDate).format("YYYY-MM-DD"),
       discountPercent,
       maxDiscount,
       minAmountToApply,
