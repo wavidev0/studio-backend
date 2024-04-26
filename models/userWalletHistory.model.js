@@ -10,6 +10,8 @@ const userWalletHistorySchema = new mongoose.Schema(
         paymentGateway: { type: Number, enum: PAYMENT_GATEWAY },
         type: { type: Number, enum: WALLET_HISTORY_TYPE },// 1 for amount loaded, 2 for amount deduct at the time of appointment
         appointment: { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' },
+        couponId: { type: mongoose.Schema.Types.ObjectId, ref: 'Coupon' },
+        couponAmount: { type: Number },
     },
     {
         timestamps: true,

@@ -1,5 +1,6 @@
 const Wallet = require("../../models/userWallet.model");
 const User = require("../../models/user.model");
+const Coupon = require("../../models/coupon.model");
 const WalletHistory = require("../../models/userWalletHistory.model");
 const moment = require("moment");
 
@@ -38,6 +39,8 @@ exports.get = async (req, res) => {
   }
 };
 
+
+
 exports.loadWallet = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.amount || !req.query.paymentGateway) {
@@ -53,6 +56,27 @@ exports.loadWallet = async (req, res) => {
     if (!user) {
       return res.status(200).send({ status: false, message: "User Not Found" });
     }
+    let coupon;
+    let bonusAmount = 0;
+    if (req.query.couponId) {
+      coupon = await Coupon.findOne({
+        _id: req.query.couponId,
+        isActive: true,
+      });
+      if (!coupon || coupon.type == 2) {
+        return res.status(200).send({
+          status: false,
+          message:
+            "Coupon not found or invalid,retry with valid coupon or remove coupon",
+        });
+      }
+      if (coupon.discountType == 1) {
+        bonusAmount = coupon.maxDiscount;
+      } else if (coupon.discountType == 2) {
+        let amount = (parseInt(req.query.amount) * coupon.discountPercent) / 100;
+        bonusAmount = amount > coupon.maxDiscount ? coupon.maxDiscount : amount;
+      }
+    }
 
     const wallet = await Wallet.findOne({ user: req.query.userId });
     if (!wallet) {
@@ -60,8 +84,9 @@ exports.loadWallet = async (req, res) => {
         .status(201)
         .send({ status: false, message: "User wallet data not found" });
     }
-
-    wallet.amount += parseInt(req.query.amount);
+    let finalAmount = 0;
+    finalAmount = parseInt(req.query.amount) + bonusAmount;
+    wallet.amount += finalAmount.toFixed(2);
     await wallet.save();
 
     const history = await new WalletHistory({
@@ -70,18 +95,18 @@ exports.loadWallet = async (req, res) => {
       amount: parseInt(req.query.amount),
       type: 1,
       paymentGateway: req.query.paymentGateway,
+      couponId: coupon && coupon._id,
+      couponAmount: coupon && bonusAmount,
       date: moment().format("YYYY-MM-DD"),
     });
 
     await history.save();
-    return res
-      .status(200)
-      .send({
-        status: false,
-        message: "Wallet load successfully",
-        data: wallet,
-        history
-      });
+    return res.status(200).send({
+      status: false,
+      message: "Wallet load successfully",
+      data: wallet,
+      history,
+    });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
@@ -91,16 +116,15 @@ exports.loadWallet = async (req, res) => {
   }
 };
 
-
 exports.getWalletHistory = async (req, res) => {
   try {
-    const userId = req.query
+    const userId = req.query;
     if (!userId) {
       return res
         .status(200)
         .send({ status: false, message: "Oops ! Invalid details!!" });
     }
-    const user = await User.findById(userId)
+    const user = await User.findById(userId);
     if (!user) {
       return res.status(200).send({ status: false, message: "User not found" });
     }
@@ -122,21 +146,24 @@ exports.getWalletHistory = async (req, res) => {
     const limit = parseInt(req.query.limit) || 20;
     const skip = start * limit;
 
-
     const [wallet, history] = await Promise.all([
       Wallet.findOne({ user: user._id }),
-      WalletHistory.find({ user: user._id, ...dateFilter }).skip(skip).limit(limit).populate({ path: 'appointment', select: "appointmentId date time" }),
-    ])
+      WalletHistory.find({ user: user._id, ...dateFilter })
+        .skip(skip)
+        .limit(limit)
+        .populate({ path: "appointment", select: "appointmentId date time" }),
+    ]);
     if (!wallet) {
-      return res.status(200).send({ status: false, message: "User wallet details not found" });
+      return res
+        .status(200)
+        .send({ status: false, message: "User wallet details not found" });
     }
     return res.status(200).send({
       status: true,
       message: "Success",
       data: wallet,
-      history
+      history,
     });
-
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -144,4 +171,4 @@ exports.getWalletHistory = async (req, res) => {
       error: error.message || "Internal Server Error!!",
     });
   }
-}
+};
