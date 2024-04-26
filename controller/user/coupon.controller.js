@@ -29,11 +29,11 @@ exports.getCoupon = async (req, res) => {
       expiryDate: { $gte: todayDate },
       user: { $nin: [userId] },
     });
-    const updatedData = {
-      ...coupon,
-      expiryDate: moment(data.expiryDate).format("DD-MM-YYYY")
-    }
-    return res.status(200).send({ status: true, data: updatedData });
+    const updatedCoupons = coupon.map(coupon => ({
+      ...coupon.toObject(), // Convert Mongoose document to plain JavaScript object
+      expiryDate: moment(coupon.expiryDate).format("DD-MM-YYYY")
+    }));
+    return res.status(200).send({ status: true, data: updatedCoupons });
   } catch (error) {
     console.log(error);
     return res.status(500).send({
