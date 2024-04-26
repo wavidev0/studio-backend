@@ -29,7 +29,11 @@ exports.getCoupon = async (req, res) => {
       expiryDate: { $gte: todayDate },
       user: { $nin: [userId] },
     });
-    return res.status(200).send({ status: true, data: coupon });
+    const updatedData = {
+      ...coupon,
+      expiryDate: moment(data.expiryDate).format("DD-MM-YYYY")
+    }
+    return res.status(200).send({ status: true, data: updatedData });
   } catch (error) {
     console.log(error);
     return res.status(500).send({
