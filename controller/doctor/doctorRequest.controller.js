@@ -4,7 +4,8 @@ const moment = require("moment");
 
 exports.createRequest = async (req, res) => {
   try {
-    console.log('req.body', req.body)
+    console.log( "req.body",req.body)
+    console.log('req.file', req.file)
     const {
       name,
       email,
@@ -38,7 +39,6 @@ exports.createRequest = async (req, res) => {
       !gender ||
       !dob ||
       !country ||
-      
       !service ||
       !designation ||
       !language ||

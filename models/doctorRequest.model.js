@@ -38,7 +38,7 @@ const doctorRequestSchema = new mongoose.Schema(
   education: { type: String, default: "" },
   experienceDetails: { type: String, default: "" },
 
-  status:{type:Number,default:0,enum:DOCTOR_REQUEST_STATUS}
+  status:{type:Number,default:1,enum:DOCTOR_REQUEST_STATUS}
 },
 {
     timestamps: true,

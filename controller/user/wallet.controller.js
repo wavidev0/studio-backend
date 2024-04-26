@@ -39,8 +39,6 @@ exports.get = async (req, res) => {
   }
 };
 
-
-
 exports.loadWallet = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.amount || !req.query.paymentGateway) {
@@ -73,7 +71,8 @@ exports.loadWallet = async (req, res) => {
       if (coupon.discountType == 1) {
         bonusAmount = coupon.maxDiscount;
       } else if (coupon.discountType == 2) {
-        let amount = (parseInt(req.query.amount) * coupon.discountPercent) / 100;
+        let amount =
+          (parseInt(req.query.amount) * coupon.discountPercent) / 100;
         bonusAmount = amount > coupon.maxDiscount ? coupon.maxDiscount : amount;
       }
     }

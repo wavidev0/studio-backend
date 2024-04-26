@@ -38,15 +38,15 @@ exports.getAllDoctors = async (req, res) => {
           $limit: limit,
         },
         {
-          $project:{
+          $project: {
             name: 1,
             image: 1,
             service: 1,
             rating: 1,
             degree: 1,
             designation: 1,
-            clinicName:1,
-            
+            clinicName: 1,
+
           }
         }
       ]),
@@ -69,3 +69,54 @@ exports.getAllDoctors = async (req, res) => {
     });
   }
 };
+
+
+exports.getFilteredDoctors = async (req, res) => {
+  try {
+    const { serviceId, rating, type, distance } = req.body;
+
+    if (!serviceId || !rating || !type) {
+      return res.status(200).json({
+        status: false,
+        message: "Oops ! Invalid details",
+      });
+    }
+
+    const doctors = await Doctor.find({
+      service: { $in: serviceId },
+      rating: { $gte: rating }
+    }).sort({ charge: -1 });
+  
+
+    let data;
+    if (doctors.length > 0) {
+      
+      const chunkSize = Math.ceil(doctors.length / 3); // Divide into 3 parts
+      const chunkedDoctors = [];
+      for (let i = 0; i < doctors.length; i += chunkSize) {
+        const chunk = doctors.slice(i, i + chunkSize);
+        chunkedDoctors.push(chunk);
+      }
+     
+      if (type == 1) {
+        console.log("1");
+        data = chunkedDoctors[0]; // First part for type 1
+      } else if (type == 2) {
+        console.log("2");
+        data = chunkedDoctors[1]; // Second part for type 2
+      } else if (type == 3) {
+        console.log("3");
+        data = chunkedDoctors[2]; // Third part for type 3
+      }
+    }
+const total = data.length
+    return res.status(200).send({ status: true, message: "Success",total, data });
+
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+} 

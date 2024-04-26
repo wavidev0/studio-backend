@@ -61,14 +61,14 @@ exports.acceptRequest = async (req, res) => {
         .send({ status: false, message: "Request not found" });
     }
 
-    if (request.status == 1) {
+    if (request.status == 2) {
       return res.status(201).send({
         status: false,
         message: "Request is already accepted by admin",
       });
     }
 
-    if (request.status == 2) {
+    if (request.status == 3) {
       return res.status(201).send({
         status: false,
         message: "Request is already rejected by admin",
