@@ -5,7 +5,7 @@ const User = require("../../models/user.model");
 
 exports.getFilteredDoctors = async (req, res) => {
   try {
-    const { serviceId, rating, type, distance,userId } = req.body;
+    const { serviceId, rating, type, distance,userId ,gender} = req.body;
 
     if (!serviceId || !rating ||  !userId) {
       return res.status(200).json({
@@ -19,6 +19,12 @@ exports.getFilteredDoctors = async (req, res) => {
         status: false,
         message: "Service not available right now",
       });
+    }
+    let genderQuery
+    if(gender !== "both"){
+      genderQuery = {
+        gender: gender
+      }
     }
 
     const [doctors,user] = await Promise.all([
