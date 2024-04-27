@@ -83,7 +83,7 @@ exports.getDiscountAmount = async (req, res) => {
     }
     return res
       .status(200)
-      .send({ status: false, message: "Success", data: bonusAmount });
+      .send({ status: true, message: "Success", data: bonusAmount });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
