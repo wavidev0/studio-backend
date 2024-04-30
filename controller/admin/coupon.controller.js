@@ -12,6 +12,7 @@ exports.create = async (req, res) => {
       maxDiscount,
       description,
       title,
+      prefix
     } = req.body;
     if (
       !expiryDate ||
@@ -45,7 +46,6 @@ exports.create = async (req, res) => {
       maxDiscount,
       title,
       description,
-      
     });
 
     const code = voucher_codes.generate({
@@ -61,6 +61,7 @@ exports.create = async (req, res) => {
       message: "Coupon generate successfully",
       data: coupon,
     });
+    
   } catch (error) {
     console.log(error);
     return res.status(500).json({
