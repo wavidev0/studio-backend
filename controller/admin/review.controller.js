@@ -44,7 +44,10 @@ exports.getAll = async (req, res) => {
           },
         },
         {
-          $unwind: "$user",
+          $unwind: {
+            path: "$user",
+            preserveNullAndEmptyArrays: true,
+          },
         },
         {
           $lookup: {
@@ -54,8 +57,12 @@ exports.getAll = async (req, res) => {
             as: "appointment",
           },
         },
+  
         {
-          $unwind: "$appointment",
+          $unwind: {
+            path: "$appointment",
+            preserveNullAndEmptyArrays: true,
+          },
         },
         {
           $lookup: {
@@ -66,7 +73,10 @@ exports.getAll = async (req, res) => {
           },
         },
         {
-          $unwind: "$doctor",
+          $unwind: {
+            path: "$doctor",
+            preserveNullAndEmptyArrays: true,
+          },
         },
         {
           $project: {
@@ -93,6 +103,7 @@ exports.getAll = async (req, res) => {
           $limit: limit,
         },
       ]),
+
       Review.countDocuments({
         ...query,
       }),
