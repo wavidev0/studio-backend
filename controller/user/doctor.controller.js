@@ -193,6 +193,12 @@ exports.allSavedDoctors = async (req, res) => {
       });
     }
 
+    return res.status(200).send({
+      status: true,
+      message: "success!!",
+      data:user.doctor,
+    })
+
   } catch (error) {
     console.error(error);
     return res.status(500).json({
