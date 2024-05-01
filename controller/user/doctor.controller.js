@@ -196,7 +196,7 @@ exports.allSavedDoctors = async (req, res) => {
     return res.status(200).send({
       status: true,
       message: "success!!",
-      data:user.doctor,
+      data: user.doctors,
     })
 
   } catch (error) {
