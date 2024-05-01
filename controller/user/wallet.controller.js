@@ -85,7 +85,10 @@ exports.loadWallet = async (req, res) => {
     }
     let finalAmount = 0;
     finalAmount = parseInt(req.query.amount) + bonusAmount;
-    wallet.amount += finalAmount.toFixed(2);
+    updatedAmount = parseFloat(wallet.amount.toFixed(2)) + parseFloat(finalAmount.toFixed(2));
+    
+    wallet.amount = updatedAmount;
+
     await wallet.save();
 
     const history = await new WalletHistory({
