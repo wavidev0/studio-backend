@@ -2,12 +2,11 @@ const Doctor = require("../../models/doctor.model");
 const Service = require("../../models/service.model");
 const User = require("../../models/user.model");
 
-
 exports.getFilteredDoctors = async (req, res) => {
   try {
-    const { serviceId, rating, type, distance,userId ,gender} = req.body;
+    const { serviceId, rating, type, distance, userId, gender } = req.body;
 
-    if (!serviceId || !rating ||  !userId) {
+    if (!serviceId || !rating || !userId) {
       return res.status(200).json({
         status: false,
         message: "Oops ! Invalid details",
@@ -20,20 +19,20 @@ exports.getFilteredDoctors = async (req, res) => {
         message: "Service not available right now",
       });
     }
-    let genderQuery
-    if(gender !== "both"){
+    let genderQuery;
+    if (gender !== "both") {
       genderQuery = {
-        gender: gender
-      }
+        gender: gender,
+      };
     }
 
-    const [doctors,user] = await Promise.all([
+    const [doctors, user] = await Promise.all([
       Doctor.find({
         service: { $in: serviceId },
         rating: { $gte: rating },
       }).sort({ charge: 1 }),
       User.findOne({ _id: userId }).select("_id doctors"),
-    ])
+    ]);
 
     let data = doctors;
     if (doctors.length > 3 && type) {
@@ -58,7 +57,7 @@ exports.getFilteredDoctors = async (req, res) => {
           data = doctors;
           break;
       }
-    };
+    }
 
     const updatedDoctors = data.map((doc) => ({
       ...doc.toObject(),
@@ -67,11 +66,10 @@ exports.getFilteredDoctors = async (req, res) => {
 
     const savedDoctor = user.toObject();
     savedDoctor.doctors = updatedDoctors;
-    const total = updatedDoctors.length
+    const total = updatedDoctors.length;
     return res
       .status(200)
-      .send({ status: true, message: "Success",  total,data :updatedDoctors});
-
+      .send({ status: true, message: "Success", total, data: updatedDoctors });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
@@ -99,8 +97,6 @@ exports.getDoctors = async (req, res) => {
       isSaved: user.doctors.some((savedDocId) => savedDocId.equals(doc._id)),
     }));
 
-
-
     const savedDoctor = user.toObject();
     savedDoctor.doctors = updatedDoctors;
 
@@ -109,8 +105,6 @@ exports.getDoctors = async (req, res) => {
       message: "Data found",
       data: savedDoctor,
     });
-
-
   } catch (error) {
     console.error(error);
     return res.status(500).json({
@@ -147,14 +141,91 @@ exports.saveDoctor = async (req, res) => {
         message: "Doctor is already saved",
       });
     }
+    if (user.doctors.includes(doctor._id)) {
+      user.doctors = user.doctors.filter((id) => id !== doctor._id);
+      await user.save();
+      return res.status(200).json({
+        status: true,
+        message: "Doctor removed successfully",
+      });
+    } else {
+      user.doctors.push(doctor._id);
+      await user.save();
+      return res.status(200).json({
+        status: true,
+        message: "Doctor saved successfully",
+      });
+    }
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+};
 
-    user.doctors.push(doctor._id);
-    await user.save();
+exports.searchDoctors = async (req, res) => {
+  try {
+    const search = req.query.search.trim();
+
+    const doctors = await Doctor.find({
+      name: { $regex: search, $options: "i" },
+    });
+    return res.status(200).send({ status: true, data: doctors });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+};
+
+exports.allSavedDoctors = async (req, res) => {
+  try {
+    const { userId } = req.query;
+    const user = await User.findOne({ _id: userId }).populate('doctors', "name image designation degree rating clinicName");
+    if(!user){
+      return res.status(200).json({
+        status: false,
+        message: "User not found",
+      });
+    }
+
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+};
+
+exports.getDoctorDetails = async (req, res) => {
+  try {
+    if (!req.query.doctorId) {
+      return res
+        .status(201)
+        .send({ status: false, message: "DoctorId is required" });
+    }
+    const doctor = await Doctor.findOne({
+      _id: req.query.doctorId,
+      isDelete: false,
+      isBlock: false,
+    }).populate("service");
+
+    if (!doctor) {
+      return res
+        .status(201)
+        .send({ status: false, message: "Doctor not found" });
+    }
+
 
     return res.status(200).send({
       status: true,
-      message: "Doctor saved successfully",
-      data: user,
+      message: "Doctor found successfully",
+      data: doctor,
     });
   } catch (error) {
     console.error(error);
@@ -165,21 +236,3 @@ exports.saveDoctor = async (req, res) => {
   }
 };
 
-
-exports.searchDoctors = async (req, res) => {
-  try {
-    const search = req.query.search.trim()
-
-    const doctors = await Doctor.find({
-      name: { $regex: search, $options: "i" },
-    })
-    return res.status(200).send({status:true, data:doctors})
-    
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Internal Server Error",
-    });
-  }
-}

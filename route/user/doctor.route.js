@@ -8,6 +8,11 @@ route.get("/getFilteredDoctors", checkAccess(), doctorController.getFilteredDoct
 route.get("/getDoctors", checkAccess(), doctorController.getDoctors);
 route.get("/saveDoctor", checkAccess(), doctorController.saveDoctor);
 route.get("/searchDoctors", checkAccess(), doctorController.searchDoctors);
-
+route.get("/allSavedDoctors", checkAccess(), doctorController.allSavedDoctors);
+route.get(
+    "/doctorProfile",
+    checkAccess(),
+    doctorController.getDoctorDetails
+);
 
 module.exports = route;
