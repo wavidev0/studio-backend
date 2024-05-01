@@ -101,7 +101,7 @@ exports.loadWallet = async (req, res) => {
 
     await history.save();
     return res.status(200).send({
-      status: false,
+      status: true,
       message: "Wallet load successfully",
       data: wallet,
       history,
