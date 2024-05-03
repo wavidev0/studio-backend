@@ -36,7 +36,7 @@ exports.raiseComplain = async (req, res) => {
     let complain = new Complain();
 
     complain.doctor = doctor._id;
-    complain.person = 2;
+    complain.person = 1;
 
 
     // payload = {

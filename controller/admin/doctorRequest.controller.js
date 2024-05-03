@@ -97,6 +97,7 @@ exports.acceptRequest = async (req, res) => {
       yourSelf: request.yourSelf,
       education: request.education,
       experienceDetails: request.experienceDetails,
+      expertise: request.expertise,
       image: request.image,
       uniqueId: Math.floor(Math.random() * 1000000 + 999999),
     });

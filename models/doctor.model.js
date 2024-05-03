@@ -48,6 +48,7 @@ const doctorSchema = new mongoose.Schema(
     address: { type: String, default: "" },
 
     awards: [{ type: String, default: "" }],
+    expertise: [{ type: String, default: "" }],
     yourSelf: { type: String, default: "" },
     education: { type: String, default: "" },
     experienceDetails: [{ type: String, default: "" }],

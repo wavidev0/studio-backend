@@ -7,7 +7,7 @@ exports.getFilteredDoctors = async (req, res) => {
   try {
     const { serviceId, rating, type, distance, userId, gender } = req.body;
 
-    if (!serviceId || !rating || !userId) {
+    if (!serviceId || !userId) {
       return res.status(200).json({
         status: false,
         message: "Oops ! Invalid details",
@@ -21,16 +21,24 @@ exports.getFilteredDoctors = async (req, res) => {
       });
     }
     let genderQuery;
-    if (gender !== "both") {
+    if (gender && gender !== "both") {
       genderQuery = {
         gender: gender,
+      };
+    }
+
+    let ratingQuery;
+    if (rating) {
+      ratingQuery = {
+        rating: { $gte: rating },
       };
     }
 
     const [doctors, user] = await Promise.all([
       Doctor.find({
         service: { $in: serviceId },
-        rating: { $gte: rating },
+        ...ratingQuery,
+        ...genderQuery,
       }).sort({ charge: 1 }),
       User.findOne({ _id: userId }).select("_id doctors"),
     ]);
@@ -71,6 +79,63 @@ exports.getFilteredDoctors = async (req, res) => {
     return res
       .status(200)
       .send({ status: true, message: "Success", total, data: updatedDoctors });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+};
+
+exports.getDoctorDetails = async (req, res) => {
+  try {
+    if (!req.query.doctorId || !req.query.userId) {
+      return res
+        .status(201)
+        .send({ status: false, message: "DoctorId is required" });
+    }
+    const [doctor, patients, user] = await Promise.all([
+      Doctor.findOne({
+        _id: req.query.doctorId,
+        isDelete: false,
+        isBlock: false,
+      }).populate("service"),
+      Appointment.aggregate([
+        {
+          $match: {
+            doctorId: req.query.doctorId,
+            status: 3,
+          },
+        },
+        {
+          $group: {
+            _id: "$user.userId",
+            count: { $sum: 1 },
+          },
+        },
+        {
+          $count: "count",
+        },
+      ]),
+      User.findById(req.query.userId).select("doctors"),
+    ]);
+
+    if (!doctor) {
+      return res
+        .status(201)
+        .send({ status: false, message: "Doctor not found" });
+    }
+
+    const isSaved = user && user.doctors.includes(doctor._id);
+
+    return res.status(200).send({
+      status: true,
+      message: "Doctor found successfully",
+      data: doctor,
+      patients: patients[0]?.count || 0,
+      isSaved,
+    });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
@@ -201,63 +266,6 @@ exports.allSavedDoctors = async (req, res) => {
       status: true,
       message: "success!!",
       data: user.doctors,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Internal Server Error",
-    });
-  }
-};
-
-exports.getDoctorDetails = async (req, res) => {
-  try {
-    if (!req.query.doctorId || !req.query.userId) {
-      return res
-        .status(201)
-        .send({ status: false, message: "DoctorId is required" });
-    }
-    const [doctor, patients, user] = await Promise.all([
-      Doctor.findOne({
-        _id: req.query.doctorId,
-        isDelete: false,
-        isBlock: false,
-      }).populate("service"),
-      Appointment.aggregate([
-        {
-          $match: {
-            doctorId: req.query.doctorId,
-            status: 3,
-          },
-        },
-        {
-          $group: {
-            _id: "$user.userId",
-            count: { $sum: 1 },
-          },
-        },
-        {
-          $count: "count",
-        },
-      ]),
-      User.findById(req.query.userId).select("doctors"),
-    ]);
-
-    if (!doctor) {
-      return res
-        .status(201)
-        .send({ status: false, message: "Doctor not found" });
-    }
-
-    const isSaved = user && user.doctors.includes(doctor._id);
-
-    return res.status(200).send({
-      status: true,
-      message: "Doctor found successfully",
-      data: doctor,
-      patients: patients[0]?.count || 0,
-      isSaved,
     });
   } catch (error) {
     console.error(error);

@@ -28,6 +28,7 @@ exports.createRequest = async (req, res) => {
       yourSelf,
       education,
       experienceDetails,
+      expertise
     } = req.body;
 
     if (
@@ -47,6 +48,7 @@ exports.createRequest = async (req, res) => {
       !charge ||
       !type ||
       !yourSelf ||
+      !expertise ||
       !req.file
     ) {
       if (req.file) {
@@ -84,7 +86,7 @@ exports.createRequest = async (req, res) => {
     request.type = type;
     request.clinicName = clinicName ? clinicName :"";
       request.address = address ? address : "";
-  
+    request.expertise = expertise.split(",");
     request.awards = awards.split(",");
     request.yourSelf = yourSelf;
     request.education = education;
