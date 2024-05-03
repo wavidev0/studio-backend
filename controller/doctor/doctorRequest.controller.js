@@ -88,7 +88,7 @@ exports.createRequest = async (req, res) => {
     request.awards = awards.split(",");
     request.yourSelf = yourSelf;
     request.education = education;
-    request.experienceDetails = experienceDetails;
+    request.experienceDetails = experienceDetails.split(",");
 
     request.image = req.file ? process.env.BASE_URL + req.file.path : "";
     await request.save()

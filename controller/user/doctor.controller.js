@@ -1,6 +1,7 @@
 const Doctor = require("../../models/doctor.model");
 const Service = require("../../models/service.model");
 const User = require("../../models/user.model");
+const Appointment = require("../../models/appointment.model");
 
 exports.getFilteredDoctors = async (req, res) => {
   try {
@@ -185,8 +186,11 @@ exports.searchDoctors = async (req, res) => {
 exports.allSavedDoctors = async (req, res) => {
   try {
     const { userId } = req.query;
-    const user = await User.findOne({ _id: userId }).populate('doctors', "name image designation degree rating clinicName");
-    if(!user){
+    const user = await User.findOne({ _id: userId }).populate(
+      "doctors",
+      "name image designation degree rating clinicName"
+    );
+    if (!user) {
       return res.status(200).json({
         status: false,
         message: "User not found",
@@ -197,8 +201,7 @@ exports.allSavedDoctors = async (req, res) => {
       status: true,
       message: "success!!",
       data: user.doctors,
-    })
-
+    });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
@@ -210,16 +213,36 @@ exports.allSavedDoctors = async (req, res) => {
 
 exports.getDoctorDetails = async (req, res) => {
   try {
-    if (!req.query.doctorId) {
+    if (!req.query.doctorId || !req.query.userId) {
       return res
         .status(201)
         .send({ status: false, message: "DoctorId is required" });
     }
-    const doctor = await Doctor.findOne({
-      _id: req.query.doctorId,
-      isDelete: false,
-      isBlock: false,
-    }).populate("service");
+    const [doctor, patients, user] = await Promise.all([
+      Doctor.findOne({
+        _id: req.query.doctorId,
+        isDelete: false,
+        isBlock: false,
+      }).populate("service"),
+      Appointment.aggregate([
+        {
+          $match: {
+            doctorId: req.query.doctorId,
+            status: 3,
+          },
+        },
+        {
+          $group: {
+            _id: "$user.userId",
+            count: { $sum: 1 },
+          },
+        },
+        {
+          $count: "count",
+        },
+      ]),
+      User.findById(req.query.userId).select("doctors"),
+    ]);
 
     if (!doctor) {
       return res
@@ -227,11 +250,14 @@ exports.getDoctorDetails = async (req, res) => {
         .send({ status: false, message: "Doctor not found" });
     }
 
+    const isSaved = user && user.doctors.includes(doctor._id);
 
     return res.status(200).send({
       status: true,
       message: "Doctor found successfully",
       data: doctor,
+      patients: patients[0]?.count || 0,
+      isSaved,
     });
   } catch (error) {
     console.error(error);
@@ -241,4 +267,3 @@ exports.getDoctorDetails = async (req, res) => {
     });
   }
 };
-

@@ -153,6 +153,8 @@ exports.updateProfile = async (req, res) => {
         .status(201)
         .send({ status: false, message: "Doctor not found" });
     }
+
+    
     if (doctor.isBlock) {
       if (req.file) deleteFile(req.file);
       return res.status(201).send({
@@ -170,6 +172,7 @@ exports.updateProfile = async (req, res) => {
     doctor.designation = req.body.designation
       ? req.body.designation
       : doctor.designation;
+
     doctor.service = req.body.service
       ? req.body.service.split(",")
       : doctor.service;
@@ -196,7 +199,7 @@ exports.updateProfile = async (req, res) => {
       ? req.body.education
       : doctor.education;
     doctor.experienceDetails = req.body.experienceDetails
-      ? req.body.experienceDetails
+      ? req.body.experienceDetails.split(",")
       : doctor.experienceDetails;
     doctor.image = req.file
       ? process.env.BASE_URL + req.file.path

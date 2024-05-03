@@ -18,7 +18,7 @@ const doctorSchema = new mongoose.Schema(
     dob: { type: String, default: "" },
 
     isBlock: { type: Boolean, default: false },
-    fcmToken: { type: String, default: null },
+    fcmToken: { type: String, default: "" },
     isDelete: { type: Boolean, default: false },
 
     bookingCount: { type: Number, default: 0 },
@@ -38,7 +38,7 @@ const doctorSchema = new mongoose.Schema(
     designation: { type: String, default: "" },
     degree: [{ type: String, default: "" }],
     language: [{ type: String, default: "" }],
-    experience: { type: Number, default: null },
+    experience: { type: Number, default: 1 },
     type: { type: Number, default: 3, enum: DOCTOR_TYPE }, //offline online both
 
     latitude: { type: String, default: "" },
@@ -50,7 +50,7 @@ const doctorSchema = new mongoose.Schema(
     awards: [{ type: String, default: "" }],
     yourSelf: { type: String, default: "" },
     education: { type: String, default: "" },
-    experienceDetails: { type: String, default: "" },
+    experienceDetails: [{ type: String, default: "" }],
 
     reviewCount: { type: Number, default: 0 },
     rating: { type: Number, default: 0 },
