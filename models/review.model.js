@@ -4,7 +4,8 @@ const reviewSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     doctor: { type: mongoose.Schema.Types.ObjectId, ref: "Doctor" },
-    review: { type: String },
+    review: { type: String ,default:""},
+    relativeTime: { type: String },
     appointment:{ type: mongoose.Schema.Types.ObjectId, ref: "Appointment" },
     rating: { type: Number, default: 0 },
   },

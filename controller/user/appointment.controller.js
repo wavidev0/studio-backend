@@ -311,7 +311,8 @@ exports.bookAppointment = async (req, res) => {
       duration,
       type,
       patient,
-      details
+      details,
+      paymentGateway
     } = req.body;
 
     if (
@@ -324,7 +325,8 @@ exports.bookAppointment = async (req, res) => {
       !withoutTax ||
       !duration ||
       !type ||
-      !patient
+      !patient ||
+      !paymentGateway
     ) {
       return res
         .status(200)
@@ -389,6 +391,7 @@ exports.bookAppointment = async (req, res) => {
           .status(200)
           .send({ status: false, message: "Patient not found in user profile" });
       }
+
 
     };
 
@@ -573,13 +576,7 @@ exports.bookAppointment = async (req, res) => {
     }
 
     const adminCommissionPercent = doctor.commission;
-    // let paymentStatus;
 
-    // if (paymentGateway !== 3) {
-    //   paymentStatus = 2;
-    // } else {
-    //   paymentStatus = 1;
-    // }
 
     const imagePaths = req.files?.image?.map((file) => file.path);
     const [appointment, updatedDoctor, updatedWallet] = await Promise.all([
@@ -592,14 +589,14 @@ exports.bookAppointment = async (req, res) => {
         amount: totalAmount,
         tax,
         withoutTax,
-        // paymentGateway,
+        type,
+        paymentGateway,
         doctorEarning,
         adminEarning,
         adminCommissionPercent,
         appointmentId: await generateUniqueBookingId(),
-        // paymentStatus,
         service: service._id,
-        patient: subPatient._id,
+        patient: subPatient && subPatient._id,
         details,
         image: process.env.BASE_URL + imagePaths,
         discount: discountAmount,

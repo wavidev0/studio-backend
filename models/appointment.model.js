@@ -4,6 +4,7 @@ const {
   PAYMENT_STATUS,
   PAYMENT_GATEWAY,
   APPOINTMENT_STATUS,
+  APPOINTMENT_TYPE,
 } = require("../types/constant");
 
 const appointmentSchema = new mongoose.Schema(
@@ -45,9 +46,9 @@ const appointmentSchema = new mongoose.Schema(
 
     isReviewed: { type: Boolean, default: false },
 
-    paymentStatus: { type: Number, default: 1, enum: PAYMENT_STATUS }, // 0 for pending 1 for paid
+    type: { type: Number, enum: APPOINTMENT_TYPE }, // 0 for pending 1 for paid
 
-    paymentGateway: { type: Number, default: null, enum: PAYMENT_GATEWAY },
+    paymentGateway: { type: Number, enum: PAYMENT_GATEWAY },
 
     duration: { type: Number, default: 0 },
 

@@ -104,3 +104,8 @@ exports.CALL_TYPE = {
   DECLINED: 2,
   MISCALLED: 3,
 };
+
+exports.APPOINTMENT_TYPE = {
+  ONLINE: 1,
+  CLINIC: 2,
+};

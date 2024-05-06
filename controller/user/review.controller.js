@@ -91,32 +91,36 @@ exports.doctorReview = async (req, res) => {
     const skipAmount = start * limit;
     if (!req.query.doctorId) {
       return res
-        .status(201)
-        .send({ status: false, message: "DoctorId is required" });
+        .status(400)
+        .json({ status: false, message: "DoctorId is required" });
     }
 
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate("service")
+    }).populate("service");
 
     if (!doctor) {
       return res
-        .status(201)
-        .send({ status: false, message: "Doctor not found" });
+        .status(404)
+        .json({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
-      return res.status(201).send({
+      return res.status(403).json({
         status: false,
-        message: "Your are blocked by admin,contact admin for further details",
+        message: "You are blocked by admin, contact admin for further details",
       });
     }
 
-    const [review, total] = await Promise.all([
+    const [reviews, total] = await Promise.all([
       Review.find({ doctor: doctor._id })
         .populate({
           path: "doctor",
+          select: "name image",
+        })
+        .populate({
+          path: "user",
           select: "name image",
         })
         .skip(skipAmount)
@@ -124,18 +128,46 @@ exports.doctorReview = async (req, res) => {
       Review.countDocuments({ doctor: doctor._id }),
     ]);
 
-    return res.status(200).send({
+    const formattedReviews = reviews.map(review => {
+      const createdAt = new Date(review.createdAt);
+      const now = new Date();
+      const diffMs = now - createdAt;
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const diffMonths = Math.floor(diffDays / 30);
+      const diffYears = diffDays / 365;
+
+      if (diffDays < 1) {
+        review.relativeTime = 'just now';
+      } else if (diffDays === 1) {
+        review.relativeTime = '1 day ago';
+      } else if (diffDays < 30) {
+        review.relativeTime = `${diffDays} days ago`;
+      } else if (diffMonths === 1) {
+        review.relativeTime = '1 month ago';
+      } else if (diffMonths < 12) {
+        review.relativeTime = `${diffMonths} months ago`;
+      } else if (diffYears === 1) {
+        review.relativeTime = '1 year ago';
+      } else {
+        review.relativeTime = `${diffYears.toFixed(1)} years ago`;
+      }
+
+      return review;
+    });
+
+
+    return res.status(200).json({
       status: true,
       message: "Review fetch Successfully !!",
       total,
-      data: review,
+      data: formattedReviews,
     });
 
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error!!",
+      error: error.message || "Internal Server Error",
     });
   }
 };
