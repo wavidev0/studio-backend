@@ -56,6 +56,8 @@ const doctorSchema = new mongoose.Schema(
     reviewCount: { type: Number, default: 0 },
     rating: { type: Number, default: 0 },
 
+    timeSlot: { type: Number, default: 30 },
+    
     schedule: [
       {
         day: { type: String, default: "" },

@@ -6,6 +6,7 @@ const Appointment = require("../../models/appointment.model");
 exports.getFilteredDoctors = async (req, res) => {
   try {
     const { serviceId, rating, type, distance, userId, gender } = req.body;
+    const search = req.query.search.trim();
 
     if (!serviceId || !userId) {
       return res.status(200).json({
@@ -34,11 +35,17 @@ exports.getFilteredDoctors = async (req, res) => {
       };
     }
 
+    let searchQuery = {};
+    if (search && search !== "") {
+      searchQuery.name = { $regex: search, $options: "i" };
+    }
+
     const [doctors, user] = await Promise.all([
       Doctor.find({
         service: { $in: serviceId },
         ...ratingQuery,
         ...genderQuery,
+        ...searchQuery
       }).sort({ charge: 1 }),
       User.findOne({ _id: userId }).select("_id doctors"),
     ]);

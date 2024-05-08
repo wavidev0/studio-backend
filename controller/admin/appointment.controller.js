@@ -5,6 +5,7 @@ const User = require("../../models/user.model");
 const Wallet = require("../../models/userWallet.model");
 const moment = require("moment");
 const WalletHistory = require('../../models/userWalletHistory.model')
+const UString = require("../../models/uniqueString.model");
 
 exports.getAppointMent = async (req, res) => {
     try {
@@ -406,7 +407,8 @@ exports.cancelAppointment = async (req, res) => {
         }
         await Promise.all([
             appointment.save(),
-            userWallet.save()
+            userWallet.save(),
+            UString.findOneAndDelete({ booking: booking._id }),
         ])
 
         return res.status.send({ status: true, message: "Appointment cancel successfully", data: appointment });

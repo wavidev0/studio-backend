@@ -8,8 +8,8 @@ const DoctorBusy = require("../../models/doctorBusy.model");
 const Wallet = require("../../models/userWallet.model");
 const moment = require("moment");
 const DoctorWalletHistory = require("../../models/doctorWalletHistory.model");
-const WalletHistory = require('../../models/userWalletHistory.model')
-
+const WalletHistory = require("../../models/userWalletHistory.model");
+const UString = require("../../models/uniqueString.model");
 
 exports.appointMentForDoctor = async (req, res) => {
   try {
@@ -269,7 +269,7 @@ exports.confirmAppointment = async (req, res) => {
     const doctor = await Doctor.findOne({
       _id: appointment.doctor,
       isDelete: false,
-    })
+    });
 
     if (!doctor) {
       return res
@@ -334,10 +334,15 @@ exports.completeAppointment = async (req, res) => {
       amount: appointment.amount,
       doctor: doctor._id,
       appointment: appointment._id,
-      type: 1
-    })
+      type: 1,
+    });
 
-    await Promise.all([appointment.save(), doctor.save(), doctorWallet.save()]);
+    await Promise.all([
+      appointment.save(),
+      doctor.save(),
+      doctorWallet.save(),
+      UString.findOneAndDelete({ booking: booking._id }),
+    ]);
     return res
       .status(200)
       .send({ status: true, message: "Patient successfully check out" });
@@ -365,7 +370,7 @@ exports.cancelAppointment = async (req, res) => {
         .send({ status: false, message: "Appointment not found!" });
     }
 
-    const user = await User.findById(appointment.user)
+    const user = await User.findById(appointment.user);
     if (!user) {
       return res
         .status(200)
@@ -374,33 +379,42 @@ exports.cancelAppointment = async (req, res) => {
     const userWallet = await Wallet.findOne({ user: user._id });
 
     if (!userWallet) {
-      return res
-        .status(200)
-        .send({ status: false, message: "user wallet details not found!,contact admin for further details" });
+      return res.status(200).send({
+        status: false,
+        message:
+          "user wallet details not found!,contact admin for further details",
+      });
     }
 
     if (appointment.status != 1) {
-      return res
-        .status(200)
-        .send({ status: false, message: "You can only cancel pending appointments!" });
+      return res.status(200).send({
+        status: false,
+        message: "You can only cancel pending appointments!",
+      });
     }
 
     appointment.status = 4;
-    appointment.cancel.person = 2
-    appointment.cancel.time = moment().format('HH:mm:ss')
-    appointment.cancel.date = moment().format('YYYY-MM-DD')
-    appointment.cancel.reason = req.query.reason
+    appointment.cancel.person = 2;
+    appointment.cancel.time = moment().format("HH:mm:ss");
+    appointment.cancel.date = moment().format("YYYY-MM-DD");
+    appointment.cancel.reason = req.query.reason;
     userWallet.amount += appointment.amount;
-    const walletHistory = await WalletHistory.findOne({ appointment: appointment._id });
+    const walletHistory = await WalletHistory.findOne({
+      appointment: appointment._id,
+    });
     if (walletHistory) {
       await walletHistory.delete();
     }
     await Promise.all([
       appointment.save(),
-      userWallet.save()
-    ])
-    return res.status.send({ status: true, message: "Appointment cancel successfully", data: appointment });
-
+      userWallet.save(),
+      UString.findOneAndDelete({ booking: booking._id })
+    ]);
+    return res.status.send({
+      status: true,
+      message: "Appointment cancel successfully",
+      data: appointment,
+    });
   } catch (error) {
     console.log(error);
     return res.status(500).send({
@@ -408,7 +422,7 @@ exports.cancelAppointment = async (req, res) => {
       message: error.message || "Internal Server Error",
     });
   }
-}
+};
 // exports.payForService = async (req, res) => {
 //   try {
 //     const { appointmentId } = req.query;

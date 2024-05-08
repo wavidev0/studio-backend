@@ -9,6 +9,7 @@ const Wallet = require("../../models/userWallet.model");
 const Coupon = require("../../models/coupon.model");
 const SubPatient = require("../../models/subPatient.model");
 const WalletHistory = require("../../models/userWalletHistory.model");
+const UString = require("../../models/uniqueString.model");
 const mongoose = require("mongoose");
 const moment = require("moment");
 
@@ -311,7 +312,6 @@ exports.bookAppointment = async (req, res) => {
       type,
       patient,
       details,
-      paymentGateway,
     } = req.body;
 
     if (
@@ -324,13 +324,19 @@ exports.bookAppointment = async (req, res) => {
       !withoutTax ||
       !duration ||
       !type ||
-      !patient ||
-      !paymentGateway
+      !patient
     ) {
       return res
         .status(200)
         .send({ status: false, message: "Invalid Details!!" });
     }
+    const today = moment().format("YYYY-MM-DD");
+
+    const uniqueString = new UString({
+      string: today + "-" + doctorId + "-" + time,
+    });
+
+    console.log("uniqueString", uniqueString);
 
     const [user, doctor, setting, service, wallet] = await Promise.all([
       User.findOne({ _id: userId }),
@@ -479,7 +485,7 @@ exports.bookAppointment = async (req, res) => {
       });
     }
 
-    const validDuration = doctor.timeSlot == duration;
+    const validDuration = parseInt(doctor.timeSlot) == parseInt(duration);
 
     if (!validDuration) {
       return res.status(200).send({
@@ -584,7 +590,6 @@ exports.bookAppointment = async (req, res) => {
         tax,
         withoutTax,
         type,
-        paymentGateway,
         doctorEarning,
         adminEarning,
         adminCommissionPercent,
@@ -624,7 +629,8 @@ exports.bookAppointment = async (req, res) => {
     walletHistory.appointment = appointment._id;
     walletHistory.date = moment().format("YYYY-MM-DD");
     walletHistory.wallet = updatedWallet._id;
-    await walletHistory.save();
+
+    await Promise.all([walletHistory.save(), uniqueString.save()]);
 
     return res.status(200).send({
       status: true,
@@ -690,7 +696,13 @@ exports.cancelAppointment = async (req, res) => {
     if (walletHistory) {
       await walletHistory.delete();
     }
-    await Promise.all([appointment.save(), userWallet.save()]);
+
+    await Promise.all([
+      appointment.save(),
+      userWallet.save(),
+      UString.findOneAndDelete({ booking: booking._id }),
+    ]);
+    
     return res.status.send({
       status: true,
       message: "Appointment cancel successfully",
@@ -842,10 +854,10 @@ exports.isCallEnableForUser = async (req, res) => {
         .send({ status: false, message: "Invalid Details" });
     }
 
-    const [user,doctor] =  await Promise.all([
+    const [user, doctor] = await Promise.all([
       User.findById(userId),
-      Doctor.findOne({ _id: doctorId, isBlock: false })
-    ])
+      Doctor.findOne({ _id: doctorId, isBlock: false }),
+    ]);
 
     if (!user) {
       return res
