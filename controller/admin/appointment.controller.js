@@ -239,13 +239,13 @@ exports.getParticularUser = async (req, res) => {
 
 exports.getParticularDoctor = async (req, res) => {
     try {
-        if (!req.query.userId || !req.query.status) {
+        if (!req.query.doctorId || !req.query.status) {
             return res
                 .status(200)
                 .send({ status: false, message: "Invalid Details" });
         }
-        const user = await User.findById(req.query.userId);
-        if (!user) {
+        const doctor = await Doctor.findById(req.query.doctorId);
+        if (!doctor) {
             return res
                 .status(200)
                 .send({ status: false, message: "User Not Found" });
@@ -283,7 +283,7 @@ exports.getParticularDoctor = async (req, res) => {
         const skip = start * limit;
 
         const pipeline = [
-            { $match: { user: user._id, ...dateFilter } },
+            { $match: { doctor: doctor._id, ...dateFilter } },
             { $match: getStatusFilter(status) },
             { $sort: { date: -1, time: 1 } },
             {
@@ -335,7 +335,7 @@ exports.getParticularDoctor = async (req, res) => {
         ];
 
         const appointment = await Appointment.aggregate(pipeline);
-        const total = await Appointment.countDocuments({ ...getStatusFilter(status), user: user._id, ...dateFilter })
+        const total = await Appointment.countDocuments({ ...getStatusFilter(status), doctor: doctor._id, ...dateFilter })
 
         let amount
         let adminEarning
@@ -418,7 +418,6 @@ exports.cancelAppointment = async (req, res) => {
         });
     }
 }
-
 
 exports.dailyAppointments = async (req, res) => {
     try {

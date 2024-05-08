@@ -202,13 +202,7 @@ exports.saveDoctor = async (req, res) => {
     }
 
     if (user.doctors.includes(doctor._id)) {
-      return res.status(200).json({
-        status: false,
-        message: "Doctor is already saved",
-      });
-    }
-    if (user.doctors.includes(doctor._id)) {
-      user.doctors = user.doctors.filter((id) => id !== doctor._id);
+      user.doctors.pull(doctor._id);
       await user.save();
       return res.status(200).json({
         status: true,
@@ -222,6 +216,8 @@ exports.saveDoctor = async (req, res) => {
         message: "Doctor saved successfully",
       });
     }
+
+
   } catch (error) {
     console.error(error);
     return res.status(500).json({
