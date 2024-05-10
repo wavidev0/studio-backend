@@ -8,19 +8,23 @@ exports.getFilteredDoctors = async (req, res) => {
     const { serviceId, rating, type, distance, userId, gender } = req.body;
     const search = req.query.search.trim();
 
-    if (!serviceId || !userId) {
+    if ( !userId) {
       return res.status(200).json({
         status: false,
         message: "Oops ! Invalid details",
       });
     }
-    const service = await Service.findOne({ _id: serviceId, status: true });
-    if (!service) {
-      return res.status(200).json({
-        status: false,
-        message: "Service not available right now",
-      });
+    let service;
+    if (serviceId) {
+      service = await Service.findOne({ _id: serviceId, status: true });
+      if (!service) {
+        return res.status(404).json({
+          status: false,
+          message: "Service not available right now",
+        });
+      }
     }
+
     let genderQuery;
     if (gender && gender !== "both") {
       genderQuery = {
@@ -42,10 +46,10 @@ exports.getFilteredDoctors = async (req, res) => {
 
     const [doctors, user] = await Promise.all([
       Doctor.find({
-        service: { $in: serviceId },
+        ...(serviceId && { service: { $in: serviceId } }),
         ...ratingQuery,
         ...genderQuery,
-        ...searchQuery
+        ...searchQuery,
       }).sort({ charge: 1 }),
       User.findOne({ _id: userId }).select("_id doctors"),
     ]);
@@ -223,8 +227,6 @@ exports.saveDoctor = async (req, res) => {
         message: "Doctor saved successfully",
       });
     }
-
-
   } catch (error) {
     console.error(error);
     return res.status(500).json({

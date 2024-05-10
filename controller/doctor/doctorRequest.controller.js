@@ -59,7 +59,7 @@ exports.createRequest = async (req, res) => {
         .send({ status: false, message: "Invalid Details" });
     }
 
-    if (type === 1 || type === 2 &&  !clinicName || !address)  {
+    if (type === 2 || type === 3 &&  !clinicName || !address)  {
         if (req.file) {
           deleteFile(req.file);
         }

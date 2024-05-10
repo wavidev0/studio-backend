@@ -58,7 +58,7 @@ exports.loadWallet = async (req, res) => {
     let bonusAmount = 0;
     if (req.query.couponId) {
       coupon = await Coupon.findOne({
-        _id: req.query.couponId,
+        code: req.query.couponId,
         isActive: true,
       });
       if (!coupon || coupon.type == 2) {
@@ -121,7 +121,7 @@ exports.loadWallet = async (req, res) => {
 
 exports.getWalletHistory = async (req, res) => {
   try {
-    const userId = req.query;
+    const userId = req.query.userId;
     if (!userId) {
       return res
         .status(200)
@@ -154,8 +154,8 @@ exports.getWalletHistory = async (req, res) => {
       WalletHistory.find({ user: user._id, ...dateFilter })
         .skip(skip)
         .limit(limit)
-        .populate({ path: "appointment", select: "appointmentId date time" }),
-    ]);
+        .populate({ path: "appointment", select: "appointmentId date time" }).sort({ createdAt: -1 }),
+    ])
     if (!wallet) {
       return res
         .status(200)

@@ -6,6 +6,7 @@ const checkAccess = require('../../middleware/checkAccess')
 
 route.get("/",checkAccess(), walletController.get);
 route.post("/loadWallet", checkAccess(), walletController.loadWallet);
+route.get("/getWalletHistory", checkAccess(), walletController.getWalletHistory);
 
 
 module.exports = route;

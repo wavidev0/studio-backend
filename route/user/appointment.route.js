@@ -18,6 +18,8 @@ route.patch("/rescheduleAppointment", checkAccess(), appointmentController.resch
 route.patch("/cancelAppointment", checkAccess(), appointmentController.cancelAppointment);
 route.get("/isCallEnableForUser", checkAccess(), appointmentController.isCallEnableForUser);
 route.get("/getTax", checkAccess(), appointmentController.getTax);
+route.get("/getAppointment", checkAccess(), appointmentController.getAppointment);
+route.get("/getUserAppointment", checkAccess(), appointmentController.getParticularUser);
 
 
 module.exports = route;

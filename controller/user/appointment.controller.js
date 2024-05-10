@@ -923,6 +923,151 @@ exports.getTax = async (req, res) => {
   }
 };
 
+exports.getAppointment = async (req,res) =>{
+    try {
+      if(!req.query.appointmentId){
+        return res.status(200).send({
+          status: false,
+          message: "Invalid Details",
+        })
+      }
+
+      const appointment = await Appointment.findById(req.query.appointmentId)
+      if(!appointment){
+        return res.status(200).send({
+          status: false,
+          message: "appointment not found",
+        })
+      }
+      return res.status(200).send({
+        status: true,
+        message: "Success",
+        data: appointment
+      })
+    } catch (error) {
+      console.log(error);
+      return res.status(500).send({
+        status: false,
+        message: error.message || "Internal Server Error",
+      });
+    }
+
+
+}
+
+
+exports.getParticularUser = async (req, res) => {
+  try {
+    if (!req.query.userId || !req.query.status) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details" });
+    }
+    const user = await User.findById(req.query.userId);
+    if (!user) {
+      return res
+        .status(200)
+        .send({ status: false, message: "user Not Found" });
+    }
+
+    let status
+    if (req.query.status === "ALL") {
+      status = "ALL"
+    } else {
+      status = parseInt(req.query.status);
+    }
+
+
+    if (status != "ALL" && status != 1 && status != 3 && status != 4) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid appointment Type" });
+    }
+
+    const startDate = req.query.startDate || "ALL";
+    const endDate = req.query.endDate || "ALL";
+
+    let dateFilter = {};
+    if (startDate != "ALL" && endDate != "ALL") {
+      dateFilter = {
+        date: {
+          $gte: req.query.startDate,
+          $lte: req.query.endDate,
+        },
+      };
+    }
+
+    const start = parseInt(req.query.start) || 0;
+    const limit = parseInt(req.query.limit) || 20;
+    const skip = start * limit;
+
+    const pipeline = [
+      { $match: { user: user._id,...dateFilter } },
+      { $match: getStatusFilter(status) },
+      { $sort: { date: -1, time: 1 } },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "user",
+        },
+      },
+      { $unwind: "$user" },
+      {
+        $lookup: {
+          from: "doctors",
+          localField: "doctor",
+          foreignField: "_id",
+          as: "doctor",
+        },
+      },
+      { $unwind: "$doctor" },
+
+      {
+        $project: {
+          _id: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          status: 1,
+          user: { _id: 1, name: 1, image: 1 },
+          service: 1,
+          date: 1,
+          time: 1,
+          doctor: { _id: 1, name: 1, image: 1 ,designation:1,degree:1},
+          paymentStatus: 1,
+          appointmentId: 1,
+          adminEarning: 1,
+          amount: 1,
+          withoutTax: 1,
+          cancel: 1,
+          doctorEarning: 1,
+          type: 1,
+        },
+      },
+      {
+        $skip: skip,
+      },
+      {
+        $limit: limit,
+      },
+    ];
+
+    const appointment = await Appointment.aggregate(pipeline);
+    const total = await Appointment.countDocuments({ ...getStatusFilter(status), user: user._id, ...dateFilter })
+
+    return res
+      .status(200)
+      .send({ status: true, message: "Success", total, data: appointment });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal Server Error!!",
+    });
+  }
+};
+
 async function generateUniqueBookingId() {
   let newAppointmentId;
 
@@ -931,4 +1076,16 @@ async function generateUniqueBookingId() {
   } while (await Appointment.exists({ appointmentId: newAppointmentId }));
 
   return newAppointmentId;
+}
+
+
+function getStatusFilter(status) {
+  switch (status) {
+    case 1:
+      return { status: { $in: [1, 2] } };
+    case "ALL":
+      return {};
+    default:
+      return { status };
+  }
 }
