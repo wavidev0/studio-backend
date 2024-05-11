@@ -6,9 +6,10 @@ const Appointment = require("../../models/appointment.model");
 exports.getFilteredDoctors = async (req, res) => {
   try {
     const { serviceId, rating, type, distance, userId, gender } = req.body;
-    const search = req.query.search.trim();
+    const search = req.query.search || "";
 
-    if ( !userId) {
+    console.log("req.body", req.body);
+    if (!userId) {
       return res.status(200).json({
         status: false,
         message: "Oops ! Invalid details",
@@ -87,6 +88,7 @@ exports.getFilteredDoctors = async (req, res) => {
     const savedDoctor = user.toObject();
     savedDoctor.doctors = updatedDoctors;
     const total = updatedDoctors.length;
+
     return res
       .status(200)
       .send({ status: true, message: "Success", total, data: updatedDoctors });

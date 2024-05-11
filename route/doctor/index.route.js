@@ -11,7 +11,9 @@ const complain = require("./complain.route");
 const notification = require("./notification.route");
 const withdrawRequest = require('./withdrawRequest.route');
 const walletHistory = require('./walletHistory.route');
+const service = require('./service.route');
 
+route.use("/service", service)
 route.use("/doctorWalletHistory", walletHistory)
 route.use("/withdrawRequest", withdrawRequest)
 route.use("/notification", notification)

@@ -49,6 +49,7 @@ exports.createRequest = async (req, res) => {
       !type ||
       !yourSelf ||
       !expertise ||
+      !experienceDetails ||
       !req.file
     ) {
       if (req.file) {
@@ -59,13 +60,16 @@ exports.createRequest = async (req, res) => {
         .send({ status: false, message: "Invalid Details" });
     }
 
-    if (type === 2 || type === 3 &&  !clinicName || !address)  {
+    if (type === 2 || type === 3  )  {
+      if (!clinicName || !address){
+
         if (req.file) {
           deleteFile(req.file);
         }
         return res
           .status(201)
           .send({ status: false, message: "Clinic name and Clinic address is required for on clinic services" });
+      }
     }
 
     const request = new Request();
@@ -87,7 +91,7 @@ exports.createRequest = async (req, res) => {
     request.clinicName = clinicName ? clinicName :"";
       request.address = address ? address : "";
     request.expertise = expertise.split(",");
-    request.awards = awards.split(",");
+    request.awards = awards && awards.split(",");
     request.yourSelf = yourSelf;
     request.education = education;
     request.experienceDetails = experienceDetails.split(",");

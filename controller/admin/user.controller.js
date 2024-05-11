@@ -14,8 +14,7 @@ exports.getAllUsers = async (req, res) => {
         const searchRegex = new RegExp(searchString, "i");
         matchQuery = {
           $or: [
-            { fname: { $regex: searchString, $options: "i" } },
-            { lname: { $regex: searchString, $options: "i" } },
+            { name: { $regex: searchString, $options: "i" } },
             { email: { $regex: searchString, $options: "i" } },
             {
               $expr: {

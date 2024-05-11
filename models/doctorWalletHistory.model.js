@@ -9,6 +9,7 @@ const doctorWalletHistorySchema = new mongoose.Schema(
         date: { type: String, default: moment().format('YYYY-MM-DD') },
         time: { type: String, default: moment().format('hh:mm: A') },
         type: { type: Number, enum: [1, 2] } // 1 for deposit when booking complete  2 when withdraw request approve and doctor paid by admin
+        
     },
     {
         timestamps: true,

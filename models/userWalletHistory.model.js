@@ -12,6 +12,7 @@ const userWalletHistorySchema = new mongoose.Schema(
         appointment: { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' },
         couponId: { type: mongoose.Schema.Types.ObjectId, ref: 'Coupon' },
         couponAmount: { type: Number },
+        uniqueId:{type:String}
     },
     {
         timestamps: true,

@@ -29,6 +29,9 @@ exports.login = async (req, res) => {
       ? req?.body?.fcmToken
       : doctor?.fcmToken;
 
+    doctor.latitude = req.body.latitude || doctor.latitude;
+    doctor.longitude = req.body.longitude || doctor.longitude;
+
     await doctor.save();
     return res.status(200).json({
       status: true,
@@ -135,7 +138,6 @@ exports.updateTime = async (req, res) => {
 };
 
 exports.updateProfile = async (req, res) => {
-
   try {
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
@@ -154,7 +156,6 @@ exports.updateProfile = async (req, res) => {
         .send({ status: false, message: "Doctor not found" });
     }
 
-    
     if (doctor.isBlock) {
       if (req.file) deleteFile(req.file);
       return res.status(201).send({
@@ -205,20 +206,19 @@ exports.updateProfile = async (req, res) => {
       ? process.env.BASE_URL + req.file.path
       : doctor.image;
 
-      doctor.bankDetails = {
-        bankName: req.body.bankName || doctor.bankDetails.bankName,
-        accountNumber: req.body.accountNumber || doctor.bankDetails.accountNumber,
-        IFSCCode: req.body.IFSCCode || doctor.bankDetails.IFSCCode,
-        branchName: req.body.branchName || doctor.bankDetails.branchName
+    doctor.bankDetails = {
+      bankName: req.body.bankName || doctor.bankDetails.bankName,
+      accountNumber: req.body.accountNumber || doctor.bankDetails.accountNumber,
+      IFSCCode: req.body.IFSCCode || doctor.bankDetails.IFSCCode,
+      branchName: req.body.branchName || doctor.bankDetails.branchName,
+    };
 
-      }
-
-    await doctor.save()
+    await doctor.save();
 
     return res.status(200).send({
       status: true,
       message: "Doctor found successfully",
-      data: doctor
+      data: doctor,
     });
   } catch (error) {
     console.error(error);
@@ -240,7 +240,7 @@ exports.updateBankDetails = async (req, res) => {
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    })
+    });
 
     if (!doctor) {
       if (req.file) deleteFile(req.file);
@@ -259,19 +259,22 @@ exports.updateBankDetails = async (req, res) => {
 
     doctor.bankDetails = {
       bankName: req.body.bankName ? req.body.bankName : bankName,
-      accountNumber: req.body.accountNumber ? req.body.accountNumber : accountNumber,
+      accountNumber: req.body.accountNumber
+        ? req.body.accountNumber
+        : accountNumber,
       IFSCCode: req.body.IFSCCode ? req.body.IFSCCode : IFSCCode,
       branchName: req.body.branchName ? req.body.branchName : branchName,
-    }
-    doctor.upiId = req.body.upiId ? req.body.upiId : doctor.upiId
-    doctor.paymentType = req.body.paymentType ? req.body.paymentType : doctor.paymentType
-    await doctor.save()
+    };
+    doctor.upiId = req.body.upiId ? req.body.upiId : doctor.upiId;
+    doctor.paymentType = req.body.paymentType
+      ? req.body.paymentType
+      : doctor.paymentType;
+    await doctor.save();
     return res.status(200).send({
       status: true,
       message: "Doctor bank details successfully",
-      data: doctor
-    })
-
+      data: doctor,
+    });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
@@ -279,5 +282,4 @@ exports.updateBankDetails = async (req, res) => {
       error: error.message || "Internal Server Error",
     });
   }
-}
-
+};

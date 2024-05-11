@@ -101,6 +101,7 @@ exports.loadWallet = async (req, res) => {
       couponId: coupon && coupon._id,
       couponAmount: coupon && bonusAmount,
       date: moment().format("YYYY-MM-DD"),
+      uniqueId: await generateId(),
     });
 
     await history.save();
@@ -175,3 +176,14 @@ exports.getWalletHistory = async (req, res) => {
     });
   }
 };
+
+
+async function generateId() {
+  let newId;
+
+  do {
+    newId = Math.floor(Math.random() * 1000000 + 999999);
+  } while (await WalletHistory.exists({ uniqueId: newId }));
+
+  return newId;
+}

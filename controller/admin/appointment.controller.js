@@ -403,12 +403,12 @@ exports.cancelAppointment = async (req, res) => {
         userWallet.amount += appointment.amount;
         const walletHistory = await WalletHistory.findOne({ appointment: appointment._id });
         if (walletHistory) {
-            await walletHistory.delete();
+            await walletHistory.deleteOne();
         }
         await Promise.all([
             appointment.save(),
             userWallet.save(),
-            UString.findOneAndDelete({ booking: booking._id }),
+            UString.findOneAndDelete({ appointment: appointment._id }),
         ])
 
         return res.status.send({ status: true, message: "Appointment cancel successfully", data: appointment });

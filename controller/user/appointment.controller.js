@@ -421,7 +421,10 @@ exports.bookAppointment = async (req, res) => {
       });
     }
 
-    const isValidService = doctor.service.includes(serviceId.trim());
+    const isValidService = doctor.service.includes(serviceId);
+    console.log("isValidService", isValidService);
+    console.log("doctor.service", doctor.service);
+    console.log("serviceId", serviceId);
     if (!isValidService) {
       return res.status(200).send({
         status: false,
@@ -629,6 +632,7 @@ exports.bookAppointment = async (req, res) => {
     walletHistory.appointment = appointment._id;
     walletHistory.date = moment().format("YYYY-MM-DD");
     walletHistory.wallet = updatedWallet._id;
+    uniqueId: await generateId(),
 
     await Promise.all([walletHistory.save(), uniqueString.save()]);
 
@@ -693,17 +697,18 @@ exports.cancelAppointment = async (req, res) => {
     const walletHistory = await WalletHistory.findOne({
       appointment: appointment._id,
     });
+
     if (walletHistory) {
-      await walletHistory.delete();
+      await walletHistory.deleteOne();
     }
 
     await Promise.all([
       appointment.save(),
       userWallet.save(),
-      UString.findOneAndDelete({ booking: booking._id }),
+      UString.findOneAndDelete({ appointment: appointment._id }),
     ]);
-    
-    return res.status.send({
+
+    return res.status(200).send({
       status: true,
       message: "Appointment cancel successfully",
       data: appointment,
@@ -923,38 +928,40 @@ exports.getTax = async (req, res) => {
   }
 };
 
-exports.getAppointment = async (req,res) =>{
-    try {
-      if(!req.query.appointmentId){
-        return res.status(200).send({
-          status: false,
-          message: "Invalid Details",
-        })
-      }
-
-      const appointment = await Appointment.findById(req.query.appointmentId)
-      if(!appointment){
-        return res.status(200).send({
-          status: false,
-          message: "appointment not found",
-        })
-      }
+exports.getAppointment = async (req, res) => {
+  try {
+    if (!req.query.appointmentId) {
       return res.status(200).send({
-        status: true,
-        message: "Success",
-        data: appointment
-      })
-    } catch (error) {
-      console.log(error);
-      return res.status(500).send({
         status: false,
-        message: error.message || "Internal Server Error",
+        message: "Invalid Details",
       });
     }
 
-
-}
-
+    const appointment = await Appointment.findById(
+      req.query.appointmentId
+    ).populate(
+      "doctor",
+      "name image name designation address clinicName degree"
+    );
+    if (!appointment) {
+      return res.status(200).send({
+        status: false,
+        message: "appointment not found",
+      });
+    }
+    return res.status(200).send({
+      status: true,
+      message: "Success",
+      data: appointment,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};
 
 exports.getParticularUser = async (req, res) => {
   try {
@@ -965,18 +972,15 @@ exports.getParticularUser = async (req, res) => {
     }
     const user = await User.findById(req.query.userId);
     if (!user) {
-      return res
-        .status(200)
-        .send({ status: false, message: "user Not Found" });
+      return res.status(200).send({ status: false, message: "user Not Found" });
     }
 
-    let status
+    let status;
     if (req.query.status === "ALL") {
-      status = "ALL"
+      status = "ALL";
     } else {
       status = parseInt(req.query.status);
     }
-
 
     if (status != "ALL" && status != 1 && status != 3 && status != 4) {
       return res
@@ -1002,7 +1006,7 @@ exports.getParticularUser = async (req, res) => {
     const skip = start * limit;
 
     const pipeline = [
-      { $match: { user: user._id,...dateFilter } },
+      { $match: { user: user._id, ...dateFilter } },
       { $match: getStatusFilter(status) },
       { $sort: { date: -1, time: 1 } },
       {
@@ -1034,7 +1038,7 @@ exports.getParticularUser = async (req, res) => {
           service: 1,
           date: 1,
           time: 1,
-          doctor: { _id: 1, name: 1, image: 1 ,designation:1,degree:1},
+          doctor: { _id: 1, name: 1, image: 1, designation: 1, degree: 1 },
           paymentStatus: 1,
           appointmentId: 1,
           adminEarning: 1,
@@ -1054,7 +1058,11 @@ exports.getParticularUser = async (req, res) => {
     ];
 
     const appointment = await Appointment.aggregate(pipeline);
-    const total = await Appointment.countDocuments({ ...getStatusFilter(status), user: user._id, ...dateFilter })
+    const total = await Appointment.countDocuments({
+      ...getStatusFilter(status),
+      user: user._id,
+      ...dateFilter,
+    });
 
     return res
       .status(200)
@@ -1078,7 +1086,6 @@ async function generateUniqueBookingId() {
   return newAppointmentId;
 }
 
-
 function getStatusFilter(status) {
   switch (status) {
     case 1:
@@ -1088,4 +1095,15 @@ function getStatusFilter(status) {
     default:
       return { status };
   }
+}
+
+
+async function generateId() {
+  let newId;
+
+  do {
+    newId = Math.floor(Math.random() * 1000000 + 999999);
+  } while (await WalletHistory.exists({ uniqueId: newId }));
+
+  return newId;
 }

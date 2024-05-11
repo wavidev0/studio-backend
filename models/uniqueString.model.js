@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const uniqueStringSchema = new mongoose.Schema(
   {
     string: { type: String, unique: true },
-    booking: { type: mongoose.Schema.Types.ObjectId, ref: "Booking" },
+    appointment: { type: mongoose.Schema.Types.ObjectId, ref: "Appointment" },
   },
   {
     timestamps: true,
