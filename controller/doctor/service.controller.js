@@ -3,7 +3,7 @@ const Service = require("../../models/service.model");
 
 exports.getAll = async (req, res) => {
   try {
-    const services = await Service.find({ isDelete: false, isActive: true })
+    const services = await Service.find({ isDelete: false, status: true })
       .select("-isDelete -updatedAt ")
       .sort({
         createdAt: -1,
