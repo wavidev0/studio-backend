@@ -3,6 +3,7 @@ const User = require("../../models/user.model");
 const Coupon = require("../../models/coupon.model");
 const WalletHistory = require("../../models/userWalletHistory.model");
 const moment = require("moment");
+const path = require("path");
 
 exports.get = async (req, res) => {
   try {
@@ -133,30 +134,60 @@ exports.getWalletHistory = async (req, res) => {
       return res.status(200).send({ status: false, message: "User not found" });
     }
 
-    const startDate = req.query.startDate || "ALL";
-    const endDate = req.query.endDate || "ALL";
+    const currentMonth = moment().format("YYYY-MM");
+    const month = req.query.month || currentMonth;
 
-    let dateFilter = {};
-    if (startDate != "ALL" && endDate != "ALL") {
-      dateFilter = {
-        date: {
-          $gte: req.query.startDate,
-          $lte: req.query.endDate,
-        },
-      };
-    }
-
-    const start = parseInt(req.query.start) || 0;
-    const limit = parseInt(req.query.limit) || 20;
-    const skip = start * limit;
+    let dateFilter = {
+      month: {
+        $eq: month,
+      },
+    };
 
     const [wallet, history] = await Promise.all([
       Wallet.findOne({ user: user._id }),
-      WalletHistory.find({ user: user._id, ...dateFilter })
-        .skip(skip)
-        .limit(limit)
-        .populate({ path: "appointment", select: "appointmentId date time" }).sort({ createdAt: -1 }),
-    ])
+      WalletHistory.aggregate([
+        {
+          $addFields: {
+            month: { $substr: ["$date", 0, 7] },
+          },
+        },
+        {
+          $sort: { createdAt: -1 },
+        },
+        {
+          $match: { user: user._id, ...dateFilter },
+        },
+        {
+          $lookup: {
+            from: 'appointments',
+            localField: 'appointment',
+            foreignField: '_id',
+            as: 'appointmentDetails'
+          }
+        },
+        {
+            $unwind:{
+              path:'$appointmentDetails',
+              preserveNullAndEmptyArrays: true
+            }
+        },
+        {
+          $lookup: {
+            from: 'users',
+            localField: 'user',
+            foreignField: '_id',
+            as: 'user'
+          }
+        },
+        {
+          $unwind:{
+            path:'$user',
+            preserveNullAndEmptyArrays: true
+          }
+        }
+        
+      ]),
+    ]);
     if (!wallet) {
       return res
         .status(200)
@@ -176,7 +207,6 @@ exports.getWalletHistory = async (req, res) => {
     });
   }
 };
-
 
 async function generateId() {
   let newId;
