@@ -28,7 +28,7 @@ exports.getAttendanceForDoctor = async (req, res) => {
         return res.status(200).send({
             status: true,
             message: "data fetch successfully",
-            data: attendanceForDoctor,
+            data: attendanceForDoctor[0],
         });
     } catch (error) {
         console.error(error);

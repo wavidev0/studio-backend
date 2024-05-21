@@ -2,10 +2,15 @@ const Doctor = require("../../models/doctor.model");
 const DoctorBusy = require("../../models/doctorBusy.model");
 const Holiday = require("../../models/doctorHoliday.model");
 const moment = require("moment");
+
+
+
 exports.busyDoctor = async (req, res, next) => {
   try {
     const doctorId = req.query.doctorId;
     const { date, time } = req.body;
+
+    console.log("req.body",req.body);
 
     if (!doctorId || !date || !time) {
       return res
@@ -13,7 +18,7 @@ exports.busyDoctor = async (req, res, next) => {
         .json({ status: false, message: "Invalid details" });
     }
 
-    const [doctor, existingBusyDoctor] = await Promise.all([
+    let [doctor, existingBusyDoctor] = await Promise.all([
       Doctor.findOne({ _id: doctorId }),
       DoctorBusy.findOne({ doctor: doctorId, date }),
     ]);
@@ -26,6 +31,8 @@ exports.busyDoctor = async (req, res, next) => {
 
     const timeArray = time.split(",").map((trimmedTime) => trimmedTime.trim());
 
+
+    
     if (!existingBusyDoctor) {
       existingBusyDoctor = new DoctorBusy({
         doctor: doctor._id,
@@ -33,6 +40,7 @@ exports.busyDoctor = async (req, res, next) => {
         time: [],
       });
     }
+
 
     timeArray.forEach((slot) => {
       if (!existingBusyDoctor.time.includes(slot)) {
@@ -45,7 +53,7 @@ exports.busyDoctor = async (req, res, next) => {
     return res.status(200).json({
       status: true,
       message: "Busy schedule updated successfully",
-      data: existingBusyDoctor ? existingBusyDoctor : newBusyDoctor,
+      data: existingBusyDoctor
     });
   } catch (error) {
     console.error(error);
@@ -108,7 +116,7 @@ exports.addHoliday = async (req, res) => {
 
     return res.status(200).send({
       status: true,
-      message: "Doctor Holidays Added!",
+      message: "Holiday added successfully!!",
       data:addedHolidays,
     });
   } catch (error) {

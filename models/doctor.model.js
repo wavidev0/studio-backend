@@ -75,6 +75,8 @@ const doctorSchema = new mongoose.Schema(
       accountNumber: { type: String, default: "" },
       IFSCCode: { type: String, default: "" },
       branchName: { type: String, default: "" },
+      image: { type: String, default: "" },
+      name: { type: String, default: "" }
     },
     upiId: { type: String, default: "" },
 

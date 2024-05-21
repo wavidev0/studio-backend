@@ -36,6 +36,7 @@ exports.login = async (req, res) => {
     return res.status(200).json({
       status: true,
       message: "finally, doctor login Successfully!!",
+      data: doctor,
     });
   } catch (error) {
     console.log(error);
@@ -125,7 +126,7 @@ exports.updateTime = async (req, res) => {
     await doctor.save();
     return res.status(200).send({
       status: true,
-      message: "Doctor schedule update successfully",
+      message: "Hospital schedule update successfully",
       data: doctor.schedule,
     });
   } catch (error) {
@@ -164,15 +165,13 @@ exports.updateProfile = async (req, res) => {
       });
     }
 
-    doctor.name = req.body.name ? req.body.name : doctor.name;
-    doctor.age = req.body.age ? req.body.age : doctor.age;
-    doctor.mobile = req.body.mobile ? req.body.mobile : doctor.mobile;
-    doctor.gender = req.body.gender ? req.body.gender : doctor.gender;
-    doctor.dob = req.body.dob ? req.body.dob : doctor.dob;
-    doctor.country = req.body.country ? req.body.country : doctor.country;
-    doctor.designation = req.body.designation
-      ? req.body.designation
-      : doctor.designation;
+    doctor.name = req.body.name || doctor.name;
+    doctor.age = req.body.age || doctor.age;
+    doctor.mobile = req.body.mobile || doctor.mobile;
+    doctor.gender = req.body.gender || doctor.gender;
+    doctor.dob = req.body.dob || doctor.dob;
+    doctor.country = req.body.country || doctor.country;
+    doctor.designation = req.body.designation || doctor.designation;
 
     doctor.service = req.body.service
       ? req.body.service.split(",")
@@ -183,22 +182,16 @@ exports.updateProfile = async (req, res) => {
     doctor.language = req.body.language
       ? req.body.language.split(",")
       : doctor.language;
-    doctor.experience = req.body.experience
-      ? req.body.experience
-      : doctor.experience;
-    doctor.charge = req.body.charge ? req.body.charge : doctor.charge;
-    doctor.type = req.body.type ? req.body.type : doctor.type;
-    doctor.clinicName = req.body.clinicName
-      ? req.body.clinicName
-      : doctor.clinicName;
-    doctor.address = req.body.address ? req.body.address : doctor.address;
+    doctor.experience = req.body.experience || doctor.experience;
+    doctor.charge = req.body.charge || doctor.charge;
+    doctor.type = req.body.type || doctor.type;
+    doctor.clinicName = req.body.clinicName || doctor.clinicName;
+    doctor.address = req.body.address || doctor.address;
     doctor.awards = req.body.awards
       ? req.body.awards.split(",")
       : doctor.awards;
-    doctor.yourSelf = req.body.yourSelf ? req.body.yourSelf : doctor.yourSelf;
-    doctor.education = req.body.education
-      ? req.body.education
-      : doctor.education;
+    doctor.yourSelf = req.body.yourSelf || doctor.yourSelf;
+    doctor.education = req.body.education || doctor.education;
     doctor.experienceDetails = req.body.experienceDetails
       ? req.body.experienceDetails.split(",")
       : doctor.experienceDetails;
@@ -257,18 +250,20 @@ exports.updateBankDetails = async (req, res) => {
       });
     }
 
-    doctor.bankDetails = {
-      bankName: req.body.bankName ? req.body.bankName : bankName,
-      accountNumber: req.body.accountNumber
-        ? req.body.accountNumber
-        : accountNumber,
-      IFSCCode: req.body.IFSCCode ? req.body.IFSCCode : IFSCCode,
-      branchName: req.body.branchName ? req.body.branchName : branchName,
-    };
-    doctor.upiId = req.body.upiId ? req.body.upiId : doctor.upiId;
-    doctor.paymentType = req.body.paymentType
-      ? req.body.paymentType
-      : doctor.paymentType;
+    doctor.bankDetails.bankName =
+      req.body.bankName || doctor.bankDetails.bankName;
+    doctor.bankDetails.accountNumber =
+      req.body.accountNumber || doctor.bankDetails.accountNumber;
+    doctor.bankDetails.IFSCCode =
+      req.body.IFSCCode || doctor.bankDetails.IFSCCode;
+    doctor.bankDetails.branchName =
+      req.body.branchName || doctor.bankDetails.branchName;
+    doctor.bankDetails.image =
+      req.file ? process.env.BASE_URL + req.file.path : doctor.bankDetails.image;
+    doctor.bankDetails.name =
+      req.body.name || doctor.bankDetails.name;
+    doctor.upiId = req.body.upiId || doctor.upiId;
+    doctor.paymentType = req.body.paymentType || doctor.paymentType;
     await doctor.save();
     return res.status(200).send({
       status: true,

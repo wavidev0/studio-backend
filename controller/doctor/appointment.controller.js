@@ -74,7 +74,7 @@ exports.appointMentForDoctor = async (req, res) => {
           createdAt: 1,
           updatedAt: 1,
           status: 1,
-          user: { _id: 1, fname: 1, lname: 1, image: 1 },
+          user: { _id: 1, name: 1, image: 1 },
           service: 1,
           date: 1,
           time: 1,
@@ -111,11 +111,13 @@ exports.appointMentForDoctor = async (req, res) => {
 
 exports.appointmentTypeStatusWise = async (req, res) => {
   try {
-    const { type, status, doctorId } = req.query;
+    const { type, status, doctorId, month } = req.query;
 
     // type 1 = today, 2 = yesterday, 3 = this week, 4 = this month
-    if (type != 1 && type != 2 && type != 3 && type != 4) {
-      return res.status(200).send({ status: false, message: "Invalid Type" });
+    if (type) {
+      if (type != 1 && type != 2 && type != 3 && type != 4) {
+        return res.status(200).send({ status: false, message: "Invalid Type" });
+      }
     }
 
     if (status != "ALL" && status != 1 && status != 3 && status != 4) {
@@ -124,10 +126,19 @@ exports.appointmentTypeStatusWise = async (req, res) => {
         .send({ status: false, message: "Invalid appointment Status" });
     }
 
-    if (!doctorId || !status || !type) {
+    if (!doctorId || !status || !month) {
       return res
         .status(200)
         .send({ status: false, message: "Invalid Details" });
+    }
+
+    const currentMonth = moment().format("YYYY-MM");
+    if (month == currentMonth) {
+      if (!type) {
+        return res
+          .status(200)
+          .send({ status: false, message: "Type is required" });
+      }
     }
 
     const doctor = await Doctor.findById(doctorId);
@@ -164,8 +175,13 @@ exports.appointmentTypeStatusWise = async (req, res) => {
       dateFilterQuery = {
         analytic: { $gte: new Date(startOfDay), $lte: new Date(endOfDay) },
       };
-    } else {
-      return res.status(200).send({ status: false, message: "Invalid Status" });
+    } else if (!type && month) {
+      const startOfMonth = moment(month, "YYYY-MM").startOf("month");
+      const endOfMonth = moment(month, "YYYY-MM").endOf("month");
+
+      dateFilterQuery = {
+        analytic: { $gte: new Date(startOfMonth), $lte: new Date(endOfMonth) },
+      };
     }
 
     if (status == "ALL") {
@@ -180,74 +196,100 @@ exports.appointmentTypeStatusWise = async (req, res) => {
       return res.status(200).send({ status: false, message: "Invalid Type" });
     }
 
-    const appointments = await Appointment.aggregate([
-      {
-        $match: {
-          doctor: doctor._id,
-          $or: [{ status: statusQuery }, { status: { $eq: statusQuery } }],
+    const [appointments, revenue] = await Promise.all([
+      Appointment.aggregate([
+        {
+          $match: {
+            doctor: doctor._id,
+            $or: [{ status: statusQuery }, { status: { $eq: statusQuery } }],
+          },
         },
-      },
-      {
-        $addFields: {
-          analytic: { $toDate: "$date" },
+        {
+          $addFields: {
+            analytic: { $toDate: "$date" },
+          },
         },
-      },
-      {
-        $match: dateFilterQuery,
-      },
+        {
+          $match: dateFilterQuery,
+        },
 
-      {
-        $lookup: {
-          from: "users",
-          localField: "user",
-          foreignField: "_id",
-          as: "user",
+        {
+          $lookup: {
+            from: "users",
+            localField: "user",
+            foreignField: "_id",
+            as: "user",
+          },
         },
-      },
-      {
-        $unwind: "$user",
-      },
-      {
-        $lookup: {
-          from: "services",
-          localField: "service",
-          foreignField: "_id",
-          as: "service",
+        {
+          $unwind: "$user",
         },
-      },
-      {
-        $unwind: "$user",
-      },
-
-      {
-        $project: {
-          _id: 1,
-          status: 1,
-          // expertId: 1,
-          service: "$service.name",
-          user: "$user.name",
-          doctorEarning: 1,
-          cancel: 1,
-          date: 1,
-          time: 1,
-          date: 1,
-          amount: 1,
-          withoutTax: 1,
-          paymentStatus: 1,
-          appointmentId: 1,
-          checkInTime: 1,
-          checkOutTime: 1,
-          createdAt: 1,
+        {
+          $lookup: {
+            from: "services",
+            localField: "service",
+            foreignField: "_id",
+            as: "service",
+          },
         },
-      },
-      {
-        $sort: { date: -1, time: 1 },
-      },
+        {
+          $project: {
+            _id: 1,
+            status: 1,
+            // expertId: 1,
+            service: "$service.name",
+            user: "$user.name",
+            doctorEarning: 1,
+            cancel: 1,
+            date: 1,
+            time: 1,
+            date: 1,
+            amount: 1,
+            withoutTax: 1,
+            paymentStatus: 1,
+            appointmentId: 1,
+            checkInTime: 1,
+            checkOutTime: 1,
+            createdAt: 1,
+          },
+        },
+        {
+          $sort: { date: -1, time: 1 },
+        },
+      ]),
+      Appointment.aggregate([
+        {
+          $addFields: {
+            analytic: { $toDate: "$date" },
+          },
+        },
+        {
+          $match: {
+            doctor: doctor._id,
+            status: 3,
+            ...dateFilterQuery,
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            revenue: { $sum: "$doctorEarning" },
+          },
+        },
+      ]),
     ]);
 
-    return res
-      .status(200)
-      .send({ status: true, message: "Success", data: appointments });
+    let currentRevenue = 0;
+    if (revenue.length > 0) {
+      currentRevenue = revenue[0].revenue;
+    }
+
+    return res.status(200).send({
+      status: true,
+      message: "Success",
+      data: appointments,
+      revenue: currentRevenue,
+    });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -341,8 +383,9 @@ exports.completeAppointment = async (req, res) => {
       appointment.save(),
       doctor.save(),
       doctorWallet.save(),
-      UString.findOneAndDelete({ booking: booking._id }),
+      UString.findOneAndDelete({ appointment: appointment._id }),
     ]);
+
     return res
       .status(200)
       .send({ status: true, message: "Patient successfully check out" });
@@ -410,7 +453,7 @@ exports.cancelAppointment = async (req, res) => {
       userWallet.save(),
       UString.findOneAndDelete({ appointment: appointment._id }),
     ]);
-    return res.status.send({
+    return res.status(200).send({
       status: true,
       message: "Appointment cancel successfully",
       data: appointment,
@@ -466,3 +509,85 @@ function getStatusFilter(status) {
       return { status };
   }
 }
+
+
+exports.checkDates = async (req, res) => {
+  try {
+    if (!req.query.date || !req.query.doctorId) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Oops Invalid Details!!" });
+    }
+    const dayOfWeek = moment(req.query.date).format("dddd");
+
+    const doctor = await Doctor.findOne({
+      _id: req.query.doctorId,
+      isDelete: false,
+    });
+
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor Not Found!!!" });
+    }
+    const holiday = await Holiday.findOne({
+      date: req.query.date,
+      doctor: doctor._id,
+    });
+
+    if (holiday) {
+      return res.status(200).send({
+        status: true,
+        timeSlots: [],
+        isOpen: false,
+        message: "Doctor is not available !!!",
+      });
+    }
+
+    const appointmentDay = doctor.schedule.find(
+      (time) => time.day == dayOfWeek
+    );
+    console.log("appointmentDay", appointmentDay);
+    if (!appointmentDay) {
+      return res.status(201).send({
+        status: false,
+        message: "Doctor is not available this day!!!",
+      });
+    }
+
+    const appointments = await Appointment.aggregate([
+      {
+        $match: {
+          doctor: doctor._id,
+          status: { $in: [1, 2] },
+          date:req.query.date
+        },
+      },
+    ]);
+
+    const timeSlots = [].concat(
+      ...appointments.map((appointment) => appointment.time)
+    );
+    const busyDoctor = await DoctorBusy.findOne({
+      doctor: doctor._id,
+      date: req.query.date,
+    });
+    const mergedTimeSlots = busyDoctor
+      ? [...timeSlots, ...busyDoctor.time]
+      : timeSlots;
+
+    return res.status(200).send({
+      status: true,
+      message: "success",
+      data: mergedTimeSlots,
+      appointmentDay,
+      isOpen: true,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};

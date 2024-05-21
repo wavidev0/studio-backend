@@ -162,12 +162,12 @@ exports.getWalletHistory = async (req, res) => {
             from: 'appointments',
             localField: 'appointment',
             foreignField: '_id',
-            as: 'appointmentDetails'
+            as: 'appointment'
           }
         },
         {
             $unwind:{
-              path:'$appointmentDetails',
+              path:'$appointment',
               preserveNullAndEmptyArrays: true
             }
         },

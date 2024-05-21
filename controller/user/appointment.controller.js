@@ -57,15 +57,12 @@ exports.checkDates = async (req, res) => {
     }
 
     const appointments = await Appointment.aggregate([
-      {
-        $addFields: {
-          filter: { $toDate: "$date" },
-        },
-      },
+      
       {
         $match: {
           doctor: doctor._id,
           status: { $in: [1, 2] },
+          date: req.query.date
         },
       },
     ]);
