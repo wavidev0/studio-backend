@@ -8,14 +8,17 @@ exports.get = async (req, res) => {
         .status(201)
         .send({ status: false, message: "DoctorId is required" });
     }
-    const startDate = req.query.startDate || "ALL";
-    const endDate = req.query.endDate || "ALL";
 
     let dateFilter = {
       month: {
         $eq: req.query.month,
       },
     };
+
+
+    const start = parseInt(req?.query?.start) || 0;
+    const limit = parseInt(req?.query?.limit) || 10;
+    const skipAmount = start * limit;
 
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,

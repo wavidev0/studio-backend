@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const { PAYMENT_GATEWAY, WALLET_HISTORY_TYPE } = require("../types/constant")
-
+const moment = require('moment')
 const userWalletHistorySchema = new mongoose.Schema(
     {
         user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
@@ -12,7 +12,8 @@ const userWalletHistorySchema = new mongoose.Schema(
         appointment: { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' },
         couponId: { type: mongoose.Schema.Types.ObjectId, ref: 'Coupon' },
         couponAmount: { type: Number },
-        uniqueId:{type:String}
+        uniqueId: { type: String },
+        time: { type: String },
     },
     {
         timestamps: true,
@@ -21,5 +22,7 @@ const userWalletHistorySchema = new mongoose.Schema(
 );
 
 module.exports = new mongoose.model("UserWalletHistory", userWalletHistorySchema);
+
+
 
 

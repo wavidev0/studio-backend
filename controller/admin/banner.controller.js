@@ -1,7 +1,7 @@
 const Banner = require("../../models/banner.model");
 const Service = require("../../models/service.model");
 const { deleteFile } = require('../../middleware/deleteFile')
-
+const moment  = require('moment')
 exports.create = async (req, res) => {
   try {
       if (!req.file || !req.body.type) {
@@ -107,6 +107,8 @@ exports.isActive = async (req, res) => {
 
 exports.getAll = async (req, res) => {
     try {
+
+
       const data = await Banner.find().populate('service');
         return res
         .status(200)

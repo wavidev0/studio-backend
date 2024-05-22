@@ -11,4 +11,5 @@ route.put("/checkOut",checkAccess(),appointmentController.completeAppointment);
 route.put("/cancel",checkAccess(),appointmentController.cancelAppointment);
 route.patch("/cancelAppointment", checkAccess(), appointmentController.cancelAppointment);
 route.get("/checkDate", checkAccess(), appointmentController.checkDates);
+route.get("/getAppointment", checkAccess(), appointmentController.getAppointment);
 module.exports = route;

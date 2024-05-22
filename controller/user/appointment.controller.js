@@ -628,15 +628,19 @@ exports.bookAppointment = async (req, res) => {
     walletHistory.type = 2;
     walletHistory.appointment = appointment._id;
     walletHistory.date = moment().format("YYYY-MM-DD");
-    walletHistory.wallet = updatedWallet._id;
-    uniqueId: await generateId(),
-
+    walletHistory.appointment = appointment._id;
+    walletHistory.user = user._id;
+    walletHistory.time = moment().format("HH:MM a");
+    walletHistory.uniqueId = await generateId()
+    
     await Promise.all([walletHistory.save(), uniqueString.save()]);
 
+    
     return res.status(200).send({
       status: true,
       message: "appointment send successfully!!",
       data: appointment,
+      walletHistory
     });
   } catch (error) {
     console.log(error);
@@ -985,25 +989,14 @@ exports.getParticularUser = async (req, res) => {
         .send({ status: false, message: "Invalid appointment Type" });
     }
 
-    const startDate = req.query.startDate || "ALL";
-    const endDate = req.query.endDate || "ALL";
 
-    let dateFilter = {};
-    if (startDate != "ALL" && endDate != "ALL") {
-      dateFilter = {
-        date: {
-          $gte: req.query.startDate,
-          $lte: req.query.endDate,
-        },
-      };
-    }
 
     const start = parseInt(req.query.start) || 0;
     const limit = parseInt(req.query.limit) || 20;
     const skip = start * limit;
 
     const pipeline = [
-      { $match: { user: user._id, ...dateFilter } },
+      { $match: { user: user._id}},
       { $match: getStatusFilter(status) },
       { $sort: { date: -1, time: 1 } },
       {
@@ -1058,7 +1051,6 @@ exports.getParticularUser = async (req, res) => {
     const total = await Appointment.countDocuments({
       ...getStatusFilter(status),
       user: user._id,
-      ...dateFilter,
     });
 
     return res

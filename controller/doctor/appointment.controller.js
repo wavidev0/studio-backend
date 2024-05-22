@@ -196,99 +196,103 @@ exports.appointmentTypeStatusWise = async (req, res) => {
       return res.status(200).send({ status: false, message: "Invalid Type" });
     }
 
-    const [appointments, revenue] = await Promise.all([
-      Appointment.aggregate([
-        {
-          $match: {
-            doctor: doctor._id,
-            $or: [{ status: statusQuery }, { status: { $eq: statusQuery } }],
-          },
-        },
-        {
-          $addFields: {
-            analytic: { $toDate: "$date" },
-          },
-        },
-        {
-          $match: dateFilterQuery,
-        },
 
-        {
-          $lookup: {
-            from: "users",
-            localField: "user",
-            foreignField: "_id",
-            as: "user",
-          },
+
+    const data = await Appointment.aggregate([
+      {
+        $addFields: {
+          analytic: { $toDate: "$date" },
         },
-        {
-          $unwind: "$user",
+      },
+      {
+        $match: {
+          doctor: doctor._id,
+          $or: [{ status: statusQuery }, { status: { $eq: statusQuery } }],
+          ...dateFilterQuery,
         },
-        {
-          $lookup: {
-            from: "services",
-            localField: "service",
-            foreignField: "_id",
-            as: "service",
-          },
+      },
+      {
+        $lookup: {
+          from: "services",
+          localField: "service",
+          foreignField: "_id",
+          as: "services",
         },
-        {
-          $project: {
-            _id: 1,
-            status: 1,
-            // expertId: 1,
-            service: "$service.name",
-            user: "$user.name",
-            doctorEarning: 1,
-            cancel: 1,
-            date: 1,
-            time: 1,
-            date: 1,
-            amount: 1,
-            withoutTax: 1,
-            paymentStatus: 1,
-            appointmentId: 1,
-            checkInTime: 1,
-            checkOutTime: 1,
-            createdAt: 1,
-          },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "user",
         },
-        {
-          $sort: { date: -1, time: 1 },
+      },
+      {
+        $unwind: "$user",
+      },
+
+      {
+        $facet: {
+          pendingAppointment: [
+            {
+              $match: { status: 1 },
+            },
+            {
+              $group: {
+                _id: null,
+                total: { $sum: 1 },
+                appointments: { $push: "$$ROOT" },
+              },
+            },
+          ],
+          completedAppointment: [
+            {
+              $match: { status: 3 },
+            },
+            {
+              $group: {
+                _id: null,
+                total: { $sum: 1 },
+                amount: { $sum: "$doctorEarning" },
+                appointments: { $push: "$$ROOT" },
+              },
+            },
+          ],
+          cancelAppointment: [
+            {
+              $match: { status: 4 },
+            },
+            {
+              $group: {
+                _id: null,
+                total: { $sum: 1 },
+                appointments: { $push: "$$ROOT" },
+              },
+            },
+          ],
         },
-      ]),
-      Appointment.aggregate([
-        {
-          $addFields: {
-            analytic: { $toDate: "$date" },
-          },
-        },
-        {
-          $match: {
-            doctor: doctor._id,
-            status: 3,
-            ...dateFilterQuery,
-          },
-        },
-        {
-          $group: {
-            _id: null,
-            revenue: { $sum: "$doctorEarning" },
-          },
-        },
-      ]),
+      },
     ]);
 
-    let currentRevenue = 0;
-    if (revenue.length > 0) {
-      currentRevenue = revenue[0].revenue;
-    }
+    const stats = {
+      amount: data[0]?.completedAppointment[0]?.amount || 0,
+      pendingAppointment: data[0]?.pendingAppointment[0]?.total || 0,
+      completedAppointment: data[0]?.completedAppointment[0]?.total || 0,
+      cancelAppointment: data[0]?.cancelAppointment[0]?.total || 0,
+      pendingAppointmentsArray:
+        data[0]?.pendingAppointment[0]?.appointments || [],
+      completedAppointmentsArray:
+        data[0]?.completedAppointment[0]?.appointments || [],
+      cancelledAppointmentsArray:
+        data[0]?.cancelAppointment[0]?.appointments || [],
+    };
+
+
 
     return res.status(200).send({
       status: true,
       message: "Success",
-      data: appointments,
-      revenue: currentRevenue,
+      data: stats
     });
   } catch (error) {
     console.log(error);
@@ -582,6 +586,41 @@ exports.checkDates = async (req, res) => {
       data: mergedTimeSlots,
       appointmentDay,
       isOpen: true,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};
+
+exports.getAppointment = async (req, res) => {
+  try {
+    if (!req.query.appointmentId) {
+      return res.status(200).send({
+        status: false,
+        message: "Invalid Details",
+      });
+    }
+
+    const appointment = await Appointment.findById(
+      req.query.appointmentId
+    ).populate(
+      "user",
+      "name image email phone address city state country"
+    );
+    if (!appointment) {
+      return res.status(200).send({
+        status: false,
+        message: "appointment not found",
+      });
+    }
+    return res.status(200).send({
+      status: true,
+      message: "Success",
+      data: appointment,
     });
   } catch (error) {
     console.log(error);

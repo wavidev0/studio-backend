@@ -4,6 +4,7 @@ const Coupon = require("../../models/coupon.model");
 const WalletHistory = require("../../models/userWalletHistory.model");
 const moment = require("moment");
 const path = require("path");
+const { userInfo } = require("os");
 
 exports.get = async (req, res) => {
   try {
@@ -102,7 +103,8 @@ exports.loadWallet = async (req, res) => {
       couponId: coupon && coupon._id,
       couponAmount: coupon && bonusAmount,
       date: moment().format("YYYY-MM-DD"),
-      uniqueId: await generateId(),
+      time : moment().format("HH:MM a"),
+      uniqueId : await generateId()
     });
 
     await history.save();
@@ -122,84 +124,173 @@ exports.loadWallet = async (req, res) => {
 };
 
 exports.getWalletHistory = async (req, res) => {
-  try {
-    const userId = req.query.userId;
-    if (!userId) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Oops ! Invalid details!!" });
-    }
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(200).send({ status: false, message: "User not found" });
-    }
+  // try {
+  //   const userId = req.query.userId;
+  //   if (!userId) {
+  //     return res
+  //       .status(200)
+  //       .send({ status: false, message: "Oops ! Invalid details!!" });
+  //   }
+  //   const user = await User.findById(userId);
+  //   if (!user) {
+  //     return res.status(200).send({ status: false, message: "User not found" });
+  //   }
 
-    const currentMonth = moment().format("YYYY-MM");
-    const month = req.query.month || currentMonth;
+  //   const currentMonth = moment().format("YYYY-MM");
+  //   const month = req.query.month || currentMonth;
+
+  //   let dateFilter = {
+  //     month: {
+  //       $eq: month,
+  //     },
+  //   };
+
+  //   const [wallet, history] = await Promise.all([
+  //     Wallet.findOne({ user: user._id }),
+  //     WalletHistory.aggregate([
+  //       {
+  //         $addFields: {
+  //           month: { $substr: ["$date", 0, 7] },
+  //         },
+  //       },
+  //       {
+  //         $sort: { createdAt: -1 },
+  //       },
+  //       {
+  //         $match: { user: user._id, ...dateFilter },
+  //       },
+  //       {
+  //         $lookup: {
+  //           from: 'appointments',
+  //           localField: 'appointment',
+  //           foreignField: '_id',
+  //           as: 'appointment'
+  //         }
+  //       },
+  //       {
+  //           $unwind:{
+  //             path:'$appointment',
+  //             preserveNullAndEmptyArrays: true
+  //           }
+  //       },
+  //       {
+  //         $lookup: {
+  //           from: 'users',
+  //           localField: 'user',
+  //           foreignField: '_id',
+  //           as: 'user'
+  //         }
+  //       },
+  //       {
+  //         $unwind:{
+  //           path:'$user',
+  //           preserveNullAndEmptyArrays: true
+  //         }
+  //       }
+        
+  //     ]),
+  //   ]);
+  //   if (!wallet) {
+  //     return res
+  //       .status(200)
+  //       .send({ status: false, message: "User wallet details not found" });
+  //   }
+  //   return res.status(200).send({
+  //     status: true,
+  //     message: "Success",
+  //     data: wallet,
+  //     history,
+  //   });
+  // } 
+  
+  try {
+    if (!req.query.userId || !req.query.month) {
+      return res
+        .status(201)
+        .send({ status: false, message: "UserId and month is required" });
+    }
 
     let dateFilter = {
       month: {
-        $eq: month,
+        $eq: req.query.month,
       },
     };
 
-    const [wallet, history] = await Promise.all([
-      Wallet.findOne({ user: user._id }),
-      WalletHistory.aggregate([
-        {
-          $addFields: {
-            month: { $substr: ["$date", 0, 7] },
-          },
-        },
-        {
-          $sort: { createdAt: -1 },
-        },
-        {
-          $match: { user: user._id, ...dateFilter },
-        },
-        {
-          $lookup: {
-            from: 'appointments',
-            localField: 'appointment',
-            foreignField: '_id',
-            as: 'appointment'
-          }
-        },
-        {
-            $unwind:{
-              path:'$appointment',
-              preserveNullAndEmptyArrays: true
-            }
-        },
-        {
-          $lookup: {
-            from: 'users',
-            localField: 'user',
-            foreignField: '_id',
-            as: 'user'
-          }
-        },
-        {
-          $unwind:{
-            path:'$user',
-            preserveNullAndEmptyArrays: true
-          }
-        }
-        
-      ]),
-    ]);
-    if (!wallet) {
+    const user = await User.findOne({
+      _id: req.query.userId,
+      isDelete: false,
+    }).sort({ date: 1 });
+
+    if (!user) {
       return res
-        .status(200)
-        .send({ status: false, message: "User wallet details not found" });
+        .status(201)
+        .send({ status: false, message: "User not found" });
     }
-    return res.status(200).send({
-      status: true,
-      message: "Success",
-      data: wallet,
-      history,
-    });
-  } catch (error) {
+
+    if (user.isBlock) {
+      return res.status(201).send({
+        status: false,
+        message: "Your are blocked by admin,contact admin for further details",
+      });
+    }
+
+    const start = parseInt(req?.query?.start) || 0;
+    const limit = parseInt(req?.query?.limit) || 10;
+    const skipAmount = start * limit;
+
+    const data = await WalletHistory.aggregate([
+      {
+        $addFields: {
+          month: { $substr: ["$date", 0, 7] },
+        },
+      },
+      {
+        $match: {
+          user: user._id,
+          ...dateFilter,
+        },
+      },
+      {
+        $sort: { date: -1 },
+      },
+      {
+        $skip: skipAmount,
+      },
+      {
+        $limit: limit,
+      },
+      {
+        $lookup: {
+          from: "appointments",
+          localField: "appointment",
+          foreignField: "_id",
+          pipeline: [
+            {
+              $project: {
+                _id: 1,
+                appointmentId: 1,
+                date: 1,
+                time: 1,
+
+              },
+            },
+          ],
+          as: "appointment",
+        },
+      },
+      {
+        $unwind: {
+          path: "$appointment",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+    ]);
+const total = data.length
+    return res.status(200).send({ status: true, message: "Success", total, data });
+  } 
+  
+  
+  catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
@@ -207,6 +298,8 @@ exports.getWalletHistory = async (req, res) => {
     });
   }
 };
+
+
 
 async function generateId() {
   let newId;

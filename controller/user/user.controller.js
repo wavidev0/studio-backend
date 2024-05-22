@@ -31,9 +31,10 @@ const userFunction = async (user, data_) => {
   user.loginType = data?.loginType ? data?.loginType : user.loginType;
   user.age = data?.age ? data.age : user?.age;
   user.dob = data?.dob || user?.dob;
+  user.country = data?.country || user?.country;
   user.mobile = data?.mobile || user?.mobile;
   user.gender = data?.gender ? data.gender : user?.gender;
-  user.analyticDate = new Date().toLocaleString();
+
   user.bio = data?.bio || user?.bio;
   user.fcmToken = data?.fcmToken || user?.fcmToken;
   await user.save();
@@ -291,6 +292,8 @@ exports.getProfile = async (req, res) => {
 
 exports.updateUser = async (req, res) => {
   try {
+    console.log('req.query', req.query)
+    console.log('req.body', req.body)
     if (!req.query.userId) {
       return req
         .status(200)
@@ -319,11 +322,12 @@ exports.updateUser = async (req, res) => {
     user.mobile = req.body.mobile ? req.body.mobile : user.mobile;
     user.gender = req?.body?.gender ? req?.body?.gender : user.gender;
     user.bio = req?.body?.bio ? req?.body?.bio : user.bio;
-    user.email = req?.body?.email ? req?.body?.email : user.email;
-
+    user.email = req?.body?.email || user.email;
+    user.dob = user?.dob || req?.body?.dob;
+    user.country = req?.body.country || user?.country;
     user.isUpdate = true;
-
-    user.gender = req?.body?.gender ? req?.body?.gender : user.gender;
+    user.fcmToken = req?.body?.fcmToken || user?.fcmToken;
+    user.gender = req?.body?.gender || user.gender;
     await user.save();
 
     return res
