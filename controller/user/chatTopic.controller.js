@@ -22,7 +22,7 @@ exports.getChatList = async (req, res) => {
     const userId = new mongoose.Types.ObjectId(req.query.userId);
 
 
-    const start = req.query.start ? parseInt(req.query.start) : 1;
+    const start = req.query.start ? parseInt(req.query.start) : 0;
     const limit = req.query.limit ? parseInt(req.query.limit) : 10;
 
     const [user, chatList] = await Promise.all([
@@ -84,7 +84,7 @@ exports.getChatList = async (req, res) => {
             senderName: "$doctor.name",
             senderImage: "$doctor.image",
             message: "$chat.message",
-
+            role: "$chat.role",
             name: "$user.name",
             image: "$user.image",
             user: "$user._id",
@@ -138,7 +138,7 @@ exports.getChatList = async (req, res) => {
           },
         },
         { $sort: { createdAt: 1 } },
-        { $skip: (start - 1) * limit },
+        { $skip: start * limit },
         { $limit: limit },
       ]),
     ]);

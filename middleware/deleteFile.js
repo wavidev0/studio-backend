@@ -4,9 +4,21 @@ exports.deleteFile = (file) => {
     fs.unlinkSync(file.path);
   }
 };
-exports.deleteFiles = (files) => {
-  files.forEach((file) => this.deleteFile(file));
+exports.deleteFiles = function (files) {
+  if (!Array.isArray(files)) {
+    console.error('Expected an array but received:', typeof files, files);
+    return; // Or handle this case appropriately
+  }
+
+  files.forEach((file) => {
+    try {
+      this.deleteFile(file);
+    } catch (err) {
+      console.error('Error deleting file:', file, err);
+    }
+  });
 };
+
 
 
 exports.deleteFilePath = (file) => {

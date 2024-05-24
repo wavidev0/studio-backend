@@ -107,7 +107,7 @@ require("./socket");
 app.use("/storage", express.static(path.join(__dirname, "storage")));
 
 
-app.listen(port, () => {
+server.listen(port, () => {
   console.log(`magic happen on ${port} `);
 })
 

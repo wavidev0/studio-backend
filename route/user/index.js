@@ -13,13 +13,13 @@ const banner = require("./banner.route");
 const complain = require("./complain.route");
 const notification = require("./notification.route");
 const otp = require("./otp.route");
-const chat = require("./chat.route");
-const chatTopic = require("./chatTopic.route");
 const service = require("./service.route");
+const chatTopic = require("./chatTopic.route");
+const chat = require("./chat.route");
 
-route.use("/service", service)
-route.use("/chatTopic", chatTopic)
 route.use("/chat", chat)
+route.use("/chatTopic", chatTopic)
+route.use("/service", service)
 route.use("/forgetPassword", otp)
 route.use("/notification", notification)
 route.use("/complain", complain)

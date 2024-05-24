@@ -6,13 +6,15 @@ const { MESSAGE_TYPE, CALL_TYPE } = require("../types/constant");
 const chatSchema = mongoose.Schema(
   {
     chatTopic: { type: mongoose.Schema.Types.ObjectId, ref: "ChatTopic", default: null },
-    sender: { type: mongoose.Schema.Types.ObjectId, default: null }, //1.user 2.doctor
+    sender: { type: mongoose.Schema.Types.ObjectId, default: null, ref: "Doctor", }, //1.user 2.doctor
+    receiver: { type: mongoose.Schema.Types.ObjectId, default: null, ref: "User", }, //1.user 2.doctor
     role: { type: String, enum: ["user", "doctor"] },
 
-    messageType: { type: Number, enum: MESSAGE_TYPE }, //1.message 2.image 3.videoCall 
+    messageType: { type: Number, enum: MESSAGE_TYPE }, //1.message 2.image 3.video 4.audio 5.videoCall
     message: { type: String, default: "" },
     image: { type: String },
     audio: { type: String },
+    video: { type: String },
 
     isRead: { type: Boolean, default: false },
     date: { type: String, default: "" },
@@ -30,7 +32,8 @@ const chatSchema = mongoose.Schema(
 
 chatSchema.index({ createdAt: -1 });
 chatSchema.index({ chatTopic: 1 });
-chatSchema.index({ senderUser: 1 });
+chatSchema.index({ sender: 1 });
+chatSchema.index({ receiver: 1 });
 chatSchema.index({ callId: 1 });
 
 module.exports = mongoose.model("Chat", chatSchema);

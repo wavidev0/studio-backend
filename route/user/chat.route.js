@@ -19,4 +19,16 @@ route.post("/createChat", checkAccessWithSecretKey(), upload.single("image"), Ch
 //get old chat between the users
 route.get("/getOldChat", checkAccessWithSecretKey(), ChatController.getOldChatForUser);
 
+route.post(
+    "/createChatUser",
+    checkAccessWithSecretKey(),
+    upload.fields([
+        { name: "image", maxCount: 1 },
+        { name: "audio", maxCount: 1 },
+        { name: "video", maxCount: 1 },
+    ]),
+
+    ChatController.createChatUser
+);
+
 module.exports = route;
