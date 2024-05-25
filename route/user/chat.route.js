@@ -26,6 +26,7 @@ route.post(
         { name: "image", maxCount: 1 },
         { name: "audio", maxCount: 1 },
         { name: "video", maxCount: 1 },
+        { name: "thumbnail", maxCount: 1 },
     ]),
 
     ChatController.createChatUser
