@@ -255,6 +255,7 @@ exports.createChatUser = async (req, res) => {
       chat.messageType = 3;
       chat.message = "🎞️ video";
       chat.video = req.files ? process?.env?.BASE_URL + req?.files?.video[0].path : "";
+      chat.thumbnail = req.files ? process?.env?.BASE_URL + req?.files?.thumbnail[0].path : "";
       chat.role = "user";
     } else {
       if (req.files) deleteFiles(req.files);

@@ -253,7 +253,8 @@ exports.createChatDoctor = async (req, res) => {
         } else if (req.query.messageType == 3) {
             chat.messageType = 3;
             chat.message = "🎞️ viDEO";
-            chat.VIDEO = req.files ? process?.env?.BASE_URL + req?.files?.VIDEO[0].path : "";
+            chat.video = req.files ? process?.env?.BASE_URL + req?.files?.video[0].path : "";
+            chat.thumbnail = req.files ? process?.env?.BASE_URL + req?.files?.thumbnail[0].path : "";
             chat.role = "user";
         } else {
             if (req.files) deleteFiles(req.files);

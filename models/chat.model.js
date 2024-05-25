@@ -15,6 +15,7 @@ const chatSchema = mongoose.Schema(
     image: { type: String },
     audio: { type: String },
     video: { type: String },
+    thumbnail:{type:String},
 
     isRead: { type: Boolean, default: false },
     date: { type: String, default: "" },
