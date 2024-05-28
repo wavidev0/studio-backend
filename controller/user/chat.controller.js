@@ -7,53 +7,52 @@ const Doctor = require("../../models/doctor.model");
 const mongoose = require("mongoose");
 //fcm-node
 var fcmNode = require("fcm-node");
-const { deleteFiles } = require("../../middleware/deleteFile");
+const { deleteFiles, deleteFile } = require("../../middleware/deleteFile");
 var fcm = new fcmNode(process?.env?.SERVER_KEY);
 
 //create chat for image
 exports.createChat = async (req, res) => {
   try {
-    const { senderId, receiverId, messageType } = req.body;
-    const file = req.file;
+    const { doctorId, userId, messageType } = req.body;
 
 
-    if (!senderId || !receiverId  || !messageType) {
+    if (!doctorId || !userId  || !messageType) {
       if (req.file) deleteFile(req.file);
       return res
         .status(400)
         .json({ status: false, message: "Oops ! Invalid details." });
     }
 
-    let sender, receiver;
+    let doctor, user;
 
-    sender = await Doctor.findById(senderId);
-    receiver = await User.findById(receiverId);
+    doctor = await Doctor.findById(doctorId);
+    user = await User.findById(userId);
 
-    if (!sender) {
+    if (!doctor) {
       if (req.file) deleteFile(req.file);
       return res
         .status(200)
-        .json({ status: false, message: "sender not found or invalid role." });
+        .json({ status: false, message: "doctor not found or invalid role." });
     }
 
-    if (!receiver) {
+    if (!user) {
       if (req.file) deleteFile(req.file);
       return res
         .status(200)
         .json({
           status: false,
-          message: "receiver not found or invalid role.",
+          message: "user not found or invalid role.",
         });
     }
 
     let chatTopic;
     try {
       chatTopic = await ChatTopic.findOne({
-        sender: sender._id,
-        receiver: receiver._id,
+        doctor: doctor._id,
+        user: user._id,
       })
-        .populate({ path: "sender", select: "name image _id" })
-        .populate({ path: "receiver", select: "name image _id" });
+        .populate({ path: "doctor", select: "name image _id" })
+        .populate({ path: "user", select: "name image _id" });
     } catch (error) {
       console.error(error);
     }
@@ -61,15 +60,15 @@ exports.createChat = async (req, res) => {
     if (!chatTopic) {
       chatTopic = new ChatTopic();
 
-      chatTopic.sender = sender._id;
-      chatTopic.receiver = receiver._id;
+      chatTopic.doctor = doctor._id;
+      chatTopic.user = user._id;
     }
 
     const chat = new Chat();
 
-    chat.sender = sender._id;
+    chat.doctor = doctor._id;
     chat.role = "user"
-    chat.receiver = receiver._id;
+    chat.user = user._id;
     if (messageType == 2) {
       chat.messageType = 2;
       chat.message = "📸 Image";
@@ -97,23 +96,6 @@ exports.createChat = async (req, res) => {
       data: chat,
     });
 
-    if (!sender.isBlock) {
-      const payload = {
-        to: sender.fcmToken,
-        notification: {
-          body: `${sender.name} sent a message: ${chat.message}`,
-          image: sender.image,
-        },
-      };
-
-      await fcm.send(payload, function (err, response) {
-        if (err) {
-          console.log("Something has gone wrong: ", err);
-        } else {
-          console.log("Successfully sent with response: ", response);
-        }
-      });
-    }
   } catch (error) {
     if (req.file) deleteFile(req.file);
     console.log(error);
@@ -134,36 +116,36 @@ exports.getOldChatForUser = async (req, res) => {
         .status(200)
         .json({
           status: false,
-          message: "sender and receiver must be required.",
+          message: "doctor and user must be required.",
         });
     }
 
     const start = req.query.start ? parseInt(req.query.start) : 0;
-    const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+    const limit = req.query.limit ? parseInt(req.query.limit) : 100;
 
     const userId = new mongoose.Types.ObjectId(req.query.user);
     const doctorId = new mongoose.Types.ObjectId(req.query.doctor);
 
     let chatTopic;
-    const [sender, receiver, foundChatTopic] = await Promise.all([
+    const [doctor, user, foundChatTopic] = await Promise.all([
       Doctor.findById(req.query.doctor),
       User.findById(req.query.user),
       ChatTopic.findOne({
-        sender: doctorId,
-        receiver: userId,
+        doctor: doctorId,
+        user: userId,
       }),
     ]);
 
 
     chatTopic = foundChatTopic;
 
-    if (!sender) {
+    if (!doctor) {
       return res
         .status(200)
         .json({ status: false, message: "Doctor does not found." });
     }
 
-    if (!receiver) {
+    if (!user) {
       return res
         .status(200)
         .json({ status: false, message: "User dose not found." });
@@ -173,8 +155,8 @@ exports.getOldChatForUser = async (req, res) => {
     if (!chatTopic) {
       chatTopic = new ChatTopic();
 
-      chatTopic.sender = sender._id;
-      chatTopic.receiver = receiver._id;
+      chatTopic.doctor = doctor._id;
+      chatTopic.user = user._id;
     }
 
     const [savedChatTopic, chat] = await Promise.all([
@@ -214,7 +196,7 @@ exports.createChatUser = async (req, res) => {
     const [user, doctor, foundChatTopic] = await Promise.all([
       User.findById(req.query.user),
       Doctor.findById(req.query.doctor),
-      ChatTopic.findOne({sender:req.query.doctor,receiver:req.query.user}),
+      ChatTopic.findOne({doctor:req.query.doctor,user:req.query.user}),
     ]);
 
     if (!user) {
@@ -232,31 +214,29 @@ exports.createChatUser = async (req, res) => {
     if (!chatTopic) {
       chatTopic = new ChatTopic();
 
-      chatTopic.sender = doctor._id;
-      chatTopic.receiver = user._id;
+      chatTopic.doctor = doctor._id;
+      chatTopic.user = user._id;
 
     }
 
     const chat = new Chat();
 
-    chat.sender = doctor._id;
-    chat.receiver = user._id;
+    chat.doctor = doctor._id;
+    chat.user = user._id;
+    chat.role = "user";
     if (req.query.messageType == 2) {
       chat.messageType = 2;
       chat.message = "📸 Image";
       chat.image = req.files ? process?.env?.BASE_URL + req?.files?.image[0].path : "";
-      chat.role = "user";
     } else if (req.query.messageType == 4) {
       chat.messageType = 4;
       chat.message = "🎤 Audio";
       chat.audio = req.files ? process?.env?.BASE_URL + req?.files?.audio[0].path : "";
-      chat.role = "user";
     } else if (req.query.messageType == 3) {
       chat.messageType = 3;
       chat.message = "🎞️ video";
       chat.video = req.files ? process?.env?.BASE_URL + req?.files?.video[0].path : "";
       chat.thumbnail = req.files ? process?.env?.BASE_URL + req?.files?.thumbnail[0].path : "";
-      chat.role = "user";
     } else {
       if (req.files) deleteFiles(req.files);
       return res.status(200).json({ status: false, message: "messageType must be passed valid." });

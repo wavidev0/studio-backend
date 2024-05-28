@@ -31,13 +31,13 @@ exports.getChatList = async (req, res) => {
       ChatTopic.aggregate([
         {
           $match: {
-            sender: doctorId,
+            doctor: doctorId,
           },
         },
         {
           $lookup: {
             from: "users",
-            localField: "receiver",
+            localField: "user",
             foreignField: "_id",
             as: "user",
           },
@@ -51,7 +51,7 @@ exports.getChatList = async (req, res) => {
         {
           $lookup: {
             from: "doctors",
-            localField: "sender",
+            localField: "doctor",
             foreignField: "_id",
             as: "doctor",
           },

@@ -140,6 +140,7 @@ exports.updateTime = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   try {
+    console.log("req.body", req.body);
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
       return res

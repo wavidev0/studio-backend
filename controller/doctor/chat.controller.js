@@ -137,32 +137,32 @@ exports.getOldChatForDoctor = async (req, res) => {
                 });
         }
         const start = parseInt(req?.query?.start) || 0;
-        const limit = parseInt(req?.query?.limit) || 10;
+        const limit = parseInt(req?.query?.limit) || 100;
         const skipAmount = start * limit;
 
         const userId = new mongoose.Types.ObjectId(req.query.user);
         const doctorId = new mongoose.Types.ObjectId(req.query.doctor);
 
         let chatTopic;
-        const [sender, receiver, foundChatTopic] = await Promise.all([
+        const [doctor, user, foundChatTopic] = await Promise.all([
             Doctor.findById(req.query.doctor),
             User.findById(req.query.user),
             ChatTopic.findOne({
-                sender: doctorId,
-                receiver: userId,
+                doctor: doctorId,
+                user: userId,
             }),
         ]);
 
 
         chatTopic = foundChatTopic;
 
-        if (!sender) {
+        if (!doctor) {
             return res
                 .status(200)
                 .json({ status: false, message: "Doctor does not found." });
         }
 
-        if (!receiver) {
+        if (!user) {
             return res
                 .status(200)
                 .json({ status: false, message: "User dose not found." });
@@ -171,8 +171,8 @@ exports.getOldChatForDoctor = async (req, res) => {
         if (!chatTopic) {
             chatTopic = new ChatTopic();
 
-            chatTopic.sender = sender._id;
-            chatTopic.receiver = receiver._id;
+            chatTopic.doctor = doctor._id;
+            chatTopic.user = user._id;
         }
 
         const [savedChatTopic, chat] = await Promise.all([
@@ -212,7 +212,7 @@ exports.createChatDoctor = async (req, res) => {
         const [user, doctor, foundChatTopic] = await Promise.all([
             User.findById(req.query.user),
             Doctor.findById(req.query.doctor),
-            ChatTopic.findOne({ sender: req.query.doctor, receiver: req.query.user }),
+            ChatTopic.findOne({ doctor: req.query.doctor, receiver: req.query.user }),
         ]);
 
         if (!user) {
@@ -230,15 +230,15 @@ exports.createChatDoctor = async (req, res) => {
         if (!chatTopic) {
             chatTopic = new ChatTopic();
 
-            chatTopic.sender = doctor._id;
-            chatTopic.receiver = user._id;
+            chatTopic.doctor = doctor._id;
+            chatTopic.user = user._id;
 
         }
 
         const chat = new Chat();
 
-        chat.sender = doctor._id;
-        chat.receiver = user._id;
+        chat.doctor = doctor._id;
+        chat.user = user._id;
 
         if (req.query.messageType == 2) {
             chat.messageType = 2;

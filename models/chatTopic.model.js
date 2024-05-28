@@ -2,8 +2,8 @@ const mongoose = require("mongoose");
 
 const chatTopicSchema = new mongoose.Schema(
   {
-    sender: { type: mongoose.Schema.Types.ObjectId, ref: "Doctor", default: null },
-    receiver: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    doctor: { type: mongoose.Schema.Types.ObjectId, ref: "Doctor", default: null },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     chat: { type: mongoose.Schema.Types.ObjectId, ref: "Chat", default: null },
   },
   {
