@@ -13,7 +13,8 @@ const callHistorySchema = new mongoose.Schema(
     callConnect: { type: Boolean, default: false },
     callStartTime: { type: String, default: null },
     callEndTime: { type: String, default: null },
-    duration: { type: String, default: "00:00:00" },
+    duration: { type: String, default: "00:00:00" }, 
+    role: { type: String, default: "" },
   },
   {
     timestamps: true,

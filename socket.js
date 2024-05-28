@@ -3,10 +3,11 @@ var fcm = new fcmNode(process?.env?.SERVER_KEY);
 
 //moment
 const moment = require("moment");
-
+const Doctor = require("./models/doctor.model"); //import doctor
 //mongoose
 const mongoose = require("mongoose");
 const ChatTopic = require("./models/chatTopic.model");
+const CallHistory = require("./models/callHistory.model");
 const Chat = require("./models/chat.model");
 const User = require("./models/user.model");
 
@@ -41,12 +42,12 @@ io.on("connection", async (socket) => {
     const socket1 = await io.in(globalRoom).fetchSockets();
     console.log("socket1 in message:", socket1.length);
 
-    let chat
+    let chat;
     if (chatTopic && data?.messageType == 1) {
-       chat = new Chat();
+      chat = new Chat();
 
       chat.sender = data?.sender;
-        chat.receiver = chatTopic?.receiver;
+      chat.receiver = chatTopic?.receiver;
       chat.messageType = 1;
       chat.message = data?.message;
       chat.role = data?.role;
@@ -90,22 +91,15 @@ io.on("connection", async (socket) => {
       }
     }
 
-    io.in("globalRoom:" + chatTopic?.sender?._id.toString()).emit(
-      "message",
-      {
-        
-        ...data,
-        time: chat?.date
-      }
-    );
+    io.in("globalRoom:" + chatTopic?.sender?._id.toString()).emit("message", {
+      ...data,
+      time: chat?.date,
+    });
 
-    io.in("globalRoom:" + chatTopic?.receiver?._id.toString()).emit(
-      "message",
-      {
-        ...data,
-        time: chat?.date
-      }
-    );
+    io.in("globalRoom:" + chatTopic?.receiver?._id.toString()).emit("message", {
+      ...data,
+      time: chat?.date,
+    });
   });
 
   socket.on("messageRead", async (data) => {
@@ -128,212 +122,406 @@ io.on("connection", async (socket) => {
   });
 
   //call
+
   socket.on("makeCall", async (data) => {
     console.log("makeCall API data ==============================", data);
 
-    const [caller, receiver] = await Promise.all([
-      User.findById(data?.callerId),
-      User.findById(data?.receiverId),
-    ]);
+    let caller, receiver;
+    if (data?.role === "doctor") {
+      [caller, receiver] = await Promise.all([
+        Doctor.findById(data?.doctorId),
+        User.findById(data?.userId),
+      ]);
 
-    if (!caller) {
-      io.in("globalRoom:" + caller._id.toString()).emit(
-        "makeCall",
-        "caller user does not found."
+      if (!caller) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "doctor does not found."
+        );
+      }
+
+      if (caller.isBlock) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "doctor blocked by the admin.",
+          { isBlock: true }
+        );
+      }
+
+      if (caller.isBusy && caller.callId) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "Oops ! doctor busy with someone else.",
+          { isBusy: true }
+        );
+      }
+
+      if (!receiver) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "patient does not found."
+        );
+      }
+
+      if (receiver.isBlock) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "patient blocked by the admin.",
+          { isBlock: true }
+        );
+      }
+
+      // if (!receiver.isOnline) {
+      //   io.in("globalRoom:" + caller._id.toString()).emit("makeCall", "Oops ! patient is not online.", { isOnline: false });
+      // }
+
+      if (receiver.isBusy && receiver.callId) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "Oops ! patient busy with someone else.",
+          { isBusy: true }
+        );
+      }
+
+      console.log(
+        "receiver.isBusy",
+        receiver.isBusy,
+        "receiver.callId:",
+        receiver.callId
       );
-    }
-
-    if (caller.isBlock) {
-      io.in("globalRoom:" + caller._id.toString()).emit(
-        "makeCall",
-        "caller user blocked by the admin.",
-        { isBlock: true }
+      console.log(
+        "caller.isBusy",
+        caller.isBusy,
+        "caller.callId: ",
+        caller.callId
       );
-    }
 
-    if (caller.isBusy && caller.callId) {
-      io.in("globalRoom:" + caller._id.toString()).emit(
-        "makeCall",
-        "Oops ! caller user busy with someone else.",
-        { isBusy: true }
+      if (!receiver.isBusy && receiver.callId === null) {
+        console.log("receiver callId null then emited");
+
+        //history for make call
+        const callHistory = new CallHistory();
+        callHistory.doctor = caller._id;
+        callHistory.user = receiver._id;
+        callHistory.callStartTime = moment(new Date()).format("HH:mm:ss");
+
+        caller.isBusy = true;
+        caller.callId = callHistory._id;
+
+        receiver.isBusy = true;
+        receiver.callId = callHistory._id;
+
+        await Promise.all([callHistory.save(), caller.save(), receiver.save()]);
+
+        const dataOfVideoCall = {
+          doctor: caller._id,
+          user: receiver._id,
+          callerImage: caller.image,
+          callerName: caller.name,
+          receiverName: receiver.name,
+          receiverImage: receiver.image,
+          callId: callHistory._id,
+          role: "doctor",
+        };
+
+        io.in("globalRoom:" + receiver._id.toString()).emit(
+          "callRequest",
+          dataOfVideoCall
+        );
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          dataOfVideoCall
+        ); //for data emit to caller
+      } else {
+        console.log("Condition not met");
+      }
+    } else if (data?.role === "user") {
+      [caller, receiver] = await Promise.all([
+        User.findById(data?.userId),
+        Doctor.findById(data?.doctorId),
+      ]);
+
+      if (!caller) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "user does not found."
+        );
+      }
+
+      if (caller.isBlock) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "user blocked by the admin.",
+          { isBlock: true }
+        );
+      }
+
+      if (caller.isBusy && caller.callId) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "Oops ! user busy with someone else.",
+          { isBusy: true }
+        );
+      }
+
+      if (!receiver) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "doctor does not found."
+        );
+      }
+
+      if (receiver.isBlock) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "doctor blocked by the admin.",
+          { isBlock: true }
+        );
+      }
+
+      // if (!receiver.isOnline) {
+      //   io.in("globalRoom:" + caller._id.toString()).emit("makeCall", "Oops ! patient is not online.", { isOnline: false });
+      // }
+
+      if (receiver.isBusy && receiver.callId) {
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          "Oops ! doctor busy with other patient.",
+          { isBusy: true }
+        );
+      }
+
+      console.log(
+        "receiver.isBusy",
+        receiver.isBusy,
+        "receiver.callId:",
+        receiver.callId
       );
-    }
-
-    if (!receiver) {
-      io.in("globalRoom:" + caller._id.toString()).emit(
-        "makeCall",
-        "receiver user does not found."
+      console.log(
+        "caller.isBusy",
+        caller.isBusy,
+        "caller.callId: ",
+        caller.callId
       );
+
+      if (!receiver.isBusy && receiver.callId === null) {
+        console.log("receiver callId null then emited");
+
+        //history for make call
+        const callHistory = new CallHistory();
+        callHistory.user = caller._id;
+        callHistory.doctor = receiver._id;
+        callHistory.callStartTime = moment(new Date()).format("HH:mm:ss");
+
+        caller.isBusy = true;
+        caller.callId = callHistory._id;
+
+        receiver.isBusy = true;
+        receiver.callId = callHistory._id;
+
+        await Promise.all([callHistory.save(), caller.save(), receiver.save()]);
+
+        const dataOfVideoCall = {
+          doctor: receiver._id,
+          user: caller._id,
+          callerImage: caller.image,
+          callerName: caller.name,
+          receiverName: receiver.name,
+          receiverImage: receiver.image,
+          callId: callHistory._id,
+          role: "user",
+        };
+
+        io.in("globalRoom:" + receiver._id.toString()).emit(
+          "callRequest",
+          dataOfVideoCall
+        );
+        io.in("globalRoom:" + caller._id.toString()).emit(
+          "makeCall",
+          dataOfVideoCall
+        ); //for data emit to caller
+      } else {
+        console.log("Condition not met");
+      }
     }
-
-    if (receiver.isBlock) {
-      io.in("globalRoom:" + caller._id.toString()).emit(
-        "makeCall",
-        "receiver user blocked by the admin.",
-        { isBlock: true }
-      );
-    }
-
-    if (!receiver.isOnline) {
-      io.in("globalRoom:" + caller._id.toString()).emit(
-        "makeCall",
-        "Oops ! receiver user is not online.",
-        { isOnline: false }
-      );
-    }
-
-    if (receiver.isBusy && receiver.callId) {
-      io.in("globalRoom:" + caller._id.toString()).emit(
-        "makeCall",
-        "Oops ! receiver user busy with someone else.",
-        { isBusy: true }
-      );
-    }
-
-    //history for make call
-    const callHistory = new CallHistory();
-    callHistory.callerId = caller._id;
-    callHistory.receiverId = receiver._id;
-    callHistory.callStartTime = moment(new Date()).format("HH:mm:ss");
-    await callHistory.save();
-
-    caller.isBusy = true;
-    caller.callId = callHistory._id;
-    await caller.save();
-
-    receiver.isBusy = true;
-    receiver.callId = callHistory._id;
-    await receiver.save();
-
-    const dataOfVideoCall = {
-      callerId: caller._id,
-      receiverId: receiver._id,
-      callerImage: caller.image,
-      callerName: caller.name,
-      receiverName: receiver.name,
-      receiverImage: receiver.image,
-      callId: callHistory._id,
-    };
-
-    io.in("globalRoom:" + receiver._id.toString()).emit(
-      "callRequest",
-      dataOfVideoCall
-    );
-    io.in("globalRoom:" + caller._id.toString()).emit(
-      "makeCall",
-      dataOfVideoCall
-    ); //for data emit to caller
   });
 
   //callAnswer when accept and connect the call
   socket.on("callAnswer", async (data) => {
     console.log("callAnswer data ==============================", data);
 
-    const callerIdRoom = "globalRoom:" + data.callerId;
-    const receiverIdRoom = "globalRoom:" + data.receiverId;
 
-    const [caller, receiver, callHistory] = await Promise.all([
-      User.findById(data.callerId),
-      User.findById(data.receiverId),
-      CallHistory.findById(data.callId),
-    ]);
 
-    if (!data.isAccept) {
-      console.log("isAccept false ", data.isAccept);
+    const userIdRoom = "globalRoom:" + data.userId;
+    const doctorIdRoom = "globalRoom:" + data.doctorId;
+    const role = data.role;
 
-      io.in("globalRoom:" + data.callerId).emit("callAnswer", data);
+    let caller, receiver, callHistory
+    if(role == "user"){
+      [caller, receiver, callHistory] = await Promise.all([
+       Doctor.findById(data.doctorId),
+       User.findById(data.userId),
+       CallHistory.findById(data.callId),
+     ]);
 
-      let chatTopic;
-      chatTopic = await ChatTopic.findOne({
-        $or: [
-          {
-            $and: [
-              { senderUserId: caller._id },
-              { receiverUserId: receiver._id },
-            ],
-          },
-          {
-            $and: [
-              { senderUserId: receiver._id },
-              { receiverUserId: caller._id },
-            ],
-          },
-        ],
-      });
+     if (!data.isAccept) {
+       console.log("isAccept false ", data.isAccept);
+ 
+       io.in("globalRoom:" + data.doctorId).emit("callAnswer", data);
+ 
+       let chatTopic;
+       chatTopic = await ChatTopic.findOne({
+        doctor: data.doctorId,
+        user: data.userId,
+       });
+ 
+       const chat = new Chat();
+ 
+       if (!chatTopic) {
+         chatTopic = new ChatTopic();
+ 
+         chatTopic.chat = chat._id;
+         chatTopic.sender = caller._id;
+         chatTopic.receiver = receiver._id;
+         chatTopic.role = 'doctor';
+       }
+ 
+       chat.chatTopic = chatTopic._id;
+       chat.sender = data.doctorId;
+       chat.receiver = data.userId;
+       chat.messageType = 5;
+       chat.message = "📽 Video Call";
+       chat.callType = 2; // 2.declined
+       chat.callId = data?.callId;
+       chat.isRead = true;
+       chat.date = new Date().toLocaleString();
+       chat.role = 'doctor';
+       chatTopic.chat = chat._id;
+ 
+       callHistory.callEndTime = moment().format("HH:mm:ss");
+ 
+       var date1 = moment(callHistory.callStartTime, "HH:mm:ss");
+       var date2 = moment(callHistory.callEndTime, "HH:mm:ss");
+       var timeDifference = date2.diff(date1);
+       var duration = moment.duration(timeDifference);
+       var durationTime = moment
+         .utc(duration.asMilliseconds())
+         .format("HH:mm:ss");
+ 
+       callHistory.callConnect = false;
+       callHistory.duration = durationTime;
+ 
+       const [receiverUpdate] = await Promise.all([
+         User.findOneAndUpdate(
+           { _id: data.userId },
+           { $set: { isBusy: false, callId: null } },
+           { new: true }
+         ),
+         chat.save(),
+         chatTopic.save(),
+         callHistory.save(),
+       ]);
+ 
+       console.log(
+         "receiverUpdate in callAnswer isAccept false: ",
+         receiverUpdate.isBusy,
+         receiverUpdate.callId
+       );
+     } else {
+       console.log("isAccept true ", data.isAccept);
+ 
+       if (receiver.callId === data.callId) {
+         console.log("callAnswer emit to Caller ===============", callerIdRoom);
+ 
+         io.in(callerIdRoom).emit("callAnswer", data);
+ 
+         let chatTopic;
+         chatTopic = await ChatTopic.findOne({
+           doctor: data.doctorId,
+           user: data.userId,
+         });
 
-      const chat = new Chat();
+ 
+         const chat = new Chat();
+ 
+         if (!chatTopic) {
+           chatTopic = new ChatTopic();
+ 
+           chatTopic.chat = chat._id;
+           chatTopic.doctor = data.doctorId;
+           chatTopic.user = data.userId;
+         }
+ 
+         chat.chatTopic = chatTopic._id;
+         chat.sender = data.doctorId;
+         chat.messageType = 5;
+         chat.message = "📽 Video Call";
+         chat.callType = 1; //1.received
+         chat.call = data.callId;
+         chat.date = new Date().toLocaleString();
+         chat.role = 'doctor';
+ 
+         chatTopic.chat = chat._id;
+ 
+         await Promise.all([
+           chat.save(),
+           chatTopic.save(),
+           CallHistory.findOneAndUpdate(
+             { _id: callHistory._id },
+             {
+               $set: {
+                 callConnect: true,
+                 callStartTime: moment().format("HH:mm:ss"),
+               },
+             },
+             { new: true }
+           ),
+         ]);
+ 
+         console.log(
+           "receiver available ........... receiver call accept......... "
+         );
+ 
+         const socket1 = await io.in(doctorIdRoom).fetchSockets();
+         const socket2 = await io.in(userIdRoom).fetchSockets();
+ 
+         socket1?.length
+           ? socket1[0].join(data.doctorId)
+           : console.log("socket1 not able to emit");
+         socket2?.length
+           ? socket2[0].join(data.userId)
+           : console.log("socket2 not able to emit");
+ 
+         const xyz = io.sockets.adapter.rooms.get(globalRoom);
+         console.log(
+           "callId joined sockets in callAnswer ====================================: ",
+           xyz
+         );
+       } else {
+         console.log(
+           "callCancel emit to user if isAccept false ==================",
+           data.userId
+         );
+ 
+         io.in("globalRoom:" + data.userId).emit("callCancel", data);
+       }
+     }
+    }else if (role === 'doctor'){
+      [caller, receiver, callHistory] = await Promise.all([
+        User.findById(data.userId),
+        Doctor.findById(data.doctorId),
+        CallHistory.findById(data.callId),
+      ]);
 
-      if (!chatTopic) {
-        chatTopic = new ChatTopic();
+      if (!data.isAccept) {
+        console.log("isAccept false ", data.isAccept);
 
-        chatTopic.chatId = chat._id;
-        chatTopic.senderUserId = caller._id;
-        chatTopic.receiverUserId = receiver._id;
-        await chatTopic.save();
-      }
-
-      chat.chatTopicId = chatTopic._id;
-      chat.senderUserId = data.callerId;
-      chat.messageType = 3;
-      chat.message = "📽 Video Call";
-      chat.callType = 2; // 2.declined
-      chat.callId = data?.callId;
-      chat.isRead = true;
-      chat.date = new Date().toLocaleString();
-      await chat.save();
-
-      chatTopic.chatId = chat._id;
-      await chatTopic.save();
-
-      const receiverUpdate = await User.findOneAndUpdate(
-        { _id: callHistory.receiverId },
-        { $set: { isBusy: false, callId: null } },
-        { new: true }
-      );
-
-      console.log(
-        "receiverUpdate in callAnswer isAccept false : ",
-        receiverUpdate.isBusy,
-        receiverUpdate.callId
-      );
-
-      callHistory.callEndTime = moment().format("HH:mm:ss");
-
-      var date1 = moment(callHistory.callStartTime, "HH:mm:ss");
-      var date2 = moment(callHistory.callEndTime, "HH:mm:ss");
-      var timeDifference = date2.diff(date1);
-      var duration = moment.duration(timeDifference);
-      var durationTime = moment
-        .utc(duration.asMilliseconds())
-        .format("HH:mm:ss");
-
-      callHistory.callConnect = false;
-      callHistory.duration = durationTime;
-      await callHistory.save();
-    } else {
-      console.log("isAccept true ", data.isAccept);
-
-      if (receiver.callId === data.callId) {
-        console.log("callAnswer emit to Caller ===============", callerIdRoom);
-
-        io.in(callerIdRoom).emit("callAnswer", data);
+        io.in("globalRoom:" + data.callerId).emit("callAnswer", data);
 
         let chatTopic;
         chatTopic = await ChatTopic.findOne({
-          $or: [
-            {
-              $and: [
-                { senderUserId: caller._id },
-                { receiverUserId: receiver._id },
-              ],
-            },
-            {
-              $and: [
-                { senderUserId: receiver._id },
-                { receiverUserId: caller._id },
-              ],
-            },
-          ],
+          doctor: data.doctorId,
+          user: data.userId,
         });
 
         const chat = new Chat();
@@ -341,65 +529,136 @@ io.on("connection", async (socket) => {
         if (!chatTopic) {
           chatTopic = new ChatTopic();
 
-          chatTopic.chatId = chat._id;
-          chatTopic.senderUserId = caller._id;
-          chatTopic.receiverUserId = receiver._id;
-          await chatTopic.save();
+          chatTopic.chat = chat._id;
+          chatTopic.sender = data.doctorId;
+          chatTopic.receiver = data.userId;
+          chatTopic.role = 'user';
         }
 
-        chat.chatTopicId = chatTopic._id;
-        chat.senderUserId = data.callerId;
-        chat.messageType = 3;
+        chat.chatTopic = chatTopic._id;
+        chat.sender = data.doctorId;
+        chat.receiver = data.userId;
+        chat.messageType = 5;
         chat.message = "📽 Video Call";
-        chat.callType = 1; //1.received
-        chat.callId = data.callId;
+        chat.callType = 2; // 2.declined
+        chat.callId = data?.callId;
+        chat.isRead = true;
+        chat.role = 'user';
         chat.date = new Date().toLocaleString();
-        await chat.save();
 
-        chatTopic.chatId = chat._id;
-        await chatTopic.save();
+        chatTopic.chat = chat._id;
 
-        console.log(
-          "receiver available ........... receiver call accept......... "
-        );
+        callHistory.callEndTime = moment().format("HH:mm:ss");
 
-        const socket1 = await io.in(callerIdRoom).fetchSockets();
-        const socket2 = await io.in(receiverIdRoom).fetchSockets();
+        var date1 = moment(callHistory.callStartTime, "HH:mm:ss");
+        var date2 = moment(callHistory.callEndTime, "HH:mm:ss");
+        var timeDifference = date2.diff(date1);
+        var duration = moment.duration(timeDifference);
+        var durationTime = moment
+          .utc(duration.asMilliseconds())
+          .format("HH:mm:ss");
 
-        socket1?.length
-          ? socket1[0].join(data.callId)
-          : console.log("socket1 not able to emit");
-        socket2?.length
-          ? socket2[0].join(data.callId)
-          : console.log("socket2 not able to emit");
+        callHistory.callConnect = false;
+        callHistory.duration = durationTime;
 
-        const xyz = io.sockets.adapter.rooms.get(globalRoom);
-        console.log(
-          "callId joined sockets in callAnswer ====================================: ",
-          xyz
-        );
-
-        if (callHistory) {
-          await CallHistory.findOneAndUpdate(
-            { _id: callHistory._id },
-            {
-              $set: {
-                callConnect: true,
-                callStartTime: moment().format("HH:mm:ss"),
-              },
-            },
+        const [receiverUpdate] = await Promise.all([
+          Doctor.findOneAndUpdate(
+            { _id: callHistory.doctor },
+            { $set: { isBusy: false, callId: null } },
             { new: true }
-          );
-        }
-      } else {
-        console.log(
-          "callCancel emit to receiver if isAccept false ==================",
-          data.receiverId
-        );
+          ),
+          chat.save(),
+          chatTopic.save(),
+          callHistory.save(),
+        ]);
 
-        io.in("globalRoom:" + data.receiverId).emit("callCancel", data);
+        console.log(
+          "receiverUpdate in callAnswer isAccept false: ",
+          receiverUpdate.isBusy,
+          receiverUpdate.callId
+        );
+      } else {
+        console.log("isAccept true ", data.isAccept);
+
+        if (receiver.callId === data.callId) {
+          console.log("callAnswer emit to Caller ===============", callerIdRoom);
+
+          io.in(callerIdRoom).emit("callAnswer", data);
+
+          let chatTopic;
+          chatTopic = await ChatTopic.findOne({
+            doctor: data.doctorId,
+            user: data.userId,
+          });
+
+
+          const chat = new Chat();
+
+          if (!chatTopic) {
+            chatTopic = new ChatTopic();
+
+            chatTopic.chat = chat._id;
+            chatTopic.doctor = caller._id;
+            chatTopic.user = receiver._id;
+          }
+
+          chat.chatTopic = chatTopic._id;
+          chat.sender = data.doctorId;
+          chat.receiver = data.userId;
+          chat.messageType = 5;
+          chat.message = "📽 Video Call";
+          chat.callType = 1; //1.received
+          chat.call = data.callId;
+          chat.role = 'user'
+          chat.date = new Date().toLocaleString();
+
+          chatTopic.chat = chat._id;
+
+          await Promise.all([
+            chat.save(),
+            chatTopic.save(),
+            CallHistory.findOneAndUpdate(
+              { _id: callHistory._id },
+              {
+                $set: {
+                  callConnect: true,
+                  callStartTime: moment().format("HH:mm:ss"),
+                },
+              },
+              { new: true }
+            ),
+          ]);
+
+          console.log(
+            "receiver available ........... receiver call accept......... "
+          );
+
+          const socket1 = await io.in(doctorIdRoom).fetchSockets();
+          const socket2 = await io.in(userIdRoom).fetchSockets();
+
+          socket1?.length
+            ? socket1[0].join(data.callId)
+            : console.log("socket1 not able to emit");
+          socket2?.length
+            ? socket2[0].join(data.callId)
+            : console.log("socket2 not able to emit");
+
+          const xyz = io.sockets.adapter.rooms.get(globalRoom);
+          console.log(
+            "callId joined sockets in callAnswer ====================================: ",
+            xyz
+          );
+        } else {
+          console.log(
+            "callCancel emit to receiver if isAccept false ==================",
+            data.receiverId
+          );
+
+          io.in("globalRoom:" + data.receiverId).emit("callCancel", data);
+        }
       }
     }
+
   });
 
   //callCancel when caller cut the call
@@ -409,10 +668,12 @@ io.on("connection", async (socket) => {
     io.in("globalRoom:" + data?.recieverId).emit("callCancel", data);
 
     const callHistory = await CallHistory.findById(data?.callId);
-    console.log("callHistory   ", callHistory);
+    console.log("callHistory in callCancel:    ", callHistory);
 
-    const caller = await User.findById(callHistory.callerId); //data.callerId
-    const receiver = await User.findById(callHistory.receiverId); //data.receiverId
+    const [caller, receiver] = await Promise.all([
+      User.findById(callHistory.callerId), //data.callerId
+      User.findById(callHistory.receiverId), //data.receiverId
+    ]);
 
     callHistory.callEndTime = moment().format("HH:mm:ss");
 
@@ -441,12 +702,12 @@ io.on("connection", async (socket) => {
       ]);
 
       console.log(
-        "callerUpdate modifiedCount: ",
+        "callerUpdate modified: ",
         callerUpdate.isBusy,
         callerUpdate.callId
       );
       console.log(
-        "receiverUpdate modifiedCount: ",
+        "receiverUpdate modified: ",
         receiverUpdate.isBusy,
         receiverUpdate.callId
       );
@@ -489,10 +750,10 @@ io.on("connection", async (socket) => {
     chat.callType = 3; //3.missedCall
     chat.date = new Date().toLocaleString();
     chat.isRead = true;
-    await chat.save();
 
     chatTopic.chatId = chat._id;
-    await chatTopic.save();
+
+    await Promise.all([chat.save(), chatTopic.save()]);
 
     const payload = {
       to: receiver.fcmToken,
@@ -517,7 +778,7 @@ io.on("connection", async (socket) => {
 
     const xyz = io.sockets.adapter.rooms.get(data?.callId);
     console.log(
-      "data?.callId callDisconnect ====================================: ",
+      "data.callId callDisconnect ====================================: ",
       xyz
     );
 
@@ -553,9 +814,6 @@ io.on("connection", async (socket) => {
           { $set: { isBusy: false, callId: null } },
           { new: true }
         ),
-
-        callHistory.save(),
-
         Chat.findOneAndUpdate(
           { callId: callHistory._id },
           {
@@ -568,15 +826,16 @@ io.on("connection", async (socket) => {
           },
           { new: true }
         ),
+        callHistory.save(),
       ]);
 
       console.log(
-        "callerUpdate modifiedCount in callDisconnect: ",
+        "callerUpdate modified in callDisconnect: ",
         callerUpdate.isBusy,
         callerUpdate.callId
       );
       console.log(
-        "receiverUpdate modifiedCount in callDisconnect: ",
+        "receiverUpdate modified in callDisconnect: ",
         receiverUpdate.isBusy,
         receiverUpdate.callId
       );
@@ -587,5 +846,3 @@ io.on("connection", async (socket) => {
     console.log(`socket disconnect ===============`, id, socket?.id, reason);
   });
 });
-
-

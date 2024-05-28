@@ -41,6 +41,9 @@ const userSchema = new mongoose.Schema(
         ref: "Doctor",
       },
     ],
+
+    isBusy: { type: Boolean, default: false },
+    isOnline: { type: Boolean, default: false },
   },
   {
     timestamps: true,

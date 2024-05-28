@@ -83,6 +83,7 @@ exports.getChatList = async (req, res) => {
             sender: "$doctor._id",
             senderName: "$doctor.name",
             senderImage: "$doctor.image",
+            designation: "$doctor.designation",
             message: "$chat.message",
             role: "$chat.role",
             name: "$user.name",
