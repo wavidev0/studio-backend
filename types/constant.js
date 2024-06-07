@@ -93,11 +93,11 @@ exports.WALLET_HISTORY_TYPE ={
 }
 
 exports.MESSAGE_TYPE = {
-  MESSAGE: 1,
-  IMAGE: 2,
-  VIDEO: 3,
-  AUDIO: 4,
-  VIDEOCALL:5
+  MESSAGE: "1",
+  IMAGE: "2",
+  VIDEO: "3",
+  AUDIO: "4",
+  VIDEOCALL:"5"
 };
 
 exports.CALL_TYPE = {

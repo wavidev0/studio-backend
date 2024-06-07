@@ -5,16 +5,33 @@ const callHistorySchema = new mongoose.Schema(
     doctor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Doctor",
+      default: null, // Set default to null instead of an empty string
+    },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null, // Set default to null instead of an empty string
+    },
+    callConnect: {
+      type: Boolean,
+      default: false,
+    },
+    callStartTime: {
+      type: String,
       default: "",
     },
-    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: "" },
-
-    callId: { type: String, default: null },
-    callConnect: { type: Boolean, default: false },
-    callStartTime: { type: String, default: null },
-    callEndTime: { type: String, default: null },
-    duration: { type: String, default: "00:00:00" }, 
-    role: { type: String, default: "" },
+    callEndTime: {
+      type: String,
+      default: "",
+    },
+    duration: {
+      type: String,
+      default: "00:00:00",
+    },
+    role: {
+      type: String,
+      default: "",
+    },
   },
   {
     timestamps: true,
@@ -28,3 +45,16 @@ callHistorySchema.index({ doctor: 1 });
 callHistorySchema.index({ user: 1 });
 
 module.exports = mongoose.model("CallHistory", callHistorySchema);
+
+
+
+
+
+
+
+
+
+
+
+
+

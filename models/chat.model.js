@@ -17,7 +17,7 @@ const chatSchema = mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, default: null, ref: "User" }, //1.user 2.doctor
     role: { type: String, enum: ["user", "doctor"] },
 
-    messageType: { type: Number, enum: MESSAGE_TYPE }, //1.message 2.image 3.video 4.audio 5.videoCall
+    messageType: { type: String, enum: MESSAGE_TYPE }, //1.message 2.image 3.video 4.audio 5.videoCall
     message: { type: String, default: "" },
     image: { type: String, default: "" },
     video: { type: String, default: "" },

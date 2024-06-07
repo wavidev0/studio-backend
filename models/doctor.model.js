@@ -85,7 +85,7 @@ const doctorSchema = new mongoose.Schema(
 
     isBusy: { type: Boolean, default: false },
     isOnline:{ type: Boolean, default: false },
-    callId: { type: String, default: null }, //for videoCall
+    callId: { type: String, default: "" }, //for videoCall
   },
   {
     timestamps: true,

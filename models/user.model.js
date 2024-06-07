@@ -44,6 +44,8 @@ const userSchema = new mongoose.Schema(
 
     isBusy: { type: Boolean, default: false },
     isOnline: { type: Boolean, default: false },
+
+    callId: { type: String, default: "" }, //for videoCall
   },
   {
     timestamps: true,
