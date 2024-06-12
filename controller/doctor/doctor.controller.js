@@ -2,7 +2,7 @@ const Doctor = require("../../models/doctor.model");
 
 exports.login = async (req, res) => {
   try {
-    if (!req.body.email || !req.body.password) {
+    if (!req.body.email || !req.body.password ) {
       return res
         .status(200)
         .send({ status: false, message: "Oops Invalid Details" });
@@ -31,7 +31,6 @@ exports.login = async (req, res) => {
 
     doctor.latitude = req.body.latitude || doctor.latitude;
     doctor.longitude = req.body.longitude || doctor.longitude;
-
     await doctor.save();
     return res.status(200).json({
       status: true,

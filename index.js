@@ -16,7 +16,24 @@ const Doctor = require('./models/doctor.model')
 const Attendance = require('./models/attendance.model')
 const indexRoute = require("./route/index");
 app.use(indexRoute);
+const Setting = require('./models/setting.model')
 
+global.settings = {}; // Declare global settings variable
+
+async function initializeSettings() {
+  try {
+    const setting = await Setting.findOne().sort({ createdAt: -1 });
+    if (setting) {
+      global.settings = setting;
+    } else {
+      global.settings = {}; // Initialize with an empty object or default settings
+    }
+  } catch (error) {
+    console.error("Failed to initialize settings:", error);
+  }
+}
+
+initializeSettings()
 
 async function updateAttendance(doctorId, action) {
   try {

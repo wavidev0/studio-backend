@@ -1,8 +1,6 @@
 const Appointment = require("../../models/appointment.model");
 const Doctor = require("../../models/doctor.model");
-const Setting = require("../../models/setting.model");
 const User = require("../../models/user.model");
-const Service = require("../../models/service.model");
 const Holiday = require("../../models/doctorHoliday.model");
 const DoctorBusy = require("../../models/doctorBusy.model");
 const Wallet = require("../../models/userWallet.model");
@@ -10,6 +8,7 @@ const moment = require("moment");
 const DoctorWalletHistory = require("../../models/doctorWalletHistory.model");
 const WalletHistory = require("../../models/userWalletHistory.model");
 const UString = require("../../models/uniqueString.model");
+const admin = require("../../firebase");
 
 exports.appointMentForDoctor = async (req, res) => {
   try {
@@ -196,8 +195,6 @@ exports.appointmentTypeStatusWise = async (req, res) => {
       return res.status(200).send({ status: false, message: "Invalid Type" });
     }
 
-
-
     const data = await Appointment.aggregate([
       {
         $addFields: {
@@ -287,12 +284,10 @@ exports.appointmentTypeStatusWise = async (req, res) => {
         data[0]?.cancelAppointment[0]?.appointments || [],
     };
 
-
-
     return res.status(200).send({
       status: true,
       message: "Success",
-      data: stats
+      data: stats,
     });
   } catch (error) {
     console.log(error);
@@ -312,16 +307,26 @@ exports.confirmAppointment = async (req, res) => {
         .status(200)
         .send({ status: false, message: "Appointment not found" });
     }
-    const doctor = await Doctor.findOne({
-      _id: appointment.doctor,
-      isDelete: false,
-    });
+
+    const [user, doctor] = await Promise.all([
+      await User.findById(appointment.user),
+      await Doctor.findById(appointment.doctor),
+    ]);
 
     if (!doctor) {
       return res
         .status(201)
         .send({ status: false, message: "Doctor not found" });
     }
+
+
+
+    if (!user) {
+      return res
+        .status(200)
+        .send({ status: false, message: "user not found" });
+    }
+
 
     // if (appointment.paymentStatus == 1) {
     //   return res
@@ -339,6 +344,25 @@ exports.confirmAppointment = async (req, res) => {
     }
     appointment.status = 2;
     appointment.checkInTime = moment().format("hh:mm A");
+
+
+    const payload = {
+      token: user.fcmToken,
+      notification: {
+        body: `Your appointment is Starting soon by doctor with appointmentId ${appointment.appointmentId}.`,
+        title: "Appointment time is starting",
+      },
+      data: {
+        appointmentId: appointment.appointmentId,
+      },
+    };
+
+    try {
+      const response = await admin.messaging().send(payload);
+      console.log("Successfully sent message:", response);
+    } catch (error) {
+      console.log("Error sending message:", error);
+    }
 
     await appointment.save();
     return res
@@ -364,11 +388,20 @@ exports.completeAppointment = async (req, res) => {
         .send({ status: false, message: "Appointment not found" });
     }
 
-    const doctor = await Doctor.findById(appointment.doctor);
+    const [user, doctor] = await Promise.all([
+      await User.findById(appointment.user),
+      await Doctor.findById(appointment.doctor),
+    ]);
     if (!doctor) {
       return res
         .status(200)
         .send({ status: false, message: "doctor not found" });
+    }
+
+    if (!user) {
+      return res
+        .status(200)
+        .send({ status: false, message: "user not found" });
     }
 
     appointment.status = 3;
@@ -389,6 +422,27 @@ exports.completeAppointment = async (req, res) => {
       doctorWallet.save(),
       UString.findOneAndDelete({ appointment: appointment._id }),
     ]);
+
+
+
+    const payload = {
+      token: user.fcmToken,
+      notification: {
+        body: `Your appointment is completed by doctor with appointmentId ${appointment.appointmentId}.`,
+        title: "Appointment completed",
+      },
+      data: {
+        appointmentId: appointment.appointmentId,
+      },
+    };
+
+    try {
+      const response = await admin.messaging().send(payload);
+      console.log("Successfully sent message:", response);
+    } catch (error) {
+      console.log("Error sending message:", error);
+    }
+
 
     return res
       .status(200)
@@ -452,10 +506,36 @@ exports.cancelAppointment = async (req, res) => {
     if (walletHistory) {
       await walletHistory.deleteOne();
     }
+
+
+    const payload = {
+      token: user.fcmToken,
+      notification: {
+        body: `Your appointment has been cancelled by admin with appointmentId ${appointment.appointmentId}.`,
+        title: "Appointment cancelled",
+      },
+      data: {
+        appointmentId: appointment.appointmentId,
+        reason: req.query.reason,
+      },
+    };
+
+
+    console.log("payload", payload);
+    const notification = new Notification({
+      user: user._id,
+      title: "Appointment cancelled",
+      message: `Your appointment has been cancelled by doctor with appointmentId ${appointment.appointmentId}.`,
+      notificationType: 1,
+      date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
+    });
+
     await Promise.all([
+      admin.messaging().send(payload),
       appointment.save(),
       userWallet.save(),
       UString.findOneAndDelete({ appointment: appointment._id }),
+      notification.save(),
     ]);
     return res.status(200).send({
       status: true,
@@ -514,7 +594,6 @@ function getStatusFilter(status) {
   }
 }
 
-
 exports.checkDates = async (req, res) => {
   try {
     if (!req.query.date || !req.query.doctorId) {
@@ -564,7 +643,7 @@ exports.checkDates = async (req, res) => {
         $match: {
           doctor: doctor._id,
           status: { $in: [1, 2] },
-          date:req.query.date
+          date: req.query.date,
         },
       },
     ]);
@@ -607,10 +686,7 @@ exports.getAppointment = async (req, res) => {
 
     const appointment = await Appointment.findById(
       req.query.appointmentId
-    ).populate(
-      "user",
-      "name image email phone address city state country"
-    );
+    ).populate("user", "name image email phone address city state country");
     if (!appointment) {
       return res.status(200).send({
         status: false,

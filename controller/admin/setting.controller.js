@@ -73,8 +73,11 @@ exports.update = async (req, res) => {
     setting.commissionPercent = req.body.commissionPercent
       ? req.body.commissionPercent
       : setting.commissionPercent;
-    await setting.save();
 
+      await setting.save();
+      
+      global.settings = setting;
+      console.log('global.settings', global.settings)
     return res
       .status(200)
       .send({ status: true, message: "success!!", setting });

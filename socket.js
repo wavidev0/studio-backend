@@ -380,11 +380,20 @@ io.on("connection", async (socket) => {
         User.findById(data.userId),
       ]);
 
+      const response = {
+        ...data,
+        callerImage: caller.image,
+        callerName: caller.name,
+        receiverName: receiver.name,
+        receiverImage: receiver.image,
+        designation: caller.designation,  
+      };
+
       if (!data.isAccept) {
         console.log("isAccept false ", data.isAccept);
 
-        io.in(userIdRoom).emit("callAnswer", data);
-        io.in(doctorIdRoom).emit("callAnswer", data);
+        io.in(userIdRoom).emit("callAnswer", response);
+        io.in(doctorIdRoom).emit("callAnswer", response);
 
         let chatTopic;
         chatTopic = await ChatTopic.findOne({
@@ -449,8 +458,11 @@ io.on("connection", async (socket) => {
         if (receiver.callId === data.callId) {
           console.log("callAnswer emit to Caller ===============");
 
-          io.in(userIdRoom).emit("callAnswer", data);
-          io.in(doctorIdRoom).emit("callAnswer", data);
+
+
+
+          io.in(userIdRoom).emit("callAnswer", response);
+          io.in(doctorIdRoom).emit("callAnswer", response);
 
           let chatTopic;
           chatTopic = await ChatTopic.findOne({
@@ -520,8 +532,17 @@ io.on("connection", async (socket) => {
             data.userId
           );
 
-          io.in(userIdRoom).emit("callCancel", data);
-          io.in(doctorIdRoom).emit("callCancel", data);
+          const response = {
+            ...data,
+            callerImage: caller.image,
+            callerName: caller.name,
+            receiverName: receiver.name,
+            receiverImage: receiver.image,
+            designation: caller.designation,
+          };
+
+          io.in(userIdRoom).emit("callCancel", response);
+          io.in(doctorIdRoom).emit("callCancel", response);
         }
       }
     } else if (role === "doctor") {
@@ -529,12 +550,22 @@ io.on("connection", async (socket) => {
         User.findById(data.userId),
         Doctor.findById(data.doctorId),
       ]);
+      const response = {
+        ...data,
+        callerImage: caller.image,
+        callerName: caller.name,
+        receiverName: receiver.name,
+        receiverImage: receiver.image,
+        designation: receiver.designation,
+      };
 
       if (!data.isAccept) {
         console.log("isAccept false ", data.isAccept);
 
-        io.in(doctorIdRoom).emit("callAnswer", data);
-        io.in(userIdRoom).emit("callAnswer", data);
+
+
+        io.in(doctorIdRoom).emit("callAnswer", response);
+        io.in(userIdRoom).emit("callAnswer", response);
         let chatTopic;
         chatTopic = await ChatTopic.findOne({
           doctor: data.doctorId,
@@ -599,8 +630,8 @@ io.on("connection", async (socket) => {
         if (receiver.callId === data.callId) {
           console.log("callAnswer emit to Caller ===============");
 
-          io.in(userIdRoom).emit("callAnswer", data);
-          io.in(doctorIdRoom).emit("callAnswer", data);
+          io.in(userIdRoom).emit("callAnswer", response);
+          io.in(doctorIdRoom).emit("callAnswer", response);
           let chatTopic;
           chatTopic = await ChatTopic.findOne({
             doctor: data.doctorId,
@@ -669,8 +700,8 @@ io.on("connection", async (socket) => {
             receiver._id
           );
 
-          io.in(userIdRoom).emit("callCancel", data);
-          io.in(doctorIdRoom).emit("callCancel", data);
+          io.in(userIdRoom).emit("callCancel", response);
+          io.in(doctorIdRoom).emit("callCancel", response);
         }
       }
     }

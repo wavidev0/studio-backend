@@ -13,9 +13,11 @@ const complainSchema = new mongoose.Schema(
         solvedDate: { type: String },
         person:{type:Number,enum:COMPLAIN_PERSON},
         appointment:{ type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' },
+
+        isComplain: { type: Boolean, default: true },
     },
     {
-        timestamps: false,
+        timestamps: true,
         versionKey: false,
     }
 );

@@ -49,6 +49,21 @@ exports.getAllDoctors = async (req, res) => {
   }
 };
 
+exports.getDoctorDropDown = async (req,res) => {
+  try {
+
+    const data = await Doctor.find({isDelete:false}).select("_id name")
+    return res.status(200).json({status:true,message:"Success",data})
+    
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+}
+
 exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId) {

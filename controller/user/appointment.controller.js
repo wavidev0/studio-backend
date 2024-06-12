@@ -10,6 +10,8 @@ const Coupon = require("../../models/coupon.model");
 const SubPatient = require("../../models/subPatient.model");
 const WalletHistory = require("../../models/userWalletHistory.model");
 const UString = require("../../models/uniqueString.model");
+const Notification = require("../../models/notification.model");
+const admin = require("../../firebase");
 const mongoose = require("mongoose");
 const moment = require("moment");
 
@@ -57,12 +59,11 @@ exports.checkDates = async (req, res) => {
     }
 
     const appointments = await Appointment.aggregate([
-      
       {
         $match: {
           doctor: doctor._id,
           status: { $in: [1, 2] },
-          date: req.query.date
+          date: req.query.date,
         },
       },
     ]);
@@ -579,7 +580,13 @@ exports.bookAppointment = async (req, res) => {
     const adminCommissionPercent = doctor.commission;
 
     const imagePaths = req.files?.image?.map((file) => file.path);
-    const [appointment, updatedDoctor, updatedWallet] = await Promise.all([
+    const [
+      appointment,
+      updatedDoctor,
+      updatedWallet,
+      userNotification,
+      doctorNotification,
+    ] = await Promise.all([
       Appointment.create({
         user: user._id,
         doctor: doctor._id,
@@ -620,7 +627,44 @@ exports.bookAppointment = async (req, res) => {
           },
         }
       ),
+
+      Notification.create({
+        user: user._id,
+        type: 1,
+        message: `Appointment booked with ${doctor.name}  at ${req.body.time} on date ${req.body.date}`,
+        date: moment().format("YYYY-MM-DD"),
+        date: new Date().toLocaleString("en-US", {
+          timeZone: "Asia/Kolkata",
+        }),
+        title: "Appointment booked ✅ ",
+      }),
+      Notification.create({
+        user: doctor._id,
+        type: 2,
+        message: `Appointment booked with ${user.name} at ${req.body.time} on date ${req.body.date}`,
+        date: moment().format("YYYY-MM-DD"),
+        date: new Date().toLocaleString("en-US", {
+          timeZone: "Asia/Kolkata",
+        }),
+        title: "Hey doctor,New appointment ✅",
+      }),
     ]);
+
+    const userPayload = {
+      token: user.fcmToken,
+      notification: {
+        body: userNotification.message,
+        title: userNotification.title,
+      },
+    };
+
+    const doctorPayload = {
+      token: doctor.fcmToken,
+      notification: {
+        body: doctorNotification.message,
+        title: doctorNotification.title,
+      },
+    };
 
     const walletHistory = new WalletHistory();
 
@@ -631,16 +675,27 @@ exports.bookAppointment = async (req, res) => {
     walletHistory.appointment = appointment._id;
     walletHistory.user = user._id;
     walletHistory.time = moment().format("HH:MM a");
-    walletHistory.uniqueId = await generateId()
-    
+    walletHistory.uniqueId = await generateId();
+
+    try {
+      const [response, response2] = await Promise.all([
+        admin.messaging().send(userPayload),
+        admin.messaging().send(doctorPayload),
+      ])
+
+      console.log("Successfully sent message:", response);
+      console.log("Successfully sent message:", response2);
+    } catch (error) {
+      console.log("Error sending message:", error);
+    }
+
     await Promise.all([walletHistory.save(), uniqueString.save()]);
 
-    
     return res.status(200).send({
       status: true,
       message: "appointment send successfully!!",
       data: appointment,
-      walletHistory
+      walletHistory,
     });
   } catch (error) {
     console.log(error);
@@ -701,6 +756,42 @@ exports.cancelAppointment = async (req, res) => {
 
     if (walletHistory) {
       await walletHistory.deleteOne();
+    }
+    const payload = {
+      token: user.fcmToken,
+      notification: {
+        body: req.body.message,
+        title: req.body.title,
+        image: req.file ? process.env.BASE_URL + req.file.path : "",
+      },
+
+    };
+
+    console.log("payload", payload);
+    const notification = new Notification({
+      user: user._id,
+      title: req.body.title,
+      image: req.file ? process?.env?.BASE_URL + req.file.path : "",
+      message: req.body.message,
+      notificationType: 1,
+      date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
+    });
+
+    await notification.save();
+
+    try {
+      const response = await admin.messaging().send(payload);
+      console.log("Successfully sent message:", response);
+      return res
+        .status(200)
+        .json({ status: true, message: "Success", notification });
+    } catch (error) {
+      console.log("Error sending message:", error);
+
+      return res.status(500).send({
+        status: false,
+        message: error.message || "Internal Server Error",
+      });
     }
 
     await Promise.all([
@@ -876,11 +967,12 @@ exports.isCallEnableForUser = async (req, res) => {
         .status(200)
         .send({ status: false, message: "doctor not found!" });
     }
-
+    const today = moment().format("YYYY-MM-DD");
     const data = await Appointment.find({
       status: 1,
       doctor: doctor._id,
       user: user._id,
+      date: today,
     });
 
     if (data.length > 0) {
@@ -971,9 +1063,10 @@ exports.getParticularUser = async (req, res) => {
         .status(200)
         .send({ status: false, message: "Invalid Details" });
     }
+
     const user = await User.findById(req.query.userId);
     if (!user) {
-      return res.status(200).send({ status: false, message: "user Not Found" });
+      return res.status(200).send({ status: false, message: "User Not Found" });
     }
 
     let status;
@@ -986,18 +1079,34 @@ exports.getParticularUser = async (req, res) => {
     if (status != "ALL" && status != 1 && status != 3 && status != 4) {
       return res
         .status(200)
-        .send({ status: false, message: "Invalid appointment Type" });
+        .send({ status: false, message: "Invalid Appointment Type" });
     }
 
+    const startDate = req.query.startDate || "ALL";
+    const endDate = req.query.endDate || "ALL";
 
+    let dateFilter = {};
+    if (startDate != "ALL" && endDate != "ALL") {
+      dateFilter = {
+        date: {
+          $gte: startDate,
+          $lte: endDate,
+        },
+      };
+    }
 
     const start = parseInt(req.query.start) || 0;
     const limit = parseInt(req.query.limit) || 20;
     const skip = start * limit;
 
-    const pipeline = [
-      { $match: { user: user._id}},
-      { $match: getStatusFilter(status) },
+    const appointments = await Appointment.aggregate([
+      {
+        $match: {
+          ...getStatusFilter(status),
+          ...dateFilter,
+          user: user._id,
+        },
+      },
       { $sort: { date: -1, time: 1 } },
       {
         $lookup: {
@@ -1017,7 +1126,6 @@ exports.getParticularUser = async (req, res) => {
         },
       },
       { $unwind: "$doctor" },
-
       {
         $project: {
           _id: 1,
@@ -1037,25 +1145,22 @@ exports.getParticularUser = async (req, res) => {
           cancel: 1,
           doctorEarning: 1,
           type: 1,
+          isReviewed: 1,
         },
       },
-      {
-        $skip: skip,
-      },
-      {
-        $limit: limit,
-      },
-    ];
+      { $skip: skip },
+      { $limit: limit },
+    ]);
 
-    const appointment = await Appointment.aggregate(pipeline);
     const total = await Appointment.countDocuments({
       ...getStatusFilter(status),
-      user: user._id,
+      ...dateFilter,
+      user: req.query.userId,
     });
 
     return res
       .status(200)
-      .send({ status: true, message: "Success", total, data: appointment });
+      .send({ status: true, message: "Success", total, data: appointments });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -1085,7 +1190,6 @@ function getStatusFilter(status) {
       return { status };
   }
 }
-
 
 async function generateId() {
   let newId;

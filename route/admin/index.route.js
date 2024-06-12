@@ -18,7 +18,11 @@ const withdrawRequest = require('./withdrawRequest.route');
 const appointment = require('./appointment.route');
 const userWallet = require('./userWallet.route');
 const doctorWallet = require('./doctorWallet.route');
+const doctorBusy = require('./doctorBusy.route');
+const dashboard = require('./dashboard.route');
 
+route.use("/dashboard", dashboard)
+route.use("/doctorBusy", doctorBusy)
 route.use("/doctorWallet", doctorWallet)
 route.use("/userWallet", userWallet)
 route.use("/appointment", appointment)

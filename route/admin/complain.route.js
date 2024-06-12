@@ -5,6 +5,7 @@ const complainController = require('../../controller/admin/complain.controller.j
 
 
 route.get('/get', checkAccess(), complainController.pendingSolvedComplains);
+route.get('/suggestions', checkAccess(), complainController.suggestions);
 route.put('/solveComplain', checkAccess(), complainController.solveComplain);
 route.delete('/delete', checkAccess(), complainController.deleteComplain);
 

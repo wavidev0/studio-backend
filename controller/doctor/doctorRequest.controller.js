@@ -1,11 +1,11 @@
 const Request = require("../../models/doctorRequest.model");
 const { deleteFile } = require("../../middleware/deleteFile");
 const moment = require("moment");
-
+const { generateId } = require('../../middleware/generateId')
 exports.createRequest = async (req, res) => {
   try {
-    console.log( "req.body",req.body)
-    console.log('req.file', req.file)
+    console.log("req.body", req.body);
+    console.log("req.file", req.file);
     const {
       name,
       email,
@@ -28,7 +28,7 @@ exports.createRequest = async (req, res) => {
       yourSelf,
       education,
       experienceDetails,
-      expertise
+      expertise,
     } = req.body;
 
     if (
@@ -60,15 +60,18 @@ exports.createRequest = async (req, res) => {
         .send({ status: false, message: "Invalid Details" });
     }
 
-    if (type === 2 || type === 3  )  {
-      if (!clinicName || !address){
-
+    if (type === 2 || type === 3) {
+      if (!clinicName || !address) {
         if (req.file) {
           deleteFile(req.file);
         }
         return res
           .status(201)
-          .send({ status: false, message: "Clinic name and Clinic address is required for on clinic services" });
+          .send({
+            status: false,
+            message:
+              "Clinic name and Clinic address is required for on clinic services",
+          });
       }
     }
 
@@ -81,25 +84,31 @@ exports.createRequest = async (req, res) => {
     request.gender = gender;
     request.country = country;
     request.designation = designation;
-    request.dob = moment(dob, 'YYYY-MM-DD').format('YYYY-MM-DD');
+    request.dob = moment(dob, "YYYY-MM-DD").format("YYYY-MM-DD");
     request.service = service.split(",");
     request.degree = degree.split(",");
     request.language = language.split(",");
     request.experience = experience;
     request.charge = charge;
     request.type = type;
-    request.clinicName = clinicName ? clinicName :"";
-      request.address = address ? address : "";
+    request.clinicName = clinicName ? clinicName : "";
+    request.address = address ? address : "";
     request.expertise = expertise.split(",");
     request.awards = awards && awards.split(",");
     request.yourSelf = yourSelf;
     request.education = education;
     request.experienceDetails = experienceDetails.split(",");
-
+    request.requestId = generateId();
     request.image = req.file ? process.env.BASE_URL + req.file.path : "";
-    await request.save()
+    await request.save();
 
-    return res.status(200).send({status:true,message:"Request send to admin successfully",request});
+    return res
+      .status(200)
+      .send({
+        status: true,
+        message: "Request send to admin successfully",
+        request,
+      });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -109,4 +118,30 @@ exports.createRequest = async (req, res) => {
   }
 };
 
+exports.getRequestStatus = async (req, res) => {
+  try {
+    const request = await Request.findOne({requestId:req.query.requestId});
+    if(!request){
+      return res.status(200).json({
+        status: false,
+        message: "Request not found",
+      });
+    }
 
+    let data = {
+      status: request.status,
+      id: request.requestId
+    }
+    return res.status(200).json({
+      status: true,
+      message: "Request Status",
+      data,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error!!",
+    });
+  }
+};

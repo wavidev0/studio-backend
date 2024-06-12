@@ -6,7 +6,7 @@ const fcm = new FCM(process?.env?.SERVER_KEY);
 
 exports.raiseComplain = async (req, res) => {
   try {
-    if (!req.body.details || !req.body.appointmentId || !req.body.doctorId) {
+    if (!req.body.details || !req.body.doctorId || !req.body.isComplain) {
       return res
         .status(200)
         .send({ status: false, message: "Invalid Details!!" });
@@ -20,25 +20,29 @@ exports.raiseComplain = async (req, res) => {
         .send({ status: false, message: "doctor Not Found!!" });
     }
 
+    let appointment = {};
+    let complain = new Complain();
+    if (req.body.appointmentId){
 
-    const appointment = await Appointment.findOne({ appointmentId: req.body.appointmentId });
-
-    if (!appointment) {
-      return res
-        .status(200)
-        .send({ status: false, message: "appointment Not Found!!" });
+       appointment = await Appointment.findOne({ appointmentId: req.body.appointmentId });
+  
+      if (!appointment) {
+        return res
+          .status(200)
+          .send({ status: false, message: "appointment Not Found!!" });
+      }
+      complain.appointmentId = req.body.appointmentId;
+      complain.appointment = appointment._id;
     }
 
 
 
-
-    let payload;
-    let complain = new Complain();
+    
 
     complain.doctor = doctor._id;
     complain.person = 1;
-
-
+    complain.isComplain = req.body.isComplain;
+    complain.details = req.body.details;
     // payload = {
     //   to: doctor?.fcmToken,
     //   notification: {
@@ -50,9 +54,10 @@ exports.raiseComplain = async (req, res) => {
     // };
 
 
-    complain.details = req.body.details;
-    complain.appointmentId = req.body.appointmentId;
-    complain.appointment = appointment._id
+    
+
+    
+
     if (req.file) {
       complain.image = req.file ? process.env.BASE_URL + req.file.path : "";
     }
@@ -115,15 +120,21 @@ exports.pendingSolvedComplains = async (req, res) => {
     let total
 
     if (type == 3) {
-      result = await Complain.find({ person: 2 })
-        .populate("doctor appointment")
+      result = await Complain.find({ person: 1 })
+        .populate({
+          path: "appointment",
+          select: "appointmentId",
+        })
         .sort({ createdAt: -1 })
         .skip(skipAmount)
         .limit(limit)
         .exec();
     } else {
-      result = await Complain.find({ person: 2, type })
-        .populate("doctor appointment")
+      result = await Complain.find({ person: 1, type })
+        .populate({
+          path: "appointment",
+          select: "appointmentId",
+        })
         .sort({ createdAt: -1 })
         .skip(skipAmount)
         .limit(limit)
@@ -133,9 +144,9 @@ exports.pendingSolvedComplains = async (req, res) => {
 
     
     if (type == 3) {
-      total = await Complain.countDocuments({ person: 2});
+      total = await Complain.countDocuments({ person: 1});
     } else {
-      total = await Complain.countDocuments({person: 2, type });
+      total = await Complain.countDocuments({person: 1, type });
     }
 
 

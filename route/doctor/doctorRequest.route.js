@@ -10,7 +10,9 @@ const upload = multer({
   storage,
 });
 
+
 route.post('/create', upload.single('image'), requestController.createRequest);
+route.get('/getStatus', requestController.getRequestStatus);
 
 
 module.exports = route;
