@@ -146,11 +146,20 @@ exports.postAttendance = async (req, res) => {
 
         savedAttendance = await attendanceRecord.save();
 
+        let data = {
+            attendCount: attendanceRecord.attendCount,
+            absentCount: attendanceRecord.absentCount,
+            totalDays: attendanceRecord.totalDays,
+            attendDates: attendanceRecord.attendDates,
+            absentDates: attendanceRecord.absentDates,
+            checkInTime: attendanceRecord.checkInTime
+        }
+
         res.status(200).json({
             status: true,
             message: `${action === "attend" ? "Attendance" : "Absent"
                 } marked successfully`,
-            data: savedAttendance,
+            data
         });
     } catch (error) {
         console.error(error);

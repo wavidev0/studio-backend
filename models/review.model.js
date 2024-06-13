@@ -8,6 +8,7 @@ const reviewSchema = new mongoose.Schema(
     relativeTime: { type: String },
     appointment:{ type: mongoose.Schema.Types.ObjectId, ref: "Appointment" },
     rating: { type: Number, default: 0 },
+    callId: { type: String, default: "" },
   },
   {
     timestamps: true,

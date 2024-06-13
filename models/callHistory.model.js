@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-
+const generateId = require('../middleware/generateId')
 const callHistorySchema = new mongoose.Schema(
   {
     doctor: {
@@ -32,6 +32,11 @@ const callHistorySchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    callId:{
+      type: String,
+      default:""
+
+    }
   },
   {
     timestamps: true,

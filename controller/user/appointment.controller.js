@@ -1034,7 +1034,7 @@ exports.getAppointment = async (req, res) => {
       req.query.appointmentId
     ).populate(
       "doctor",
-      "name image name designation address clinicName degree"
+      "name image name designation address clinicName degree latitude longitude"
     );
     if (!appointment) {
       return res.status(200).send({

@@ -1,5 +1,6 @@
 var fcmNode = require("fcm-node");
 var fcm = new fcmNode(process?.env?.SERVER_KEY);
+const {generateId }= require('./middleware/generateId')
 
 //moment
 const moment = require("moment");
@@ -203,6 +204,7 @@ io.on("connection", async (socket) => {
         callHistory.user = receiver._id;
         callHistory.callStartTime = moment(new Date()).format("HH:mm:ss");
         callHistory.role = "doctor";
+        callHistory.callId =  generateId();
         //caller.isBusy = true;
         caller.callId = callHistory._id;
 
@@ -330,6 +332,7 @@ io.on("connection", async (socket) => {
         callHistory.role = "user";
         //caller.isBusy = true;
         caller.callId = callHistory._id;
+        callHistory.callId = generateId();
 
         //receiver.isBusy = true;
         receiver.callId = callHistory._id;

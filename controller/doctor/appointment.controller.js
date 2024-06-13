@@ -686,7 +686,7 @@ exports.getAppointment = async (req, res) => {
 
     const appointment = await Appointment.findById(
       req.query.appointmentId
-    ).populate("user", "name image email phone address city state country");
+    ).populate("user", "name image email phone address city state country ").populate('doctor','latitude longitude')
     if (!appointment) {
       return res.status(200).send({
         status: false,
