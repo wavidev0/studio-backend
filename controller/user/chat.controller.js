@@ -257,20 +257,19 @@ exports.createChatUser = async (req, res) => {
 
     if (!doctor.isBlock) {
       const payload = {
-        to: doctor.fcmToken,
+        token: doctor.fcmToken,
         notification: {
           body: `${user?.name} sent a message: ${chat.message}`,
           image: user?.image,
         },
       };
 
-      await fcm.send(payload, function (err, response) {
-        if (err) {
-          console.log("Something has gone wrong: ", err);
-        } else {
-          console.log("Successfully sent with response: ", response);
-        }
-      });
+      try {
+        const response = await admin.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
     }
   } catch (error) {
     if (req.files) deleteFiles(req.files);

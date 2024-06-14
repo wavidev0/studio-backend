@@ -1,6 +1,6 @@
 const Appointment = require("../../models/appointment.model");
 const Doctor = require("../../models/doctor.model");
-const Setting = require("../../models/setting.model");
+const setting = require("../../setting");
 const User = require("../../models/user.model");
 const Service = require("../../models/service.model");
 const Holiday = require("../../models/doctorHoliday.model");
@@ -52,7 +52,7 @@ exports.checkDates = async (req, res) => {
       (time) => time.day == dayOfWeek
     );
     if (!appointmentDay) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Doctor is not available this day!!!",
       });
@@ -128,10 +128,9 @@ exports.checkSlot = async (req, res) => {
         .send({ status: false, message: "Invalid Details!!" });
     }
 
-    const [user, doctor, setting, service, wallet] = await Promise.all([
+    const [user, doctor,  service, wallet] = await Promise.all([
       User.findOne({ _id: userId }),
       Doctor.findOne({ _id: doctorId }),
-      Setting.findOne({}).sort({ createdAt: -1 }),
       Service.findOne({ _id: serviceId, status: true }),
       Wallet.findOne({ user: userId }),
     ]);
@@ -336,10 +335,9 @@ exports.bookAppointment = async (req, res) => {
 
     console.log("uniqueString", uniqueString);
 
-    const [user, doctor, setting, service, wallet] = await Promise.all([
+    const [user, doctor,  service, wallet] = await Promise.all([
       User.findOne({ _id: userId }),
       Doctor.findOne({ _id: doctorId }),
-      Setting.findOne({}).sort({ createdAt: -1 }),
       Service.findOne({ _id: serviceId, status: true }),
       Wallet.findOne({ user: userId }),
     ]);
@@ -1002,7 +1000,6 @@ exports.getTax = async (req, res) => {
         .status(200)
         .send({ status: false, message: "amount is required" });
 
-    const setting = await Setting.findOne({}).sort({ createdAt: -1 });
     const tax = (amount * setting.tax) / 100;
     const taxPercent = setting.tax;
     const finalAmount = parseFloat(amount) + parseFloat(tax);

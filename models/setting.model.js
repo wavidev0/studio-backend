@@ -29,7 +29,9 @@ const settingSchema = new mongoose.Schema(
 
     commissionPercent :{ type: Number, default: 10 },
 
-    minWithdraw: { type: Number, default:0}
+    minWithdraw: { type: Number, default:0},
+
+    firebaseKey: { type: Object, default: {} }, //firebase.json handle notification
   },
   {
     timestamps: true,

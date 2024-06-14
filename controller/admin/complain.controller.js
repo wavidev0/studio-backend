@@ -2,8 +2,7 @@ const User = require("../../models/user.model");
 const Doctor = require("../../models/doctor.model");
 const Complain = require("../../models/complain.model");
 const moment = require("moment");
-const FCM = require("fcm-node");
-const fcm = new FCM(process?.env?.SERVER_KEY);
+const admin = require('../../firebase.js')
 
 exports.pendingSolvedComplains = async (req, res) => {
   try {
@@ -148,22 +147,21 @@ exports.solveComplain = async (req, res) => {
     if (complain.person == 1 && !user) {
       console.log("user Not Found");
     }
-    // const payload = {
-    //   to: user.fcmToken,
-    //   notification: {
-    //     body: `Dear ${
-    //       user.name ?   user?.lname : "Hey, "
-    //     } Your Complain is Solve Successfully.Your feedback is crucial, and we're here to assist you.Thank you`,
-    //     title: "Complain Solved",
-    //   },
-    // };
-    // await fcm.send(payload, async function (err, response) {
-    //   if (err) {
-    //     console.log("error", err);
-    //   } else {
-    //     console.log("Notification Send Successfully", response);
-    //   }
-    // });
+    const payload = {
+      token: user.fcmToken,
+      notification: {
+        body: `Dear ${
+          user.name ?   user?.lname : "Hey, "
+        } Your Complain is Solve Successfully.Your feedback is crucial, and we're here to assist you.Thank you`,
+        title: "Complain Solved",
+      },
+    };
+    try {
+      const response = await admin.messaging().send(payload);
+      console.log("Successfully sent message:", response);
+    } catch (error) {
+      console.log("Error sending message:", error);
+    }
     return res
       .status(200)
       .send({ status: true, message: "success", data: complain });

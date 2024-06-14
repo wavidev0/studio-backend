@@ -1,157 +1,205 @@
-const WithdrawRequest = require('../../models/withdrawRequest.model');
-const Doctor = require('../../models/doctor.model');
-const moment = require('moment')
-const DoctorWalletHistory = require('../../models/doctorWalletHistory.model')
-
+const WithdrawRequest = require("../../models/withdrawRequest.model");
+const Doctor = require("../../models/doctor.model");
+const moment = require("moment");
+const DoctorWalletHistory = require("../../models/doctorWalletHistory.model");
+const fcm = require("../../firebase");
 exports.getAll = async (req, res, next) => {
-    try {
-        const start = parseInt(req.query.start) || 0;
-        const limit = parseInt(req.query.limit) || 10;
-        const skip = start * limit;
-        const status = req.query.status
-        let matchQuery = {};
-        if (status !== "ALL") {
-            matchQuery = {
-                status: status
-            };
-        }
-
-        const [requests, total] = await Promise.all([
-            WithdrawRequest.aggregate([
-                { $match: matchQuery },
-                {
-                    $lookup: {
-                        from: "doctors",
-                        localField: "doctor",
-                        foreignField: "_id",
-                        pipeline: [
-                            {
-                                $project: {
-                                    name: 1,
-                                    uniqueId: 1,
-                                    image: 1,
-                                    wallet: 1,
-                                },
-                            },
-                        ],
-                        as: "doctor",
-                    },
-                },
-                { $unwind: "$doctor" },
-                { $sort: { createdAt: -1 } },
-                {
-                    $project: {
-                        doctor: 1,
-                        amount: 1,
-                        createdAt: 1,
-                        status: 1,
-                        type: 1,
-                        bankDetails: 1,
-                        upiId: 1,
-                        payDate: 1,
-                        declineReason: 1
-                    },
-                },
-                { $skip: skip },
-                { $limit: limit },
-            ]),
-            WithdrawRequest.countDocuments(matchQuery),
-        ]);
-
-        return res.status(200).send({ status: true, message: "Withdraw request fetch successfully", total, data: requests })
-    } catch (error) {
-        console.log(error);
-        return res.status({
-            status: false,
-            message: error.message || "Internal Server Error!!",
-        });
+  try {
+    const start = parseInt(req.query.start) || 0;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = start * limit;
+    const status = req.query.status;
+    let matchQuery = {};
+    if (status !== "ALL") {
+      matchQuery = {
+        status: status,
+      };
     }
-}
+
+    const [requests, total] = await Promise.all([
+      WithdrawRequest.aggregate([
+        { $match: matchQuery },
+        {
+          $lookup: {
+            from: "doctors",
+            localField: "doctor",
+            foreignField: "_id",
+            pipeline: [
+              {
+                $project: {
+                  name: 1,
+                  uniqueId: 1,
+                  image: 1,
+                  wallet: 1,
+                },
+              },
+            ],
+            as: "doctor",
+          },
+        },
+        { $unwind: "$doctor" },
+        { $sort: { createdAt: -1 } },
+        {
+          $project: {
+            doctor: 1,
+            amount: 1,
+            createdAt: 1,
+            status: 1,
+            type: 1,
+            bankDetails: 1,
+            upiId: 1,
+            payDate: 1,
+            declineReason: 1,
+          },
+        },
+        { $skip: skip },
+        { $limit: limit },
+      ]),
+      WithdrawRequest.countDocuments(matchQuery),
+    ]);
+
+    return res.status(200).send({
+      status: true,
+      message: "Withdraw request fetch successfully",
+      total,
+      data: requests,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status({
+      status: false,
+      message: error.message || "Internal Server Error!!",
+    });
+  }
+};
 
 exports.pay = async (req, res) => {
-    try {
-        if (!req.query.requestId) {
-            return res
-                .status(200)
-                .send({ status: false, message: "Invalid Details" });
-        }
-
-        const request = await WithdrawRequest.findOne({ _id: req.query.requestId, status: 1 }).populate({
-            path: 'doctor',
-            select: 'name image _id'
-        })
-        if (!request) {
-            return res
-                .status(200)
-                .send({ status: false, message: "withdraw request not found" });
-        }
-        const doctor = await Doctor.findById(request.doctor)
-
-        if (!doctor) {
-            return res
-                .status(200)
-                .send({ status: false, message: "doctor not found" });
-        }
-        doctor.wallet -= request.amount;
-        console.log('doctor.wallet', doctor.wallet)
-        if (doctor.wallet < 0) {
-            return res
-                .status(200)
-                .send({ status: false, message: "Doctor Wallet balance is less than requested amount" });
-        }
-        request.status = 2
-        request.payDate = moment().format('YYYY-MM-DD')
-
-        await Promise.all([
-            DoctorWalletHistory.create({
-                amount: request.amount,
-                doctor: doctor._id,
-                type: 2
-            }),
-            request.save(),
-            doctor.save()
-        ])
-
-
-        return res.status(200).send({ status: true, message: "Doctor paid successfully", data: request })
-    } catch (error) {
-        console.log(error);
-        return res.status({
-            status: false,
-            message: error.message || "Internal Server Error!!",
-        });
+  try {
+    if (!req.query.requestId) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details" });
     }
-}
+
+    const request = await WithdrawRequest.findOne({
+      _id: req.query.requestId,
+      status: 1,
+    }).populate({
+      path: "doctor",
+      select: "name image _id",
+    });
+    if (!request) {
+      return res
+        .status(200)
+        .send({ status: false, message: "withdraw request not found" });
+    }
+    const doctor = await Doctor.findById(request.doctor);
+
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor not found" });
+    }
+    doctor.wallet -= request.amount;
+    console.log("doctor.wallet", doctor.wallet);
+    if (doctor.wallet < 0) {
+      return res.status(200).send({
+        status: false,
+        message: "Doctor Wallet balance is less than requested amount",
+      });
+    }
+    request.status = 2;
+    request.payDate = moment().format("YYYY-MM-DD");
+
+    const payload = {
+      token: doctor.fcmToken,
+      notification: {
+        title: "Woo , payment received",
+        body: `You have received ${request.amount}. `,
+      },
+    };
+
+    try {
+      const response = await fcm.messaging().send(payload);
+      console.log("Successfully sent message:", response);
+    } catch (error) {
+      console.log("Error sending message:", error);
+    }
+
+    await Promise.all([
+      DoctorWalletHistory.create({
+        amount: request.amount,
+        doctor: doctor._id,
+        type: 2,
+      }),
+      request.save(),
+      doctor.save(),
+    ]);
+
+    return res.status(200).send({
+      status: true,
+      message: "Doctor paid successfully",
+      data: request,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status({
+      status: false,
+      message: error.message || "Internal Server Error!!",
+    });
+  }
+};
 
 exports.decline = async (req, res) => {
-    try {
-        if (!req.query.requestId || !req.query.reason) {
-            return res
-                .status(200)
-                .send({ status: false, message: "Invalid Details" });
-        }
-
-        const request = await WithdrawRequest.findOne({ _id: req.query.requestId, status: 1 }).populate({
-            path: 'doctor',
-            select: 'name image _id'
-        })
-        if (!request) {
-            return res
-                .status(200)
-                .send({ status: false, message: "withdraw request not found" });
-        }
-
-        request.status = 3
-        request.declineReason = req.query.reason
-        await request.save();
-
-        return res.status(200).send({ status: true, message: "doctor withdraw request declined by admin", data: request })
-    } catch (error) {
-        console.log(error);
-        return res.status({
-            status: false,
-            message: error.message || "Internal Server Error!!",
-        });
+  try {
+    if (!req.query.requestId || !req.query.reason) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Invalid Details" });
     }
-}
 
+    const request = await WithdrawRequest.findOne({
+      _id: req.query.requestId,
+      status: 1,
+    }).populate({
+      path: "doctor",
+      select: "name image _id",
+    });
+    if (!request) {
+      return res
+        .status(200)
+        .send({ status: false, message: "withdraw request not found" });
+    }
+
+    request.status = 3;
+    request.declineReason = req.query.reason;
+    await request.save();
+
+    const payload = {
+      token: request.doctor.fcmToken,
+      notification: {
+        title: "Payment request declined",
+        body: `Your payment request has been declined.Contact admin for further details.`,
+      },
+    };
+
+    try {
+      const response = await fcm.messaging().send(payload);
+      console.log("Successfully sent message:", response);
+    } catch (error) {
+      console.log("Error sending message:", error);
+    }
+
+    return res.status(200).send({
+      status: true,
+      message: "doctor withdraw request declined by admin",
+      data: request,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status({
+      status: false,
+      message: error.message || "Internal Server Error!!",
+    });
+  }
+};

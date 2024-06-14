@@ -24,14 +24,14 @@ exports.accept = async (req, res) => {
     if (!req.query.id || !req.file) {
       if (req.file) deleteFile(req.file);
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Invalid details" });
     }
     const suggestedService = await Suggestion.findById(req.query.id);
     if (!suggestedService) {
       if (req.file) deleteFile(req.file);
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Service not found" });
     }
     const newService = await new Service({
@@ -58,13 +58,13 @@ exports.decline = async (req, res) => {
   try {
     if (!req.query.id ) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Invalid details" });
     }
     const suggestedService = await Suggestion.findById(req.query.id);
     if (!suggestedService) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Service not found" });
     }
 

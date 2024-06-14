@@ -68,7 +68,7 @@ exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
@@ -77,7 +77,7 @@ exports.getDoctorDetails = async (req, res) => {
     }).populate("service");
     if (!doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
 
@@ -99,7 +99,7 @@ exports.blockUnblock = async (req, res) => {
   try {
     if (!req.query.doctorId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
@@ -108,7 +108,7 @@ exports.blockUnblock = async (req, res) => {
     }).populate("service");
     if (!doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
 
@@ -133,7 +133,7 @@ exports.delete = async (req, res) => {
   try {
     if (!req.query.doctorId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
@@ -142,7 +142,7 @@ exports.delete = async (req, res) => {
     }).populate("service");
     if (!doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
 
@@ -168,7 +168,7 @@ exports.updateProfile = async (req, res) => {
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
@@ -178,12 +178,12 @@ exports.updateProfile = async (req, res) => {
     if (!doctor) {
       if (req.file) deleteFile(req.file);
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
     if (doctor.isBlock) {
       if (req.file) deleteFile(req.file);
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Your are blocked by admin,contact admin for further details",
       });

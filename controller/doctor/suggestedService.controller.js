@@ -5,7 +5,7 @@ exports.create = async (req, res) => {
     const { name, description, doctor } = req.body;
     if (!name || !description || !doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Invalid details" });
     }
 

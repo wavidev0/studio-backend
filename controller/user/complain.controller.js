@@ -1,10 +1,8 @@
 const Appointment = require("../../models/appointment.model");
 const User = require("../../models/user.model");
 const Complain = require("../../models/complain.model");
-const FCM = require("fcm-node");
 const { deleteFile } = require("../../middleware/deleteFile");
-const fcm = new FCM(process?.env?.SERVER_KEY);
-
+const admin = require('../../firebase')
 exports.raiseComplain = async (req, res) => {
   try {
     if (!req.body.details || !req.body.userId || !req.body.isComplain) {
@@ -43,17 +41,7 @@ exports.raiseComplain = async (req, res) => {
     complain.user = user._id;
     complain.person = 2;
 
-    // payload = {
-    //   to: user?.fcmToken,
-    //   notification: {
-    //     body: `Dear ${
-    //       user?.name ? user.name: "Dear User"
-    //     } Your Complain for appointment Id ${
-    //       appointment.appointmentId
-    //     } is raise Successfully.Your feedback is crucial, and we're here to assist you.Thank you`,
-    //     title: "Raise complain successfully",
-    //   },
-    // };
+
 
     complain.details = req.body.details;
     complain.isComplain = req.body.isComplain;
@@ -62,13 +50,22 @@ exports.raiseComplain = async (req, res) => {
     }
     await complain.save();
 
-    // await fcm.send(payload, async function (err, response) {
-    //   if (err) {
-    //     console.log("error", err);
-    //   } else {
-    //     console.log("Notification Send Successfully", response);
-    //   }
-    // });
+    payload = {
+      token: user?.fcmToken,
+      notification: {
+        body: `Dear ${user?.name ? user.name : "Dear User"
+          } Your Complain for appointment Id ${appointment.appointmentId
+          } is raise Successfully.Your feedback is crucial, and we're here to assist you.Thank you`,
+        title: "Raise complain successfully",
+      },
+    };
+
+    try {
+      const response = await admin.messaging().send(payload);
+      console.log("Successfully sent message:", response);
+    } catch (error) {
+      console.log("Error sending message:", error);
+    }
 
     return res.status(200).send({
       status: true,

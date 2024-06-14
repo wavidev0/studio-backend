@@ -1,14 +1,18 @@
 const Setting = require("../../models/setting.model");
 
+const fs = require('fs')
+const settingJSON = require("../../setting");
+
+//function to update the setting.js file
+const updateSettingFile = (settingData) => {
+  const settingJSON = JSON.stringify(settingData, null, 2);
+  fs.writeFileSync("setting.js", `module.exports = ${settingJSON};`, "utf8");
+};
+
+
 exports.get = async (req, res) => {
   try {
-    const setting = await Setting.findOne().sort({ createdAt: -1 });
-    if (!setting) {
-      return res.status(200).send({
-        status: false,
-        message: "oops! setting Not Found!!",
-      });
-    }
+    const setting =  settingJSON;
     return res.status(200).send({
       status: true,
       message: "success!!",
@@ -74,10 +78,11 @@ exports.update = async (req, res) => {
       ? req.body.commissionPercent
       : setting.commissionPercent;
 
+    setting.firebaseKey = req.body.firebaseKey ? req.body.firebaseKey : setting.firebaseKey;
+
       await setting.save();
       
-      global.settings = setting;
-      console.log('global.settings', global.settings)
+    updateSettingFile(setting);
     return res
       .status(200)
       .send({ status: true, message: "success!!", setting });
@@ -121,6 +126,8 @@ exports.handleSwitch = async (req, res) => {
       setting.cashAfterService = !setting.cashAfterService;
     }
     await setting.save();
+
+    updateSettingFile(setting);
     return res
       .status(200)
       .send({ status: true, message: "success!!", setting });

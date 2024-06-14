@@ -51,25 +51,25 @@ exports.acceptRequest = async (req, res) => {
   try {
     if (!req.query.requestId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Request id is required" });
     }
     const request = await Request.findById(req.query.requestId);
     if (!request) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Request not found" });
     }
 
     if (request.status == 2) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Request is already accepted by admin",
       });
     }
 
     if (request.status == 3) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Request is already rejected by admin",
       });
@@ -140,7 +140,7 @@ exports.rejectRequest = async (req, res) => {
   try {
     if (!req.query.requestId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Request id is required" });
     }
     const request = await Request.findById(req.query.requestId).populate(
@@ -148,19 +148,19 @@ exports.rejectRequest = async (req, res) => {
     );
     if (!request) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Request not found" });
     }
 
     if (request.status == 1) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Request is already accepted by admin",
       });
     }
 
     if (request.status == 2) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Request is already rejected by admin",
       });

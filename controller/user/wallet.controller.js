@@ -10,7 +10,7 @@ exports.get = async (req, res) => {
   try {
     if (!req.query.userId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "userId is required" });
     }
     const user = await User.findOne({
@@ -24,7 +24,7 @@ exports.get = async (req, res) => {
     const wallet = await Wallet.findOne({ user: req.query.userId });
     if (!wallet) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "User wallet data not found" });
     }
     return res.status(200).send({
@@ -45,7 +45,7 @@ exports.loadWallet = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.amount || !req.query.paymentGateway) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Invalid Details" });
     }
 
@@ -82,7 +82,7 @@ exports.loadWallet = async (req, res) => {
     const wallet = await Wallet.findOne({ user: req.query.userId });
     if (!wallet) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "User wallet data not found" });
     }
     let finalAmount = 0;
@@ -206,7 +206,7 @@ exports.getWalletHistory = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.month) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "UserId and month is required" });
     }
 
@@ -223,12 +223,12 @@ exports.getWalletHistory = async (req, res) => {
 
     if (!user) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "User not found" });
     }
 
     if (user.isBlock) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Your are blocked by admin,contact admin for further details",
       });

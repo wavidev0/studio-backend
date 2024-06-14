@@ -56,7 +56,7 @@ exports.createRequest = async (req, res) => {
         deleteFile(req.file);
       }
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Invalid Details" });
     }
 
@@ -66,7 +66,7 @@ exports.createRequest = async (req, res) => {
           deleteFile(req.file);
         }
         return res
-          .status(201)
+          .status(200)
           .send({
             status: false,
             message:

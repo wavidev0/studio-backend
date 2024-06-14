@@ -1,7 +1,7 @@
 var fcmNode = require("fcm-node");
 var fcm = new fcmNode(process?.env?.SERVER_KEY);
-const {generateId }= require('./middleware/generateId')
-
+const { generateId } = require("./middleware/generateId");
+const admin = require('./firebase') 
 //moment
 const moment = require("moment");
 const Doctor = require("./models/doctor.model"); //import doctor
@@ -39,11 +39,14 @@ io.on("connection", async (socket) => {
       "doctor user"
     );
 
+    console.log("chatTopic------------------42", chatTopic.user);
+
     const doctorRoom = "globalRoom:" + chatTopic?.doctor?._id.toString();
     const userRoom = "globalRoom:" + chatTopic?.user?._id.toString();
 
     io.in(doctorRoom).emit("message", data);
     io.in(userRoom).emit("message", data);
+
 
     const socket1 = await io.in(doctorRoom).fetchSockets();
     console.log("socket1 in message:", socket1.length);
@@ -70,31 +73,42 @@ io.on("connection", async (socket) => {
       chatTopic.chat = chat._id;
       await chatTopic.save();
 
-      let receiver, sender;
-      if (data.role == "doctor") {
+      let receiver ={}
+
+      let sender = {}
+
+      if (data.role === "doctor") {
+
         sender = chatTopic.doctor;
-        receiverImage = chatTopic.user;
-      } else {
+        receiver = chatTopic.user;
+      } else if (data.role === "user") {
+
         sender = chatTopic.user;
         receiver = chatTopic.doctor;
       }
 
+      console.log("data.role", data.role);
+      console.log("----------receiver?.fcmToken", receiver);
       if (!receiver?.isBlock) {
         const payload = {
-          to: receiver?.fcmToken,
+          token: receiver?.fcmToken,
           notification: {
-            body: `${sender?.name} sent a message: ${chat?.message}`,
+            title: sender?.name,
+            body: `${sender?.name} sent a message: ${data?.message}`,
             image: sender.image,
           },
         };
 
-        await fcm.send(payload, function (err, response) {
-          if (err) {
-            console.log("Something has gone wrong: ", err);
-          } else {
-            console.log("Successfully sent with response: ", response);
-          }
-        });
+
+
+
+        try {
+          const response = await admin.messaging().send(payload);
+          console.log("Successfully sent message:", response);
+        } catch (error) {
+          console.log("Error sending message:", error);
+        }
+
       }
     }
   });
@@ -204,7 +218,7 @@ io.on("connection", async (socket) => {
         callHistory.user = receiver._id;
         callHistory.callStartTime = moment(new Date()).format("HH:mm:ss");
         callHistory.role = "doctor";
-        callHistory.callId =  generateId();
+        callHistory.callId = generateId();
         //caller.isBusy = true;
         caller.callId = callHistory._id;
 
@@ -389,7 +403,7 @@ io.on("connection", async (socket) => {
         callerName: caller.name,
         receiverName: receiver.name,
         receiverImage: receiver.image,
-        designation: caller.designation,  
+        designation: caller.designation,
       };
 
       if (!data.isAccept) {
@@ -460,9 +474,6 @@ io.on("connection", async (socket) => {
 
         if (receiver.callId === data.callId) {
           console.log("callAnswer emit to Caller ===============");
-
-
-
 
           io.in(userIdRoom).emit("callAnswer", response);
           io.in(doctorIdRoom).emit("callAnswer", response);
@@ -564,8 +575,6 @@ io.on("connection", async (socket) => {
 
       if (!data.isAccept) {
         console.log("isAccept false ", data.isAccept);
-
-
 
         io.in(doctorIdRoom).emit("callAnswer", response);
         io.in(userIdRoom).emit("callAnswer", response);
@@ -855,20 +864,19 @@ io.on("connection", async (socket) => {
     }
 
     const payload = {
-      to: receiver.fcmToken,
+      token: receiver.fcmToken,
       notification: {
         title: caller.name,
         body: `Incoming missed call from ${caller.name}.`,
       },
     };
 
-    await fcm.send(payload, function (err, response) {
-      if (err) {
-        console.log("Something has gone wrong: ", err);
-      } else {
-        console.log("Successfully sent with response: ", response);
-      }
-    });
+    try {
+      const response = await admin.messaging().send(payload);
+      console.log("Successfully sent message:", response);
+    } catch (error) {
+      console.log("Error sending message:", error);
+    }
   });
 
   //callDisconnect when call connect between both users (receiver or caller cut the call)

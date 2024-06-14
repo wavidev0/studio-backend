@@ -50,7 +50,7 @@ exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
@@ -60,12 +60,12 @@ exports.getDoctorDetails = async (req, res) => {
 
     if (!doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Your are blocked by admin,contact admin for further details",
       });
@@ -89,7 +89,7 @@ exports.updateTime = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.day) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Invalid details" });
     }
     const doctor = await Doctor.findOne({
@@ -98,11 +98,11 @@ exports.updateTime = async (req, res) => {
     }).populate("service");
     if (!doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
     if (doctor.isBlock) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Your are blocked by admin,contact admin for further details",
       });
@@ -143,7 +143,7 @@ exports.updateProfile = async (req, res) => {
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
@@ -153,13 +153,13 @@ exports.updateProfile = async (req, res) => {
     if (!doctor) {
       if (req.file) deleteFile(req.file);
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
       if (req.file) deleteFile(req.file);
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Your are blocked by admin,contact admin for further details",
       });
@@ -192,6 +192,8 @@ exports.updateProfile = async (req, res) => {
       : doctor.awards;
     doctor.yourSelf = req.body.yourSelf || doctor.yourSelf;
     doctor.education = req.body.education || doctor.education;
+
+    doctor.expertise = req.body.expertise ? req.body.expertise.split(",") : doctor.expertise
     doctor.experienceDetails = req.body.experienceDetails
       ? req.body.experienceDetails.split(",")
       : doctor.experienceDetails;
@@ -227,7 +229,7 @@ exports.updateBankDetails = async (req, res) => {
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
@@ -238,13 +240,13 @@ exports.updateBankDetails = async (req, res) => {
     if (!doctor) {
       if (req.file) deleteFile(req.file);
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
       if (req.file) deleteFile(req.file);
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Your are blocked by admin,contact admin for further details",
       });

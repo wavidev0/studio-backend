@@ -130,7 +130,7 @@ exports.doctorReview = async (req, res) => {
     const skipAmount = start * limit;
     if (!req.query.doctorId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
 
@@ -141,7 +141,7 @@ exports.doctorReview = async (req, res) => {
 
     if (!doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
     const [review, total] = await Promise.all([

@@ -48,7 +48,7 @@ exports.getDiscountAmount = async (req, res) => {
     const { userId, amount, couponId } = req.query;
     if (!userId || !amount || !couponId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Invalid Details" });
     }
     const user = await User.findOne({

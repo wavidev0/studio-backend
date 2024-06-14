@@ -105,7 +105,7 @@ exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.userId) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
     const [doctor, patients, user] = await Promise.all([
@@ -136,7 +136,7 @@ exports.getDoctorDetails = async (req, res) => {
 
     if (!doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
 

@@ -315,7 +315,7 @@ exports.confirmAppointment = async (req, res) => {
 
     if (!doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
 
@@ -632,7 +632,7 @@ exports.checkDates = async (req, res) => {
     );
     console.log("appointmentDay", appointmentDay);
     if (!appointmentDay) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Doctor is not available this day!!!",
       });

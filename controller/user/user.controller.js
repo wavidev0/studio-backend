@@ -7,8 +7,11 @@ const cryptr = new Cryptr("myTotallySecretKey");
 const fs = require("fs");
 
 const userFunction = async (user, data_) => {
+
   const data = data_.body;
   const file = data_.file;
+
+  console.log("data----------------------------------",data);
 
   user.image = data.image
     ? data.image

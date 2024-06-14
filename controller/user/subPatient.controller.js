@@ -14,7 +14,7 @@ exports.addSubPatient = async (req, res) => {
       console.log('req.body', req.body)
       console.log('req.query', req.query)
       return res
-        .status(201)
+        .status(200)
         .json({ status: false, message: "Oops ! Invalid details!" });
     }
     const user = await User.findOne({
@@ -22,7 +22,7 @@ exports.addSubPatient = async (req, res) => {
       isDelete: false,
     });
     if (!user) {
-      return res.status(201).send({ status: false, message: "User Not Found" });
+      return res.status(200).send({ status: false, message: "User Not Found" });
     }
 
     const patient = new SubPatient({
@@ -59,7 +59,7 @@ exports.get = async (req, res) => {
   try {
     if (!req.query.userId) {
       return res
-        .status(201)
+        .status(200)
         .json({ status: false, message: "Oops ! Invalid details!" });
     }
     const user = await User.findOne({
@@ -67,7 +67,7 @@ exports.get = async (req, res) => {
       isDelete: false,
     });
     if (!user) {
-      return res.status(201).send({ status: false, message: "User Not Found" });
+      return res.status(200).send({ status: false, message: "User Not Found" });
     }
 
     const data = await SubPatient.find({ user: user._id });

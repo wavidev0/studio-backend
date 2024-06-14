@@ -5,7 +5,7 @@ exports.get = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.month) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
 
@@ -27,12 +27,12 @@ exports.get = async (req, res) => {
 
     if (!doctor) {
       return res
-        .status(201)
+        .status(200)
         .send({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
-      return res.status(201).send({
+      return res.status(200).send({
         status: false,
         message: "Your are blocked by admin,contact admin for further details",
       });
