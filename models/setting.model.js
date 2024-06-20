@@ -25,7 +25,7 @@ const settingSchema = new mongoose.Schema(
     flutterWaveKey: { type: String, default: "" },
     isFlutterWave: { type: Boolean, default: false },
 
-    cashAfterService: { type: Boolean, default: false },
+    // cashAfterService: { type: Boolean, default: false },
 
     commissionPercent :{ type: Number, default: 10 },
 
