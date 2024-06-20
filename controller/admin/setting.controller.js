@@ -94,6 +94,7 @@ exports.update = async (req, res) => {
   }
 };
 
+
 exports.handleSwitch = async (req, res) => {
   try {
     const type = req.query.type;
