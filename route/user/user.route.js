@@ -15,5 +15,11 @@ route.get("/profile", checkAccessWithSecretKey(), userController.getProfile);
 route.patch("/update", upload.single("image"), checkAccessWithSecretKey(), userController.updateUser);
 
 route.put("/delete", checkAccessWithSecretKey(), userController.deleteUser);
+route.patch(
+  "/setPassword",
+  checkAccessWithSecretKey(),
+  userController.setPassword
+);
+
 
 module.exports = route;

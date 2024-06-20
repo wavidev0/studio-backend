@@ -366,3 +366,41 @@ exports.deleteUser = async (req, res) => {
       .send({ status: false, message: "Internal server error" });
   }
 };
+
+
+exports.setPassword = async (req, res) => {
+  try {
+    const user = await User.findOne({ email: req.body.email });
+    if (!user) {
+      return res.status(200).json({ status: false, message: "User does not found!!" });
+    }
+
+    if (user.isBlock) {
+      return res.status(200).json({ status: false, message: "you are blocked by admin!" });
+    }
+
+    if (!req.body || !req.body.newPassword || !req.body.confirmPassword)
+      return res.status(200).json({ status: false, message: "Oops ! Invalid details!!" });
+
+    if (req.body.newPassword === req.body.confirmPassword) {
+      user.password = cryptr.encrypt(req.body.newPassword);
+      await user.save();
+
+      user.password = await cryptr.decrypt(user.password);
+
+      return res.status(200).json({
+        status: true,
+        message: "Password Changed Successfully!!",
+        user,
+      });
+    } else {
+      return res.status(200).json({ status: false, message: "Password does not matched!!" });
+    }
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error",
+    });
+  }
+};
