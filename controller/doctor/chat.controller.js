@@ -5,7 +5,7 @@ const ChatTopic = require("../../models/chatTopic.model");
 const User = require("../../models/user.model");
 const Doctor = require("../../models/doctor.model");
 const mongoose = require("mongoose");
-//fcm-node
+
 const admin = require('../../firebase')
 
 exports.createChat = async (req, res) => {
@@ -286,11 +286,14 @@ exports.createChatDoctor = async (req, res) => {
         },
       };
 
-      try {
-        const response = await admin.messaging().send(payload);
-        console.log("Successfully sent message:", response);
-      } catch (error) {
-        console.log("Error sending message:", error);
+      const adminPromise = await admin
+      if (user && user.fcmToken !== null) {
+        try {
+          const response = await adminPromise.messaging().send(payload);
+          console.log("Successfully sent message:", response);
+        } catch (error) {
+          console.log("Error sending message:", error);
+        }
       }
     }
   } catch (error) {

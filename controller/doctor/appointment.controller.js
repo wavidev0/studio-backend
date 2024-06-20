@@ -352,16 +352,17 @@ exports.confirmAppointment = async (req, res) => {
         body: `Your appointment is Starting soon by doctor with appointmentId ${appointment.appointmentId}.`,
         title: "Appointment time is starting",
       },
-      data: {
-        appointmentId: appointment.appointmentId,
-      },
+
     };
 
-    try {
-      const response = await admin.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-    } catch (error) {
-      console.log("Error sending message:", error);
+    const adminPromise = await admin
+    if (user && user.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
     }
 
     await appointment.save();
@@ -431,16 +432,16 @@ exports.completeAppointment = async (req, res) => {
         body: `Your appointment is completed by doctor with appointmentId ${appointment.appointmentId}.`,
         title: "Appointment completed",
       },
-      data: {
-        appointmentId: appointment.appointmentId,
-      },
     };
 
-    try {
-      const response = await admin.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-    } catch (error) {
-      console.log("Error sending message:", error);
+    const adminPromise = await admin
+    if (user && user.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
     }
 
 
@@ -514,10 +515,7 @@ exports.cancelAppointment = async (req, res) => {
         body: `Your appointment has been cancelled by admin with appointmentId ${appointment.appointmentId}.`,
         title: "Appointment cancelled",
       },
-      data: {
-        appointmentId: appointment.appointmentId,
-        reason: req.query.reason,
-      },
+
     };
 
 
@@ -530,8 +528,17 @@ exports.cancelAppointment = async (req, res) => {
       date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
     });
 
+    const adminPromise = await admin
+    if (user && user.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
     await Promise.all([
-      admin.messaging().send(payload),
+
       appointment.save(),
       userWallet.save(),
       UString.findOneAndDelete({ appointment: appointment._id }),

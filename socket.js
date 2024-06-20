@@ -101,12 +101,14 @@ io.on("connection", async (socket) => {
 
 
 
-
-        try {
-          const response = await admin.messaging().send(payload);
-          console.log("Successfully sent message:", response);
-        } catch (error) {
-          console.log("Error sending message:", error);
+        const adminPromise = await admin
+        if (receiver && receiver.fcmToken !== null){
+          try {
+            const response = await adminPromise.messaging().send(payload);
+            console.log("Successfully sent message:", response);
+          } catch (error) {
+            console.log("Error sending message:", error);
+          }
         }
 
       }
@@ -871,11 +873,14 @@ io.on("connection", async (socket) => {
       },
     };
 
-    try {
-      const response = await admin.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-    } catch (error) {
-      console.log("Error sending message:", error);
+    const adminPromise = await admin
+    if (receiver && receiver.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
     }
   });
 

@@ -1,7 +1,6 @@
 const Notification = require("../../models/notification.model");
 const User = require("../../models/user.model");
 const Doctor = require("../../models/doctor.model");
-const FCM = require("fcm-node");
 const admin = require("../../firebase");
 
 exports.particularUserNotification = async (req, res) => {
@@ -28,7 +27,6 @@ exports.particularUserNotification = async (req, res) => {
         title: req.body.title,
         image: req.file ? process.env.BASE_URL + req.file.path : "",
       },
-
     };
 
     console.log("payload", payload);
@@ -43,25 +41,19 @@ exports.particularUserNotification = async (req, res) => {
 
     await notification.save();
 
-    try {
-      const response = await admin.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-      return res
-        .status(200)
-        .json({ status: true, message: "Success", notification });
-    } catch (error) {
-      console.log("Error sending message:", error);
-      if (error.code === "messaging/registration-token-not-registered") {
-        // Handle the case where the token is no longer valid
-        user.fcmToken = null;
-        await user.save();
-        console.log("FCM token was not valid, user token cleared.");
+    const adminPromise = await admin;
+    if (user && user.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
       }
-      return res.status(500).send({
-        status: false,
-        message: error.message || "Internal Server Error",
-      });
     }
+
+    return res
+      .status(200)
+      .json({ status: true, message: "Success", notification });
   } catch (error) {
     console.log(error);
     return res.status(500).send({
@@ -115,25 +107,18 @@ exports.particularDoctorNotification = async (req, res) => {
 
     await notification.save();
 
-    try {
-      const response = await admin.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-      return res
-        .status(200)
-        .json({ status: true, message: "Success", notification });
-    } catch (error) {
-      console.log("Error sending message:", error);
-      if (error.code === "messaging/registration-token-not-registered") {
-        // Handle the case where the token is no longer valid
-        doctor.fcmToken = null;
-        await doctor.save();
-        console.log("FCM token was not valid, doctor token cleared.");
+    const adminPromise = await admin;
+    if (doctor && doctor.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
       }
-      return res.status(500).send({
-        status: false,
-        message: error.message || "Internal Server Error",
-      });
     }
+    return res
+      .status(200)
+      .json({ status: true, message: "Success", notification });
   } catch (error) {
     console.log(error);
     return res.status(500).send({
@@ -168,9 +153,6 @@ exports.allUserNotification = async (req, res) => {
           title: req.body.title,
           image: req.file ? process.env.BASE_URL + req.file.path : "",
         },
-        data: {
-          story_id: "demo_id", // Replace this with any relevant data you want to send
-        },
       };
 
       console.log("payload", payload);
@@ -183,9 +165,8 @@ exports.allUserNotification = async (req, res) => {
         date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
       });
 
-      try {
-        await notification.save();
-
+      await notification.save();
+      if (user && user.fcmToken !== null) {
         try {
           const response = await admin.messaging().send(payload);
           console.log("Successfully sent message:", response);
@@ -196,25 +177,13 @@ exports.allUserNotification = async (req, res) => {
           });
         } catch (error) {
           console.log("Error sending message:", error);
-          if (error.code === "messaging/registration-token-not-registered") {
-            // Handle the case where the token is no longer valid
-            user.fcmToken = null;
-            await user.save();
-            console.log("FCM token was not valid, user token cleared.");
-          }
+
           notificationResults.push({
             user: user._id,
             status: false,
             message: error.message || "Internal Server Error",
           });
         }
-      } catch (error) {
-        console.log("Error saving notification:", error);
-        notificationResults.push({
-          user: user._id,
-          status: false,
-          message: error.message || "Error saving notification",
-        });
       }
     }
 
@@ -233,69 +202,3 @@ exports.allUserNotification = async (req, res) => {
   }
 };
 
-exports.demoNotification = async (req, res) => {
-  try {
-    console.log("req.body", req.body);
-    if (!req.query.userId) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Oops! Invalid details!!" });
-    }
-
-    const user = await User.findById(req.query.userId);
-    if (!user) {
-      return res
-        .status(200)
-        .send({ status: false, message: "User does not exist" });
-    }
-
-    const message = {
-      token: user.fcmToken,
-      notification: {
-        body: req.body.message,
-        title: req.body.title,
-        image: req.file ? process.env.BASE_URL + req.file.path : "",
-      },
-      data: {
-        story_id: "demo_id", // You can replace this with any relevant data you want to send
-      },
-    };
-
-    console.log("message", message);
-    const notification = new Notification();
-
-    notification.user = user._id;
-    notification.title = req.body.title;
-    notification.image = req.file ? process?.env?.BASE_URL + req.file.path : "";
-    notification.message = req.body.message;
-    notification.notificationType = 1;
-    notification.date = new Date().toLocaleString("en-US", {
-      timeZone: "Asia/Kolkata",
-    });
-
-    await notification.save();
-
-    admin
-      .messaging()
-      .send(message)
-      .then((response) => {
-        console.log("Successfully sent message:", response);
-        return res
-          .status(200)
-          .json({ status: true, message: "Success", notification });
-      })
-      .catch((error) => {
-        console.log("Error sending message:", error);
-        return res.status(500).send({
-          status: false,
-          message: error.message || "Internal Server Error",
-        });
-      });
-  } catch (error) {
-    console.log(error);
-    return res.status(500).send({
-      status: false,
-      message: error.message || "Internal Server Error",
-    });
-  }
-};

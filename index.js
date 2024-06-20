@@ -14,9 +14,38 @@ app.use(logger("dev"));
 require("./middleware/mongodb");
 const Doctor = require('./models/doctor.model')
 const Attendance = require('./models/attendance.model')
-const indexRoute = require("./route/index");
-app.use(indexRoute);
+const Setting = require('./models/setting.model')
 
+const settingJson = require("./setting");
+
+//Declare global variable
+global.settingJSON = {};
+
+//handle global.settingJSON when pm2 restart
+async function initializeSettings() {
+  try {
+    const setting = await Setting.findOne().sort({ createdAt: -1 });
+    if (setting) {
+      console.log("In setting initialize Settings");
+      global.settingJSON = setting;
+    } else {
+      global.settingJSON = settingJson;
+    }
+  } catch (error) {
+    console.error("Failed to initialize settings:", error);
+  }
+}
+
+module.exports = initializeSettings();
+
+//Declare the function as a global variable to update the setting.js file
+global.updateSettingFile = (settingData) => {
+  const settingJSON = JSON.stringify(settingData, null, 2);
+  fs.writeFileSync("setting.js", `module.exports = ${settingJSON};`, "utf8");
+
+  global.settingJSON = settingData; // Update global variable
+  console.log("Settings file updated.");
+};
 
 
 async function updateAttendance(doctorId, action) {
@@ -96,6 +125,10 @@ cron.schedule("50 23 * * *", async () => {
     console.error("Error executing cron job:", error);
   }
 });
+
+
+const indexRoute = require("./route/index");
+app.use(indexRoute);
 
 //socket io
 const http = require("http");

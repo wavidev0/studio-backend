@@ -2,7 +2,9 @@ const WithdrawRequest = require("../../models/withdrawRequest.model");
 const Doctor = require("../../models/doctor.model");
 const moment = require("moment");
 const DoctorWalletHistory = require("../../models/doctorWalletHistory.model");
-const fcm = require("../../firebase");
+const admin = require("../../firebase");
+
+
 exports.getAll = async (req, res, next) => {
   try {
     const start = parseInt(req.query.start) || 0;
@@ -119,11 +121,14 @@ exports.pay = async (req, res) => {
       },
     };
 
-    try {
-      const response = await fcm.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-    } catch (error) {
-      console.log("Error sending message:", error);
+    const adminPromise = await admin
+    if (doctor && doctor.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
     }
 
     await Promise.all([
@@ -183,11 +188,14 @@ exports.decline = async (req, res) => {
       },
     };
 
-    try {
-      const response = await fcm.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-    } catch (error) {
-      console.log("Error sending message:", error);
+    const adminPromise = await admin
+    if (request.doctor && request.doctor.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
     }
 
     return res.status(200).send({

@@ -675,18 +675,24 @@ exports.bookAppointment = async (req, res) => {
     walletHistory.time = moment().format("HH:MM a");
     walletHistory.uniqueId = await generateId();
 
-    try {
-      const [response, response2] = await Promise.all([
-        admin.messaging().send(userPayload),
-        admin.messaging().send(doctorPayload),
-      ])
-
-      console.log("Successfully sent message:", response);
-      console.log("Successfully sent message:", response2);
-    } catch (error) {
-      console.log("Error sending message:", error);
+    const adminPromise = await admin
+    if (user && user.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(userPayload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
     }
 
+    if (user && user.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(doctorPayload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
     await Promise.all([walletHistory.save(), uniqueString.save()]);
 
     return res.status(200).send({
@@ -777,19 +783,14 @@ exports.cancelAppointment = async (req, res) => {
 
     await notification.save();
 
-    try {
-      const response = await admin.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-      return res
-        .status(200)
-        .json({ status: true, message: "Success", notification });
-    } catch (error) {
-      console.log("Error sending message:", error);
-
-      return res.status(500).send({
-        status: false,
-        message: error.message || "Internal Server Error",
-      });
+    const adminPromise = await admin
+    if (user && user.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
     }
 
     await Promise.all([

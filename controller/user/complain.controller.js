@@ -60,11 +60,14 @@ exports.raiseComplain = async (req, res) => {
       },
     };
 
-    try {
-      const response = await admin.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-    } catch (error) {
-      console.log("Error sending message:", error);
+    const adminPromise = await admin
+    if (user && user.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(userPayload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
     }
 
     return res.status(200).send({

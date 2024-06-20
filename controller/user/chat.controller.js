@@ -5,10 +5,10 @@ const ChatTopic = require("../../models/chatTopic.model");
 const User = require("../../models/user.model");
 const Doctor = require("../../models/doctor.model");
 const mongoose = require("mongoose");
-//fcm-node
-var fcmNode = require("fcm-node");
+
+const admin = require("../../firebase");
 const { deleteFiles, deleteFile } = require("../../middleware/deleteFile");
-var fcm = new fcmNode(process?.env?.SERVER_KEY);
+
 
 //create chat for image
 exports.createChat = async (req, res) => {
@@ -264,11 +264,13 @@ exports.createChatUser = async (req, res) => {
         },
       };
 
-      try {
-        const response = await admin.messaging().send(payload);
-        console.log("Successfully sent message:", response);
-      } catch (error) {
-        console.log("Error sending message:", error);
+      if (doctor && doctor.fcmToken !== null) {
+        try {
+          const response = await adminPromise.messaging().send(userPayload);
+          console.log("Successfully sent message:", response);
+        } catch (error) {
+          console.log("Error sending message:", error);
+        }
       }
     }
   } catch (error) {

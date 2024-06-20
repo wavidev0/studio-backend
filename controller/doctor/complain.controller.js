@@ -34,43 +34,17 @@ exports.raiseComplain = async (req, res) => {
       complain.appointmentId = req.body.appointmentId;
       complain.appointment = appointment._id;
     }
-
-
-
     
-
     complain.doctor = doctor._id;
     complain.person = 1;
     complain.isComplain = req.body.isComplain;
     complain.details = req.body.details;
 
 
-
-
-    
-
-    
-
     if (req.file) {
       complain.image = req.file ? process.env.BASE_URL + req.file.path : "";
     }
     await complain.save();
-
-    const payload = {
-      token: doctor.fcmToken,
-      notification: {
-        body: "Complain Raised successfully,Your feedback is very crucial for us ",
-        title: "Complain Raised",
-        image: req.file ? process.env.BASE_URL + req.file.path : "",
-      },
-    };
-
-    try {
-      const response = await admin.messaging().send(payload);
-      console.log("Successfully sent message:", response);
-    } catch (error) {
-      console.log("Error sending message:", error);
-    }
 
     return res
       .status(200)

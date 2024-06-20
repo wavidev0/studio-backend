@@ -325,7 +325,7 @@ exports.getParticularDoctor = async (req, res) => {
           as: "doctor",
         },
       },
-        { $unwind: "$doctor" },
+      { $unwind: "$doctor" },
       {
         $lookup: {
           from: "services",
@@ -452,18 +452,17 @@ exports.cancelAppointment = async (req, res) => {
       await walletHistory.deleteOne();
     }
 
-
-      const payload2 = {
-          token: doctor.fcmToken,
-          notification: {
-              body: `Your appointment has been cancelled by admin with appointmentId ${appointment.appointmentId}.`,
-              title: "Appointment cancelled",
-          },
-          data: {
-              appointmentId: appointment.appointmentId,
-              reason: req.query.reason,
-          },
-      };
+    const payload2 = {
+      token: doctor.fcmToken,
+      notification: {
+        body: `Your appointment has been cancelled by admin with appointmentId ${appointment.appointmentId}.`,
+        title: "Appointment cancelled",
+      },
+      data: {
+        appointmentId: appointment.appointmentId,
+        reason: req.query.reason,
+      },
+    };
 
     const payload = {
       token: user.fcmToken,
@@ -476,7 +475,6 @@ exports.cancelAppointment = async (req, res) => {
         reason: req.query.reason,
       },
     };
-
 
     console.log("payload", payload);
     const notification = new Notification({
@@ -495,23 +493,34 @@ exports.cancelAppointment = async (req, res) => {
       date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
     });
 
-    const [
-      response,
-      response2,
-      notificationResult,
-      notification2Result,
-      appointmentResult,
-      userWalletResult,
-      uStringResult,
-    ] = await Promise.all([
-      admin.messaging().send(payload),
-      admin.messaging().send(payload2),
+   await Promise.all([
       notification.save(),
       notification2.save(),
       appointment.save(),
       userWallet.save(),
       UString.findOneAndDelete({ appointment: appointment._id }),
     ]);
+
+
+    const adminPromise = await admin;
+    if (user && user.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
+
+    if (doctor && doctor.fcmToken !== null) {
+      try {
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
+
     return res.status.send({
       status: true,
       message: "Appointment cancel successfully",
