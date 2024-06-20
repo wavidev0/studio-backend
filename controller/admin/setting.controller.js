@@ -78,7 +78,8 @@ exports.update = async (req, res) => {
       ? req.body.commissionPercent
       : setting.commissionPercent;
 
-    setting.firebaseKey = req.body.firebaseKey ? req.body.firebaseKey : setting.firebaseKey;
+
+    setting.firebaseKey = req.body.firebaseKey ? JSON.parse(req.body.firebaseKey.trim()) : setting.firebaseKey;
 
       await setting.save();
       
