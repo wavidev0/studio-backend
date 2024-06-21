@@ -3,6 +3,11 @@ const Appointment = require("../../models/appointment.model");
 const User = require("../../models/user.model");
 const Doctor = require("../../models/doctor.model");
 const moment  = require('moment')
+
+
+
+
+// get various stats for dashboard
 exports.allStats = async (req, res) => {
   try {
     let dateFilter = {};
@@ -54,6 +59,8 @@ exports.allStats = async (req, res) => {
   }
 };
 
+
+// chart api for penal
 exports.chartApiForPenal = async (req, res) => {
   try {
     let dateFilter = {};
@@ -120,6 +127,8 @@ exports.chartApiForPenal = async (req, res) => {
   }
 };
 
+
+// top doctors by revenue
 exports.topDoctors = async (req, res) => {
   try {
     let dateFilter = {};
@@ -186,6 +195,8 @@ exports.topDoctors = async (req, res) => {
   }
 };
 
+
+// upcoming today's appointments
 exports.upcomingBookings = async (req, res) => {
   try {
     const { type } = req.query;

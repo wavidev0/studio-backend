@@ -4,6 +4,11 @@ const Complain = require("../../models/complain.model");
 const moment = require("moment");
 const admin = require('../../firebase.js')
 
+
+
+
+
+// get pending Solved Complains
 exports.pendingSolvedComplains = async (req, res) => {
   try {
     const start = parseInt(req.query.start) || 0;
@@ -63,6 +68,8 @@ exports.pendingSolvedComplains = async (req, res) => {
   }
 };
 
+
+// suggestions
 exports.suggestions = async (req, res) => {
   try {
     const start = parseInt(req.query.start) || 0;
@@ -112,6 +119,8 @@ exports.suggestions = async (req, res) => {
   }
 };
 
+
+// solve pending complain by admin
 exports.solveComplain = async (req, res) => {
   try {
     if (!req.query.complainId) {
@@ -179,6 +188,7 @@ exports.solveComplain = async (req, res) => {
   }
 };
 
+// delete complain
 exports.deleteComplain = async (req, res) => {
   try {
     if (!req.query.complainId) {

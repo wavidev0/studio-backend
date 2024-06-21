@@ -7,7 +7,10 @@ const requestController = require('../../controller/admin/withdrawRequest.contro
 
 
 route.get("/getAll",checkAccessWithSecretKey(),requestController.getAll)
+
+
 route.patch("/pay",checkAccessWithSecretKey(),requestController.pay)
+
 route.patch("/decline",checkAccessWithSecretKey(),requestController.decline)
 
 module.exports = route;

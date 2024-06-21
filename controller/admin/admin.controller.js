@@ -98,6 +98,8 @@ exports.adminLogin = async (req, res) => {
   }
 };
 
+
+// get admin profile
 exports.getProfile = async (req, res) => {
   try {
     const admin = await Admin.findById(req.admin._id);
@@ -116,7 +118,7 @@ exports.getProfile = async (req, res) => {
   }
 };
 
-//update admin
+//update admin profile
 exports.update = async (req, res) => {
   try {
     const admin = await Admin.findById(req.admin._id);
@@ -152,7 +154,7 @@ exports.update = async (req, res) => {
       .send({ status: false, message: "Internal server error" || error });
   }
 };
-//update admin profile
+//update admin password
 exports.updateAdminPassword = async (req, res) => {
   try {
     if (!req.body.oldPass || !req.body.newPass || !req.body.confirmPass) {

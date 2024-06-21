@@ -7,6 +7,9 @@ const WalletHistory = require("../../models/userWalletHistory.model");
 const UString = require("../../models/uniqueString.model");
 const admin = require("../../firebase");
 
+
+
+// get all appointment status wise,with analytics
 exports.getAppointMent = async (req, res) => {
   try {
     if (!req.query.status) {
@@ -139,6 +142,8 @@ exports.getAppointMent = async (req, res) => {
   }
 };
 
+
+// get particular user appointment status wise,with analytics
 exports.getParticularUser = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.status) {
@@ -262,6 +267,8 @@ exports.getParticularUser = async (req, res) => {
   }
 };
 
+
+// get particular doctor appointment status wise,with analytics
 exports.getParticularDoctor = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.status) {
@@ -397,6 +404,8 @@ exports.getParticularDoctor = async (req, res) => {
   }
 };
 
+
+// cancel appointment by admin
 exports.cancelAppointment = async (req, res) => {
   try {
     if (!req.query.appointmentId || !req.query.reason) {
@@ -535,6 +544,8 @@ exports.cancelAppointment = async (req, res) => {
   }
 };
 
+
+// appointment data for daily basis   
 exports.dailyAppointments = async (req, res) => {
   try {
     const startDate = req.query.startDate || "ALL";
@@ -609,6 +620,7 @@ exports.dailyAppointments = async (req, res) => {
   }
 };
 
+// month appointment state for admin
 exports.monthlyState = async (req, res) => {
   try {
     const currentYear = moment().format("YYYY");

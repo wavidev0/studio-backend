@@ -4,7 +4,7 @@ const Appointment = require('../../models/appointment.model')
 const moment = require("moment");
 
 
-
+// get attendance details of doctors in a month for admin
 exports.getAttendance = async (req, res) => {
   try {
     const doctorId = req.query.doctorId || "ALL"

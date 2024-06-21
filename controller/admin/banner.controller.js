@@ -2,6 +2,9 @@ const Banner = require("../../models/banner.model");
 const Service = require("../../models/service.model");
 const { deleteFile } = require('../../middleware/deleteFile')
 const moment  = require('moment')
+
+
+// create banner
 exports.create = async (req, res) => {
   try {
       if (!req.file || !req.body.type) {
@@ -59,7 +62,7 @@ exports.create = async (req, res) => {
   }
 };
 
-
+// handle active banner means banner is active or not for app
 exports.isActive = async (req, res) => {
     try {
       if (!req.query.bannerId) {
@@ -86,6 +89,8 @@ exports.isActive = async (req, res) => {
     }
   };
   
+
+  // delete banner
   exports.deleteBanner =  async(req,res)=>{
     try {
         if (!req.query.bannerId) {
@@ -105,6 +110,9 @@ exports.isActive = async (req, res) => {
     }
 }
 
+
+
+// get all banner
 exports.getAll = async (req, res) => {
     try {
 

@@ -2,6 +2,9 @@ const Coupon = require("../../models/coupon.model");
 const voucher_codes = require("voucher-code-generator");
 const moment = require('moment')
 
+
+
+// generate new coupon
 exports.create = async (req, res) => {
   try {
     const {
@@ -72,6 +75,8 @@ exports.create = async (req, res) => {
   }
 };
 
+
+// active and inactive coupon for app
 exports.activeInactive = async (req, res) => {
   try {
     if (!req.query.couponId) {
@@ -103,6 +108,8 @@ exports.activeInactive = async (req, res) => {
   }
 };
 
+
+// delete coupon
 exports.delete = async (req, res) => {
   try {
     if (!req.query.couponId) {
@@ -130,7 +137,7 @@ exports.delete = async (req, res) => {
   }
 };
 
-
+// get all coupon
 exports.getCoupon = async (req,res) =>{
   try {
     const coupon = await Coupon.find().sort({createdAt:-1})
