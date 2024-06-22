@@ -15,12 +15,10 @@ exports.createWithdrawRequest = async (req, res) => {
     });
 
     if (amount < setting.minWithdraw) {
-      return res
-        .status(200)
-        .send({
-          status: false,
-          message: `Minimum withdraw amount is ${setting.minWithdraw}`,
-        });
+      return res.status(200).send({
+        status: false,
+        message: `Minimum withdraw amount is ${setting.minWithdraw}`,
+      });
     }
 
     if (!doctor) {
@@ -47,13 +45,11 @@ exports.createWithdrawRequest = async (req, res) => {
       status: 1,
     });
     if (existingRequest) {
-      return res
-        .status(200)
-        .send({
-          status: false,
-          message:
-            "You cannot make new withdraw request until existing one is in process",
-        });
+      return res.status(200).send({
+        status: false,
+        message:
+          "You cannot make new withdraw request until existing one is in process",
+      });
     }
 
     const request = new WithdrawRequest();
@@ -67,15 +63,16 @@ exports.createWithdrawRequest = async (req, res) => {
     const newRequest = await WithdrawRequest.findById(request._id).populate(
       "doctor"
     );
-    await WithdrawRequest.findOneAndDelete({ doctor: doctor._id, status: 3 });
 
-    return res
-      .status(200)
-      .send({
-        status: true,
-        message: "Withdraw request send to admin successfully",
-        data: newRequest,
-      });
+    await Promise.all([
+      WithdrawRequest.findOneAndDelete({ doctor: doctor._id, status: 3 }),
+      Doctor.updateOne({ _id: doctor._id }, { $inc: { wallet: -amount } }),
+    ]);
+    return res.status(200).send({
+      status: true,
+      message: "Withdraw request send to admin successfully",
+      data: newRequest,
+    });
   } catch (error) {
     console.log(error);
     return res.status(500).json({

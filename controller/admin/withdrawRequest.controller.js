@@ -10,9 +10,15 @@ exports.getAll = async (req, res, next) => {
     const start = parseInt(req.query.start) || 0;
     const limit = parseInt(req.query.limit) || 10;
     const skip = start * limit;
-    const status = req.query.status;
+
+    let status = req.query.status
+    if (status !== "ALL") {
+      status = Number(status);
+    }
+     
     let matchQuery = {};
     if (status !== "ALL") {
+      
       matchQuery = {
         status: status,
       };
@@ -178,7 +184,21 @@ exports.decline = async (req, res) => {
 
     request.status = 3;
     request.declineReason = req.query.reason;
-    await request.save();
+
+    const doctor = await Doctor.findById(request.doctor._id)
+
+    if (!doctor) {
+      return res
+        .status(200)
+        .send({ status: false, message: "doctor not found" });
+    }
+
+    doctor.wallet += request.amount;
+
+    await Promise.all([
+      request.save(),
+      doctor.save(),
+    ])
 
     const payload = {
       token: request.doctor.fcmToken,

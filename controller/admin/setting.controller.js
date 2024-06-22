@@ -1,6 +1,6 @@
 const Setting = require("../../models/setting.model");
 
-const fs = require('fs')
+const fs = require("fs");
 const settingJSON = require("../../setting");
 
 //function to update the setting.js file
@@ -9,10 +9,9 @@ const updateSettingFile = (settingData) => {
   fs.writeFileSync("setting.js", `module.exports = ${settingJSON};`, "utf8");
 };
 
-
 exports.get = async (req, res) => {
   try {
-    const setting =  settingJSON;
+    const setting = settingJSON;
     return res.status(200).send({
       status: true,
       message: "success!!",
@@ -78,11 +77,12 @@ exports.update = async (req, res) => {
       ? req.body.commissionPercent
       : setting.commissionPercent;
 
+    setting.firebaseKey = req.body.firebaseKey
+      ? JSON.parse(req.body.firebaseKey.trim())
+      : setting.firebaseKey;
 
-    setting.firebaseKey = req.body.firebaseKey ? JSON.parse(req.body.firebaseKey.trim()) : setting.firebaseKey;
+    await setting.save();
 
-      await setting.save();
-      
     updateSettingFile(setting);
     return res
       .status(200)
@@ -94,7 +94,6 @@ exports.update = async (req, res) => {
       .json({ status: false, error: error.message || "Internal Server Error" });
   }
 };
-
 
 exports.handleSwitch = async (req, res) => {
   try {
