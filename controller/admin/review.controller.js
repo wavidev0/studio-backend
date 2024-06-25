@@ -179,12 +179,13 @@ exports.delete = async (req, res) => {
         .status(200)
         .send({ status: false, message: "Oops ! Invalid details!!" });
     }
-    const review = await Review.findByIdAndDelete(req.query.reviewId);
+    const review = await Review.findById(req.query.reviewId);
     if (!review) {
       return res
         .status(200)
         .send({ status: false, message: "Review Not Exist" });
     }
+    await review.deleteOne();
     return res.status(200).send({ status: true, message: "Review Deleted" });
   } catch (error) {
     console.error(error);

@@ -32,6 +32,7 @@ exports.create = async (req, res) => {
         .status(200)
         .send({ status: false, message: "Invalid Details" });
     }
+
     if (discountType == 2 && (!discountPercent)) {
       return res.status(200).send({
         status: false,
@@ -47,7 +48,7 @@ exports.create = async (req, res) => {
       minAmountToApply,
       type,
       discountType,
-      maxDiscount,
+      maxDiscount: maxDiscount && maxDiscount,
       title,
       description,
     });

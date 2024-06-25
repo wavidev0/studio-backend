@@ -12,21 +12,32 @@ exports.getAll = async (req, res, next) => {
     const skip = start * limit;
 
     let status = req.query.status
+    const startDate = req.query.startDate;
+    const endDate = req.query.endDate;
     if (status !== "ALL") {
       status = Number(status);
     }
      
     let matchQuery = {};
-    if (status !== "ALL") {
-      
-      matchQuery = {
-        status: status,
+    let dateFilter = {};
+    if (startDate != "ALL" && endDate != "ALL") {
+      dateFilter = {
+        date: {
+          $gte: req.query.startDate,
+          $lte: req.query.endDate,
+        },
       };
     }
 
+
     const [requests, total] = await Promise.all([
       WithdrawRequest.aggregate([
-        { $match: matchQuery },
+        {
+          $addFields: {
+            date: { $substr: ["$date", 0, 10] },
+          },
+        },
+        { $match:{ ...matchQuery,...dateFilter} },
         {
           $lookup: {
             from: "doctors",

@@ -120,7 +120,7 @@ exports.acceptRequest = async (req, res) => {
       { day: "Sunday", ...defaultTime },
     ];
 
-    request.status = 1;
+    request.status = 2;
     await request.save();
     await doctor.save();
 
@@ -166,7 +166,7 @@ exports.rejectRequest = async (req, res) => {
       });
     }
 
-    request.status = 2;
+    request.status = 3;
     await request.save();
     return res.status(200).send({
       status: true,

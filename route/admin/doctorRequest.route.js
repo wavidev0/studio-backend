@@ -11,6 +11,9 @@ const upload = multer({
 }) 
 
 route.get("/", requestController.getAll);
+
 route.post('/accept', upload.single('image'), requestController.acceptRequest);
+
+route.post('/decline', upload.single('image'), requestController.rejectRequest);
 
 module.exports = route;

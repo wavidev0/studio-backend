@@ -47,8 +47,19 @@ exports.getAppointMent = async (req, res) => {
     const limit = parseInt(req.query.limit) || 20;
     const skip = start * limit;
 
+    function getStatus(status) {
+      switch (status) {
+        case 1:
+          return { status: 1 };
+        case "ALL":
+          return {};
+        default:
+          return { status };
+      }
+    }
+
     const pipeline = [
-      { $match: { ...getStatusFilter(status), ...dateFilter } },
+      { $match: { ...getStatus(status), ...dateFilter } },
       { $sort: { date: -1, time: 1 } },
       {
         $lookup: {

@@ -6,10 +6,40 @@ exports.getAllDoctors = async (req, res) => {
     const limit = parseInt(req?.query?.limit) || 10;
     const skipAmount = start * limit;
 
+    let matchQuery
+    const searchString = req.query.search || "";
+    if (req.query.search !== "ALL" && req.query.search !== "") {
+      const searchRegex = new RegExp(searchString, "i");
+      matchQuery = {
+        $or: [
+          { name: { $regex: searchString, $options: "i" } },
+          { designation: { $regex: searchString, $options: "i" } },
+          { email: { $regex: searchString, $options: "i" } },
+          { clinicName: { $regex: searchString, $options: "i" } },
+          {
+            $expr: {
+              $regexMatch: {
+                input: { $toString: "$mobile" },
+                regex: searchRegex,
+              },
+            },
+          },
+          {
+            $expr: {
+              $regexMatch: {
+                input: { $toString: "$uniqueId" },
+                regex: searchRegex,
+              },
+            },
+          },
+        ],
+      };
+    }
+
     const [data, total] = await Promise.all([
       Doctor.aggregate([
         {
-          $match: { isDelete: false },
+          $match: { isDelete: false, ...matchQuery },
         },
         {
           $lookup: {
@@ -31,6 +61,7 @@ exports.getAllDoctors = async (req, res) => {
       ]),
       Doctor.countDocuments({
         isDelete: false,
+        ...matchQuery
       }),
     ]);
 
