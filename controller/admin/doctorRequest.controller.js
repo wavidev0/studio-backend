@@ -1,14 +1,17 @@
 const Request = require("../../models/doctorRequest.model");
 const Doctor = require("../../models/doctor.model");
-const { deleteFile } = require("../../middleware/deleteFile");
 
 exports.getAll = async (req, res) => {
   try {
     const start = parseInt(req?.query?.start) || 0;
     const limit = parseInt(req?.query?.limit) || 20;
     const skipAmount = start * limit;
+    const type = req.query.type;
 
     const aggregationPipeline = [
+      {
+        $match: { type: type },
+      },
       {
         $lookup: {
           from: "services",
@@ -152,14 +155,14 @@ exports.rejectRequest = async (req, res) => {
         .send({ status: false, message: "Request not found" });
     }
 
-    if (request.status == 1) {
+    if (request.status == 2) {
       return res.status(200).send({
         status: false,
         message: "Request is already accepted by admin",
       });
     }
 
-    if (request.status == 2) {
+    if (request.status == 3) {
       return res.status(200).send({
         status: false,
         message: "Request is already rejected by admin",
@@ -181,4 +184,3 @@ exports.rejectRequest = async (req, res) => {
     });
   }
 };
-

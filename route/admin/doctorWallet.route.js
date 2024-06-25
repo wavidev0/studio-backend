@@ -7,7 +7,7 @@ const doctorWalletController = require('../../controller/admin/doctorWallet.cont
 const checkAccess = require("../../middleware/checkAccess");
 
 
-route.get('/get', checkAccess(), doctorWalletController.getWalletHistory);
+route.get('/', checkAccess(), doctorWalletController.getWalletHistory);
 
 
 module.exports = route;
