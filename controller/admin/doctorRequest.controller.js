@@ -6,11 +6,15 @@ exports.getAll = async (req, res) => {
     const start = parseInt(req?.query?.start) || 0;
     const limit = parseInt(req?.query?.limit) || 20;
     const skipAmount = start * limit;
-    const type = req.query.type;
-
+    const type = parseInt(req.query.type);
+    if (!type) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Type is requires" });
+    }
     const aggregationPipeline = [
       {
-        $match: { type: type },
+        $match: { status: type },
       },
       {
         $lookup: {
@@ -31,7 +35,7 @@ exports.getAll = async (req, res) => {
       },
     ];
 
-    const total = await Request.countDocuments({});
+    const total = await Request.countDocuments({ status: type });
 
     const result = await Request.aggregate(aggregationPipeline);
 
