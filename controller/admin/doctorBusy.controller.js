@@ -1,7 +1,7 @@
 const Doctor = require("../../models/doctor.model");
 const DoctorBusy = require("../../models/doctorBusy.model");
 const Holiday = require("../../models/doctorHoliday.model");
-const moment = require("moment");
+
 
 exports.doctorHoliday = async (req, res) => {
   try {
@@ -35,6 +35,30 @@ exports.doctorHoliday = async (req, res) => {
       .status(200)
       .json({ status: true, message: "Success", data: holiday, total });
   } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+exports.delete = async (req, res) => {
+  try {
+    if (!req.query.id) {
+      return res
+        .status(200)
+        .json({ status: false, message: "Invalid Details" });
+    }
+
+    const doctorBusy = await DoctorBusy.findById(req.query.id);
+    if (!doctorBusy) {
+      return res
+        .status(200)
+        .send({ status: false, message: "Doctor Busy Not Exist" });
+    }
+    await doctorBusy.deleteOne();
+    return res
+      .status(200)
+      .send({ status: true, message: "Doctor Busy deleted successfully" });
+  } catch {
     console.error(error);
     return res.status(500).json({ message: "Internal server error" });
   }

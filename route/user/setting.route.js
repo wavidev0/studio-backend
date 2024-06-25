@@ -3,8 +3,8 @@ const route = express.Router();
 
 const admin = require('../../middleware/admin');;
 const settingController = require('../../controller/user/setting.controller')
-  
-route.get('/get', settingController.get);
+const checkAccess = require('../../middleware/checkAccess')
+route.get('/get', checkAccess(), settingController.get);
 
 
 

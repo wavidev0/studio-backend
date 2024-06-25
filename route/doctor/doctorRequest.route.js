@@ -11,8 +11,8 @@ const upload = multer({
 });
 
 
-route.post('/create', upload.single('image'), requestController.createRequest);
-route.get('/getStatus', requestController.getRequestStatus);
+route.post('/create', checkAccess(), upload.single('image'), requestController.createRequest);
+route.get('/getStatus', checkAccess(), requestController.getRequestStatus);
 
 
 module.exports = route;

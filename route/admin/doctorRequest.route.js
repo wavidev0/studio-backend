@@ -5,15 +5,15 @@ const admin = require("../../middleware/admin");
 const requestController = require("../../controller/admin/doctorRequest.controller");
 const multer = require("multer");
 const storage = require("../../middleware/multer");
-
+const checkAccess = require('../../middleware/checkAccess')
 const upload = multer({
     storage,
 }) 
 
-route.get("/", requestController.getAll);
+route.get("/", checkAccess(), requestController.getAll);
 
-route.post('/accept', requestController.acceptRequest);
+route.post('/accept', checkAccess(), requestController.acceptRequest);
 
-route.post('/decline',  requestController.rejectRequest);
+route.post('/decline', checkAccess(), requestController.rejectRequest);
 
 module.exports = route;
