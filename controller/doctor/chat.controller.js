@@ -236,24 +236,24 @@ exports.createChatDoctor = async (req, res) => {
       chat.messageType = 2;
       chat.message = "📸 Image";
       chat.image = req.files
-        ? process?.env?.BASE_URL + req?.files?.image[0].path
+        ? process?.env?.baseURL + req?.files?.image[0].path
         : "";
       chat.role = "user";
     } else if (req.query.messageType == 4) {
       chat.messageType = 4;
       chat.message = "🎤 Audio";
       chat.audio = req.files
-        ? process?.env?.BASE_URL + req?.files?.audio[0].path
+        ? process?.env?.baseURL + req?.files?.audio[0].path
         : "";
       chat.role = "user";
     } else if (req.query.messageType == 3) {
       chat.messageType = 3;
       chat.message = "🎞️ VIDEO";
       chat.video = req.files
-        ? process?.env?.BASE_URL + req?.files?.video[0].path
+        ? process?.env?.baseURL + req?.files?.video[0].path
         : "";
       chat.thumbnail = req.files
-        ? process?.env?.BASE_URL + req?.files?.thumbnail[0].path
+        ? process?.env?.baseURL + req?.files?.thumbnail[0].path
         : "";
       chat.role = "user";
     } else {
@@ -282,7 +282,7 @@ exports.createChatDoctor = async (req, res) => {
         notification: {
           body: req.body.message,
           title: req.body.title,
-          image: req.file ? process.env.BASE_URL + req.file.path : "",
+          image: req.file ? process.env.baseURL + req.file.path : "",
         },
       };
 

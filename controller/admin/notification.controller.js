@@ -25,7 +25,7 @@ exports.particularUserNotification = async (req, res) => {
       notification: {
         body: req.body.message,
         title: req.body.title,
-        image: req.file ? process.env.BASE_URL + req.file.path : "",
+        image: req.file ? process.env.baseURL + req.file.path : "",
       },
     };
 
@@ -33,7 +33,7 @@ exports.particularUserNotification = async (req, res) => {
     const notification = new Notification({
       user: user._id,
       title: req.body.title,
-      image: req.file ? process?.env?.BASE_URL + req.file.path : "",
+      image: req.file ? process?.env?.baseURL + req.file.path : "",
       message: req.body.message,
       notificationType: 1,
       date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
@@ -89,7 +89,7 @@ exports.particularDoctorNotification = async (req, res) => {
       notification: {
         body: req.body.message,
         title: req.body.title,
-        image: req.file ? process.env.BASE_URL + req.file.path : "",
+        image: req.file ? process.env.baseURL + req.file.path : "",
       },
     };
 
@@ -98,7 +98,7 @@ exports.particularDoctorNotification = async (req, res) => {
 
     notification.doctor = doctor._id;
     notification.title = req.body.title;
-    notification.image = req.file ? process?.env?.BASE_URL + req.file.path : "";
+    notification.image = req.file ? process?.env?.baseURL + req.file.path : "";
     notification.message = req.body.message;
     notification.notificationType = 2;
     notification.date = new Date().toLocaleString("en-US", {
@@ -151,7 +151,7 @@ exports.allUserNotification = async (req, res) => {
         notification: {
           body: req.body.message,
           title: req.body.title,
-          image: req.file ? process.env.BASE_URL + req.file.path : "",
+          image: req.file ? process.env.baseURL + req.file.path : "",
         },
       };
 
@@ -159,7 +159,7 @@ exports.allUserNotification = async (req, res) => {
       const notification = new Notification({
         user: user._id,
         title: req.body.title,
-        image: req.file ? process?.env?.BASE_URL + req.file.path : "",
+        image: req.file ? process?.env?.baseURL + req.file.path : "",
         message: req.body.message,
         notificationType: 1,
         date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),

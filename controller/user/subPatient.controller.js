@@ -33,7 +33,7 @@ exports.addSubPatient = async (req, res) => {
       user: user._id,
     });
     if(req.file){
-      patient.image = process.env.BASE_URL + req.file.path
+      patient.image = process.env.baseURL + req.file.path
     }
 
     await Promise.all([

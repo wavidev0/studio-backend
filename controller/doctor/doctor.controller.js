@@ -198,7 +198,7 @@ exports.updateProfile = async (req, res) => {
       ? req.body.experienceDetails.split(",")
       : doctor.experienceDetails;
     doctor.image = req.file
-      ? process.env.BASE_URL + req.file.path
+      ? process.env.baseURL + req.file.path
       : doctor.image;
 
     doctor.bankDetails = {
@@ -261,7 +261,7 @@ exports.updateBankDetails = async (req, res) => {
     doctor.bankDetails.branchName =
       req.body.branchName || doctor.bankDetails.branchName;
     doctor.bankDetails.image =
-      req.file ? process.env.BASE_URL + req.file.path : doctor.bankDetails.image;
+      req.file ? process.env.baseURL + req.file.path : doctor.bankDetails.image;
     doctor.bankDetails.name =
       req.body.name || doctor.bankDetails.name;
     doctor.upiId = req.body.upiId || doctor.upiId;

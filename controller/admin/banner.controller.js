@@ -15,7 +15,7 @@ exports.create = async (req, res) => {
     }
     
     const banner = new Banner();
-    banner.image = req.file ? process?.env?.BASE_URL + req?.file?.path : "";
+    banner.image = req.file ? process?.env?.baseURL + req?.file?.path : "";
     if (req.body.type == 1) {
       if (!req.body.serviceId) {
         if (req.files) deleteFile(req.files);

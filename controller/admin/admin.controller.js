@@ -10,7 +10,7 @@ const cryptr = new Cryptr("myTotallySecretKey", {
 
 exports.createAdmin = async (req, res) => {
   try {
-    if (!req.body.name || !req.body.email || !req.body.password || !req.file) {
+    if (!req.body.name || !req.body.email || !req.body.password) {
       return res
         .status(200)
         .json({ status: false, message: "Oops ! Invalid details!!" });
@@ -21,8 +21,7 @@ exports.createAdmin = async (req, res) => {
     admin.name = req.body.name;
     admin.email = req.body.email;
     admin.password = cryptr.encrypt(req.body.password);
-    admin.image = process.env.BASE_URL + req.file.path;
-    admin.flag = req.body.flag ? req.body.flag : true;
+    admin.image = process.env.baseURL + req.file.path;
 
     await admin.save();
 
@@ -137,7 +136,7 @@ exports.update = async (req, res) => {
       }
 
       admin.image = req.file
-        ? process?.env?.BASE_URL + req?.file?.path
+        ? process?.env?.baseURL + req?.file?.path
         : admin.image;
     }
 

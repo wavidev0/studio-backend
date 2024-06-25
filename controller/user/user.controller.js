@@ -16,9 +16,9 @@ const userFunction = async (user, data_) => {
   user.image = data.image
     ? data.image
     : !user.image && !file
-      ? `${process?.env?.BASE_URL}storage/male.png`
+      ? `${process?.env?.baseURL}storage/male.png`
       : file
-        ? process?.env?.BASE_URL + file.path
+        ? process?.env?.baseURL + file.path
         : user.image;
 
   user.uniqueId = user.uniqueId
@@ -315,7 +315,7 @@ exports.updateUser = async (req, res) => {
         }
       }
 
-      user.image = process?.env?.BASE_URL + req?.file?.path;
+      user.image = process?.env?.baseURL + req?.file?.path;
     }
     user.password = req.body.password
       ? cryptr.encrypt(req.body.password)

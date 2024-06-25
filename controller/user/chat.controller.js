@@ -227,16 +227,16 @@ exports.createChatUser = async (req, res) => {
     if (req.query.messageType == 2) {
       chat.messageType = 2;
       chat.message = "📸 Image";
-      chat.image = req.files ? process?.env?.BASE_URL + req?.files?.image[0].path : "";
+      chat.image = req.files ? process?.env?.baseURL + req?.files?.image[0].path : "";
     } else if (req.query.messageType == 4) {
       chat.messageType = 4;
       chat.message = "🎤 Audio";
-      chat.audio = req.files ? process?.env?.BASE_URL + req?.files?.audio[0].path : "";
+      chat.audio = req.files ? process?.env?.baseURL + req?.files?.audio[0].path : "";
     } else if (req.query.messageType == 3) {
       chat.messageType = 3;
       chat.message = "🎞️ video";
-      chat.video = req.files ? process?.env?.BASE_URL + req?.files?.video[0].path : "";
-      chat.thumbnail = req.files ? process?.env?.BASE_URL + req?.files?.thumbnail[0].path : "";
+      chat.video = req.files ? process?.env?.baseURL + req?.files?.video[0].path : "";
+      chat.thumbnail = req.files ? process?.env?.baseURL + req?.files?.thumbnail[0].path : "";
     } else {
       if (req.files) deleteFiles(req.files);
       return res.status(200).json({ status: false, message: "messageType must be passed valid." });

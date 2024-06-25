@@ -36,7 +36,7 @@ exports.accept = async (req, res) => {
     }
     const newService = await new Service({
       name: capitalizeFirstLetter(suggestedService.name),
-      image: req.file ? process.env.BASE_URL + req.file.path : "",
+      image: req.file ? process.env.baseURL + req.file.path : "",
     });
     await newService.save();
 

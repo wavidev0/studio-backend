@@ -99,7 +99,7 @@ exports.createRequest = async (req, res) => {
     request.education = education;
     request.experienceDetails = experienceDetails.split(",");
     request.requestId = generateId();
-    request.image = req.file ? process.env.BASE_URL + req.file.path : "";
+    request.image = req.file ? process.env.baseURL + req.file.path : "";
     await request.save();
 
     return res

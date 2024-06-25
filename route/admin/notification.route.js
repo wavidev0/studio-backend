@@ -10,7 +10,9 @@ const upload = multer({
   
 
 route.post('/toOneUser', checkAccessWithSecretKey(),upload.single('image'), notificationController.particularUserNotification)
+
 route.post('/toDoctor', checkAccessWithSecretKey(), upload.single('image'),notificationController.particularDoctorNotification)
+
 route.post('/notifyAllUsers', checkAccessWithSecretKey(), upload.single('image'),notificationController.allUserNotification)
 
 module.exports = route;

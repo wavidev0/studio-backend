@@ -30,7 +30,7 @@ exports.create = async (req, res) => {
     }
 
     service.name = capitalizeFirstLetter(req.body.name);
-    service.image = req.file ? process.env.BASE_URL + req.file.path : "";
+    service.image = req.file ? process.env.baseURL + req.file.path : "";
 
     await service.save();
     return res.status(200).send({
@@ -128,7 +128,7 @@ exports.update = async (req, res) => {
       }
 
       service.image = req.file
-        ? process?.env?.BASE_URL + req?.file?.path
+        ? process?.env?.baseURL + req?.file?.path
         : service.image;
     }
     await service.save();

@@ -1,7 +1,7 @@
 module.exports = () => (req, res, next) => {
   const token = req.headers.key || req.body.key || req.query.key;
   if (token) {
-    if (token == process?.env?.SECRET_KEY) {
+    if (token == process?.env?.secretKey) {
       next();
     } else {
       return res

@@ -1,8 +1,7 @@
 const Complain = require("../../models/complain.model");
 const Appointment = require("../../models/appointment.model");
 const Doctor = require("../../models/doctor.model");
-const FCM = require("fcm-node");
-const fcm = new FCM(process?.env?.SERVER_KEY);
+
 
 exports.raiseComplain = async (req, res) => {
   try {
@@ -42,7 +41,7 @@ exports.raiseComplain = async (req, res) => {
 
 
     if (req.file) {
-      complain.image = req.file ? process.env.BASE_URL + req.file.path : "";
+      complain.image = req.file ? process.env.baseURL + req.file.path : "";
     }
     await complain.save();
 

@@ -1,8 +1,6 @@
 const Notification = require("../../models/notification.model");
 const User = require("../../models/user.model");
-const FCM = require("fcm-node");
 
-const fcm = new FCM(process?.env?.SERVER_KEY);
 
 exports.getNotificationForUser = async (req, res) => {
     try {

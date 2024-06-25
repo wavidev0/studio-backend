@@ -46,7 +46,7 @@ exports.raiseComplain = async (req, res) => {
     complain.details = req.body.details;
     complain.isComplain = req.body.isComplain;
     if (req.file) {
-      complain.image = req.file ? process.env.BASE_URL + req.file.path : "";
+      complain.image = req.file ? process.env.baseURL + req.file.path : "";
     }
     await complain.save();
 

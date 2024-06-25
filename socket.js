@@ -1,5 +1,3 @@
-var fcmNode = require("fcm-node");
-var fcm = new fcmNode(process?.env?.SERVER_KEY);
 const { generateId } = require("./middleware/generateId");
 const admin = require('./firebase') 
 //moment
