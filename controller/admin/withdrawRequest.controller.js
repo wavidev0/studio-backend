@@ -12,8 +12,8 @@ exports.getAll = async (req, res, next) => {
     const skip = start * limit;
 
     let status = req.query.status
-    const startDate = req.query.startDate;
-    const endDate = req.query.endDate;
+    const startDate = req.query.startDate || "ALL";
+    const endDate = req.query.endDate || "ALL"
     if (status !== "ALL") {
       status = Number(status);
     }

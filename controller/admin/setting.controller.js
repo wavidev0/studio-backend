@@ -28,7 +28,7 @@ exports.get = async (req, res) => {
 
 exports.update = async (req, res) => {
   try {
-    const setting = settingJSON
+    const setting = await Setting.findOne().sort({ createdAt: -1 });
     if (!setting) {
       return res
         .status(200)
