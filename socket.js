@@ -100,7 +100,7 @@ io.on("connection", async (socket) => {
 
 
         const adminPromise = await admin
-        if (receiver && receiver.fcmToken !== null){
+        if (receiver && receiver?.fcmToken !== null){
           try {
             const response = await adminPromise.messaging().send(payload);
             console.log("Successfully sent message:", response);
@@ -864,7 +864,7 @@ io.on("connection", async (socket) => {
     }
 
     const payload = {
-      token: receiver.fcmToken,
+      token: receiver?.fcmToken,
       notification: {
         title: caller.name,
         body: `Incoming missed call from ${caller.name}.`,
@@ -872,7 +872,7 @@ io.on("connection", async (socket) => {
     };
 
     const adminPromise = await admin
-    if (receiver && receiver.fcmToken !== null) {
+    if (receiver && receiver?.fcmToken !== null) {
       try {
         const response = await adminPromise.messaging().send(payload);
         console.log("Successfully sent message:", response);

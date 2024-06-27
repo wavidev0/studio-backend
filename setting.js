@@ -18,8 +18,8 @@ module.exports = {
   "flutterWaveKey": "FLWPUBK_TEST-cdc51a4df113a91fe33a914eaf8d1c75-X",
   "isFlutterWave": true,
   "commissionPercent": 12,
-  "zegoAppId": "391783286",
-  "zegoAppSignIn": "db8d67943f882e5ce6e949df667e828b5d3e0e23c9d636d35cc3628d7008edbb",
+  "zegoAppId": "302170507",
+  "zegoAppSignIn": "2fda5e9e6c354ff258f6bc21ae32a2340ed88f03cb23793943db6d8ddf631a29",
   "minWithdraw": 200,
   "firebaseKey": {
     "type": "service_account",

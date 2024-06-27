@@ -156,11 +156,13 @@ exports.solveComplain = async (req, res) => {
     if (complain.person == 1 && !user) {
       console.log("user Not Found");
     }
+
+    console.log("user",user);
     const payload = {
-      token: user.fcmToken,
+      token: user?.fcmToken,
       notification: {
         body: `Dear ${
-          user.name ?   user?.lname : "Hey, "
+          user?.name ?   user?.name : "Hey, "
         } Your Complain is Solve Successfully.Your feedback is crucial, and we're here to assist you.Thank you`,
         title: "Complain Solved",
       },
@@ -168,7 +170,7 @@ exports.solveComplain = async (req, res) => {
 
 
     const adminPromise = await admin
-    if (user && user.fcmToken !== null) {
+    if (user && user?.fcmToken !== null) {
       try {
         const response = await adminPromise.messaging().send(payload);
         console.log("Successfully sent message:", response);

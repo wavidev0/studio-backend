@@ -9,6 +9,7 @@ const DoctorWalletHistory = require("../../models/doctorWalletHistory.model");
 const WalletHistory = require("../../models/userWalletHistory.model");
 const UString = require("../../models/uniqueString.model");
 const admin = require("../../firebase");
+const Notification = require('../../models/notification.model')
 
 exports.appointMentForDoctor = async (req, res) => {
   try {

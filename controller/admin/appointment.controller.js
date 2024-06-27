@@ -473,9 +473,9 @@ exports.cancelAppointment = async (req, res) => {
     }
 
     const payload2 = {
-      token: doctor.fcmToken,
+      token: doctor?.fcmToken,
       notification: {
-        body: `Your appointment has been cancelled by admin with appointmentId ${appointment.appointmentId}.`,
+        body: `Your appointment has been cancelled by admin with appointmentId ${appointment?.appointmentId}.`,
         title: "Appointment cancelled",
       },
       data: {
@@ -485,7 +485,7 @@ exports.cancelAppointment = async (req, res) => {
     };
 
     const payload = {
-      token: user.fcmToken,
+      token: user?.fcmToken,
       notification: {
         body: `Your appointment has been cancelled by admin with appointmentId ${appointment.appointmentId}.`,
         title: "Appointment cancelled",

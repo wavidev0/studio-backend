@@ -9,7 +9,7 @@ const complainSchema = new mongoose.Schema(
         appointmentId: { type: Number, default: '' },
         details: { type: String, default: '' },
         image: { type: String, default: '' },
-        type: {type:Number,default:1,enum:COMPLAIN_TYPE}, // 0 for pending,1 for solved
+        type: {type:Number,default:1,enum:COMPLAIN_TYPE}, // 1 for pending,2 for solved
         solvedDate: { type: String },
         person:{type:Number,enum:COMPLAIN_PERSON},
         appointment:{ type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' },
