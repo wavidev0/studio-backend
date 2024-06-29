@@ -35,8 +35,9 @@ exports.accept = async (req, res) => {
         .send({ status: false, message: "Service not found" });
     }
     const newService = await new Service({
-      name: capitalizeFirstLetter(suggestedService.name),
+      name: req.body.name || capitalizeFirstLetter(suggestedService.name),
       image: req.file ? process.env.baseURL + req.file.path : "",
+
     });
     await newService.save();
 

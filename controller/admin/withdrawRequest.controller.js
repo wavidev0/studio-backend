@@ -19,6 +19,11 @@ exports.getAll = async (req, res, next) => {
     }
      
     let matchQuery = {};
+    if (status !== 'ALL'){
+      matchQuery = {
+        status
+      }
+    }
     let dateFilter = {};
     if (startDate != "ALL" && endDate != "ALL") {
       dateFilter = {
@@ -34,7 +39,7 @@ exports.getAll = async (req, res, next) => {
       WithdrawRequest.aggregate([
         {
           $addFields: {
-            date: { $substr: ["$date", 0, 10] },
+            date: { $substr: ["$createdAt", 0, 10] },
           },
         },
         { $match:{ ...matchQuery,...dateFilter} },
@@ -69,6 +74,7 @@ exports.getAll = async (req, res, next) => {
             upiId: 1,
             payDate: 1,
             declineReason: 1,
+            date: 1,
           },
         },
         { $skip: skip },

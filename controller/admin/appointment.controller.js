@@ -25,7 +25,7 @@ exports.getAppointMent = async (req, res) => {
       status = parseInt(req.query.status);
     }
 
-    if (status != "ALL" && status != 1 && status != 3 && status != 4) {
+    if (status != "ALL" && status != 1 && status != 2 && status != 3 && status != 4) {
       return res
         .status(200)
         .send({ status: false, message: "Invalid appointment Type" });
@@ -47,19 +47,17 @@ exports.getAppointMent = async (req, res) => {
     const limit = parseInt(req.query.limit) || 20;
     const skip = start * limit;
 
-    function getStatus(status) {
-      switch (status) {
-        case 1:
-          return { status: 1 };
-        case "ALL":
-          return {};
-        default:
-          return { status };
+
+    let matchQuery
+    if(status !== "ALL"){
+      matchQuery = {
+        status
       }
     }
 
+
     const pipeline = [
-      { $match: { ...getStatus(status), ...dateFilter } },
+      { $match: { ...matchQuery, ...dateFilter } },
       { $sort: { date: -1, time: 1 } },
       {
         $lookup: {
@@ -108,6 +106,9 @@ exports.getAppointMent = async (req, res) => {
           adminEarning: 1,
           type: 1,
           service: "$service.name",
+          checkInTime: 1,
+          checkOutTime: 1,
+          
         },
       },
       {
