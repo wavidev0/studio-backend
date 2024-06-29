@@ -132,7 +132,7 @@ exports.getFilteredDoctors = async (req, res) => {
     }
 
     const [services, user] = await Promise.all([
-      Service.find({ status: true }).select('_id name'),
+      Service.find({ status: true,isDelete:false }).select('_id name'),
       User.findOne({ _id: userId }).select("_id doctors"),
     ]);
 
@@ -146,6 +146,7 @@ exports.getFilteredDoctors = async (req, res) => {
     const serviceIds = services.map(service => service._id);
     const doctors = await Doctor.find({
       service: { $in: serviceIds },
+      isDelete:false,
       ...ratingQuery,
       ...genderQuery,
       ...searchQuery,
@@ -319,8 +320,8 @@ exports.saveDoctor = async (req, res) => {
     const { userId, doctorId } = req.query;
 
     const [user, doctor] = await Promise.all([
-      User.findOne({ _id: userId }),
-      Doctor.findOne({ _id: doctorId }),
+      User.findOne({ _id: userId ,isDelete:false,isBlock:false}),
+      Doctor.findOne({ _id: doctorId ,isDelete:false,isBlock:false}),
     ]);
     if (!user) {
       return res.status(200).json({
@@ -365,6 +366,8 @@ exports.searchDoctors = async (req, res) => {
 
     const doctors = await Doctor.find({
       name: { $regex: search, $options: "i" },
+      isDelete:false,
+      isBlock:false
     });
     return res.status(200).send({ status: true, data: doctors });
   } catch (error) {
@@ -379,10 +382,12 @@ exports.searchDoctors = async (req, res) => {
 exports.allSavedDoctors = async (req, res) => {
   try {
     const { userId } = req.query;
-    const user = await User.findOne({ _id: userId }).populate(
-      "doctors",
-      "name image designation degree rating clinicName"
-    );
+    const user = await User.findOne({ _id: userId }).populate({
+      path: 'doctors',
+      match: { isDelete: false, isBlock: false },
+      select: 'name image designation degree rating clinicName isDelete isBlock',
+    });
+
     if (!user) {
       return res.status(200).json({
         status: false,

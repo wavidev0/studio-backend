@@ -129,7 +129,7 @@ exports.solveComplain = async (req, res) => {
         .send({ status: false, message: "Invalid Details!!" });
     }
 
-    const complain = await Complain.findById(req.query.complainId);
+    const complain = await Complain.findById(req.query.complainId).populate('user doctor appointment');
     if (!complain) {
       return res
         .status(200)
@@ -157,7 +157,6 @@ exports.solveComplain = async (req, res) => {
       console.log("user Not Found");
     }
 
-    console.log("user",user);
     const payload = {
       token: user?.fcmToken,
       notification: {

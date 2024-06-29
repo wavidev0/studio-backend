@@ -1,9 +1,9 @@
 module.exports = {
   "_id": "65268c530489a584a41b35d9",
   "tnc": "https://www.google.com/",
-  "privacyPolicyLink": "https://www.google.com/",
+  "privacyPolicyLink": "https://www.googledsdsd",
   "createdAt": "2023-10-11T11:51:47.941Z",
-  "updatedAt": "2024-06-24T06:20:16.517Z",
+  "updatedAt": "2024-06-29T08:19:02.671Z",
   "tax": 10,
   "isRazorPay": true,
   "isStripePay": true,

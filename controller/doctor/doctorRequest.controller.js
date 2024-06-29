@@ -5,7 +5,7 @@ const { generateId } = require('../../middleware/generateId')
 exports.createRequest = async (req, res) => {
   try {
     console.log("req.body", req.body);
-    console.log("req.file", req.file);
+
     const {
       name,
       email,
@@ -102,6 +102,7 @@ exports.createRequest = async (req, res) => {
     request.image = req.file ? process.env.baseURL + req.file.path : "";
     await request.save();
 
+    console.log("request------------------------------", request)
     return res
       .status(200)
       .send({

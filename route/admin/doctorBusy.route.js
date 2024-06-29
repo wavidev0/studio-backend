@@ -5,9 +5,9 @@ const holidayController = require("../../controller/admin/doctorBusy.controller"
 const checkAccess = require('../../middleware/checkAccess')
 
 
-route.get("/delete", checkAccess(), holidayController.doctorHoliday);
+route.get("/getHoliday", checkAccess(), holidayController.doctorHoliday);
 
-route.get("/delete", checkAccess(), holidayController.delete);
+route.delete("/delete", checkAccess(), holidayController.delete);
 
 
 module.exports = route;

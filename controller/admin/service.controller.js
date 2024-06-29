@@ -49,9 +49,8 @@ exports.create = async (req, res) => {
 
 exports.getAll = async (req, res) => {
   try {
-    const start = parseInt(req?.query?.start) || 0;
-    const limit = parseInt(req?.query?.limit) || 10;
-    const skipAmount = start * limit;
+
+
     const search = req.query.search || "";
     let query = {};
 
@@ -74,12 +73,7 @@ exports.getAll = async (req, res) => {
       {
         $sort: { createdAt: -1 }, // Sort by createdAt field in descending order
       },
-      {
-        $skip: skipAmount,
-      },
-      {
-        $limit: limit,
-      },
+
     ];
 
     const total = await Service.countDocuments({
@@ -203,7 +197,7 @@ exports.handleStatus = async (req, res) => {
 
     return res
       .status(200)
-      .send({ status: true, message: "service status updated", data: updatedService });
+      .send({ status: true, message: "service status updated", data: service });
   } catch (error) {
     console.log(error);
     return res.status(500).json({

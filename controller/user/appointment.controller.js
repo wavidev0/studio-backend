@@ -930,7 +930,7 @@ exports.rescheduleAppointment = async (req, res) => {
 
     return res
       .status(200)
-      .send({ status: true, message: "Success", data: appointment });
+      .send({ status: true, message: "Schedule updated successfully", data: appointment });
   } catch (error) {
     console.log(error);
     return res.status(500).send({
