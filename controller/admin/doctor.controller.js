@@ -50,7 +50,7 @@ exports.getAllDoctors = async (req, res) => {
           },
         },
         {
-          $sort: { createdAt: -1 },
+          $sort: { createdAt: 1 },
         },
         {
           $skip: skipAmount,

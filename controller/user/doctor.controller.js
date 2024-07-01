@@ -105,9 +105,9 @@ const Appointment = require("../../models/appointment.model");
 
 exports.getFilteredDoctors = async (req, res) => {
   try {
-    const { rating, type, distance, userId, gender } = req.body;
+    const { rating,  distance, userId, gender } = req.body;
     const search = req.query.search || "";
-
+    const type = parseInt(req.body.type)
     console.log("req.body", req.body);
     if (!userId) {
       return res.status(200).json({
@@ -132,7 +132,7 @@ exports.getFilteredDoctors = async (req, res) => {
     }
 
     const [services, user] = await Promise.all([
-      Service.find({ status: true,isDelete:false }).select('_id name'),
+      Service.find({ status: true, isDelete: false }).select('_id name'),
       User.findOne({ _id: userId }).select("_id doctors"),
     ]);
 
@@ -145,12 +145,12 @@ exports.getFilteredDoctors = async (req, res) => {
 
     const serviceIds = services.map(service => service._id);
     const doctors = await Doctor.find({
-      service: { $in: serviceIds },
-      isDelete:false,
+      isBlock: false,
+      isDelete: false,
       ...ratingQuery,
       ...genderQuery,
       ...searchQuery,
-    }).sort({ charge: 1 });
+    }).sort({ charge: 1 })
 
     const doctorsByService = {};
     services.forEach(service => {
@@ -171,6 +171,7 @@ exports.getFilteredDoctors = async (req, res) => {
       if (data.length > 3 && type) {
         const chunkSize = Math.ceil(data.length / 3);
         const chunkedDoctors = [];
+
         for (let i = 0; i < data.length; i += chunkSize) {
           const chunk = data.slice(i, i + chunkSize);
           chunkedDoctors.push(chunk);
@@ -178,13 +179,13 @@ exports.getFilteredDoctors = async (req, res) => {
 
         switch (type) {
           case 1:
-            data = chunkedDoctors[0];
+            data = chunkedDoctors[0] || [];
             break;
           case 2:
-            data = chunkedDoctors[1];
+            data = chunkedDoctors[1] || [];
             break;
           case 3:
-            data = chunkedDoctors[2];
+            data = chunkedDoctors[2] || [];
             break;
           default:
             data = doctorsByService[serviceId];
@@ -198,7 +199,7 @@ exports.getFilteredDoctors = async (req, res) => {
       }));
 
       updatedDoctorsByService.push({
-        serviceId: serviceId,  // Add this line to include the service ID
+        serviceId: serviceId,
         serviceName: services.find(service => service._id.equals(serviceId)).name,
         doctors: updatedDoctors,
       });
