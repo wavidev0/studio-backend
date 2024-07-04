@@ -11,7 +11,7 @@ const updateSettingFile = (settingData) => {
 
 exports.get = async (req, res) => {
   try {
-    const setting = settingJSON;
+    const setting = global.settingJSON;
     return res.status(200).send({
       status: true,
       message: "success!!",
