@@ -11,19 +11,8 @@ const upload = multer({
 
 route.post("/login", checkAccess(), doctorController.login);
 route.get("/profile", checkAccess(), doctorController.getDoctorDetails);
-
 route.patch("/updateTime", checkAccess(), doctorController.updateTime);
-route.patch(
-  "/updateProfile",
-  checkAccess(),
-  upload.single("image"),
-  doctorController.updateProfile
-);
-route.patch(
-  "/updateBankDetails",
-  checkAccess(),
-  upload.single("image"),
-  doctorController.updateBankDetails
-);
+route.patch("/updateProfile", checkAccess(), upload.single("image"), doctorController.updateProfile);
+route.patch("/updateBankDetails", checkAccess(), upload.single("image"), doctorController.updateBankDetails);
 
 module.exports = route;

@@ -21,19 +21,15 @@ exports.getChatList = async (req, res) => {
 
     const userId = new mongoose.Types.ObjectId(req.query.userId);
 
-
     const start = req.query.start ? parseInt(req.query.start) : 0;
     const limit = req.query.limit ? parseInt(req.query.limit) : 10;
 
     const [user, chatList] = await Promise.all([
       User.findById(userId),
 
-
       ChatTopic.aggregate([
         {
-          $match: {
-            user: userId,
-          },
+          $match: { user: userId },
         },
         {
           $lookup: {
@@ -78,12 +74,26 @@ exports.getChatList = async (req, res) => {
           },
         },
         {
+          $lookup: {
+            from: "services",
+            localField: "doctor.service",
+            foreignField: "_id",
+            as: "services",
+          },
+        },
+        {
           $project: {
             chatTopic: "$chat.chatTopic",
             sender: "$doctor._id",
             senderName: "$doctor.name",
             senderImage: "$doctor.image",
-            designation: "$doctor.designation",
+            services: {
+              $map: {
+                input: "$services",
+                as: "service",
+                in: "$$service.name",
+              },
+            },
             message: "$chat.message",
             role: "$chat.role",
             name: "$user.name",
@@ -152,7 +162,6 @@ exports.getChatList = async (req, res) => {
       return res.status(200).json({ status: false, message: "you are blocked by the admin." });
     }
 
-
     return res.status(200).json({ status: true, message: "Success", data: chatList });
   } catch (error) {
     console.log(error);
@@ -188,10 +197,7 @@ exports.chatWithUserSearch = async (req, res) => {
 
     const searchDataPromises = response.map(async (user) => {
       const chatTopic = await ChatTopic.findOne({
-        $or: [
-          { $and: [{ sender: user._id }, { receiverUserId: userId }] },
-          { $and: [{ senderUser: userId }, { receiverUserId: user._id }] },
-        ],
+        $or: [{ $and: [{ sender: user._id }, { receiverUserId: userId }] }, { $and: [{ senderUser: userId }, { receiverUserId: user._id }] }],
       });
 
       if (chatTopic) {

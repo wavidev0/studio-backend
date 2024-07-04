@@ -1,11 +1,11 @@
 const Doctor = require("../../models/doctor.model");
 
+const { deleteFile } = require("../../middleware/deleteFile");
+
 exports.login = async (req, res) => {
   try {
-    if (!req.body.email || !req.body.password ) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Oops Invalid Details" });
+    if (!req.body.email || !req.body.password) {
+      return res.status(200).send({ status: false, message: "Oops Invalid Details" });
     }
 
     const doctor = await Doctor.findOne({
@@ -14,20 +14,14 @@ exports.login = async (req, res) => {
       isDelete: false,
     });
     if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: "doctor not found" });
+      return res.status(200).send({ status: false, message: "doctor not found" });
     }
 
     if (doctor.isBlock) {
-      return res
-        .status(200)
-        .json({ status: false, message: "You are blocked by admin!!" });
+      return res.status(200).json({ status: false, message: "You are blocked by admin!!" });
     }
 
-    doctor.fcmToken = req?.body?.fcmToken
-      ? req?.body?.fcmToken
-      : doctor?.fcmToken;
+    doctor.fcmToken = req?.body?.fcmToken ? req?.body?.fcmToken : doctor?.fcmToken;
 
     doctor.latitude = req.body.latitude || doctor.latitude;
     doctor.longitude = req.body.longitude || doctor.longitude;
@@ -49,9 +43,7 @@ exports.login = async (req, res) => {
 exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId) {
-      return res
-        .status(200)
-        .send({ status: false, message: "DoctorId is required" });
+      return res.status(200).send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
@@ -59,9 +51,7 @@ exports.getDoctorDetails = async (req, res) => {
     }).populate("service");
 
     if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Doctor not found" });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
@@ -88,18 +78,14 @@ exports.getDoctorDetails = async (req, res) => {
 exports.updateTime = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.day) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Invalid details" });
+      return res.status(200).send({ status: false, message: "Invalid details" });
     }
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
     }).populate("service");
     if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Doctor not found" });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
     if (doctor.isBlock) {
       return res.status(200).send({
@@ -109,16 +95,10 @@ exports.updateTime = async (req, res) => {
     }
     const weekDay = doctor.schedule.find((time) => time.day === req.query.day);
 
-    weekDay.startTime = req.body.startTime
-      ? req.body.startTime
-      : weekDay.startTime;
+    weekDay.startTime = req.body.startTime ? req.body.startTime : weekDay.startTime;
     weekDay.endTime = req.body.endTime ? req.body.endTime : weekDay.endTime;
-    weekDay.breakStartTime = req.body.breakStartTime
-      ? req.body.breakStartTime
-      : weekDay.breakStartTime;
-    weekDay.breakEndTime = req.body.breakEndTime
-      ? req.body.breakEndTime
-      : weekDay.breakEndTime;
+    weekDay.breakStartTime = req.body.breakStartTime ? req.body.breakStartTime : weekDay.breakStartTime;
+    weekDay.breakEndTime = req.body.breakEndTime ? req.body.breakEndTime : weekDay.breakEndTime;
 
     weekDay.timeSlot = req.body.timeSlot ? req.body.timeSlot : weekDay.timeSlot;
 
@@ -139,22 +119,19 @@ exports.updateTime = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   try {
-    console.log("req.body", req.body);
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(200)
-        .send({ status: false, message: "DoctorId is required" });
+      return res.status(200).send({ status: false, message: "DoctorId is required" });
     }
+
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
     }).populate("service");
+
     if (!doctor) {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(200)
-        .send({ status: false, message: "Doctor not found" });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
@@ -174,34 +151,21 @@ exports.updateProfile = async (req, res) => {
     doctor.designation = req.body.designation || doctor.designation;
     doctor.countryCode = req.body.countryCode || doctor.countryCode;
 
-
-    doctor.service = req.body.service
-      ? req.body.service.split(",")
-      : doctor.service;
-    doctor.degree = req.body.degree
-      ? req.body.degree.split(",")
-      : doctor.degree;
-    doctor.language = req.body.language
-      ? req.body.language.split(",")
-      : doctor.language;
+    doctor.service = req.body.service ? req.body.service.split(",") : doctor.service;
+    doctor.degree = req.body.degree ? req.body.degree.split(",") : doctor.degree;
+    doctor.language = req.body.language ? req.body.language.split(",") : doctor.language;
     doctor.experience = req.body.experience || doctor.experience;
     doctor.charge = req.body.charge || doctor.charge;
     doctor.type = req.body.type || doctor.type;
     doctor.clinicName = req.body.clinicName || doctor.clinicName;
     doctor.address = req.body.address || doctor.address;
-    doctor.awards = req.body.awards
-      ? req.body.awards.split(",")
-      : doctor.awards;
+    doctor.awards = req.body.awards ? req.body.awards.split(",") : doctor.awards;
     doctor.yourSelf = req.body.yourSelf || doctor.yourSelf;
     doctor.education = req.body.education || doctor.education;
 
-    doctor.expertise = req.body.expertise ? req.body.expertise.split(",") : doctor.expertise
-    doctor.experienceDetails = req.body.experienceDetails
-      ? req.body.experienceDetails.split(",")
-      : doctor.experienceDetails;
-    doctor.image = req.file
-      ? process.env.baseURL + req.file.path
-      : doctor.image;
+    doctor.expertise = req.body.expertise ? req.body.expertise.split(",") : doctor.expertise;
+    doctor.experienceDetails = req.body.experienceDetails ? req.body.experienceDetails.split(",") : doctor.experienceDetails;
+    doctor.image = req.file ? process.env.baseURL + req.file.path : doctor.image;
 
     doctor.bankDetails = {
       bankName: req.body.bankName || doctor.bankDetails.bankName,
@@ -218,6 +182,7 @@ exports.updateProfile = async (req, res) => {
       data: doctor,
     });
   } catch (error) {
+    if (req.file) deleteFile(req.file);
     console.error(error);
     return res.status(500).json({
       status: false,
@@ -230,9 +195,7 @@ exports.updateBankDetails = async (req, res) => {
   try {
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(200)
-        .send({ status: false, message: "DoctorId is required" });
+      return res.status(200).send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
@@ -241,9 +204,7 @@ exports.updateBankDetails = async (req, res) => {
 
     if (!doctor) {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(200)
-        .send({ status: false, message: "Doctor not found" });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
@@ -254,18 +215,12 @@ exports.updateBankDetails = async (req, res) => {
       });
     }
 
-    doctor.bankDetails.bankName =
-      req.body.bankName || doctor.bankDetails.bankName;
-    doctor.bankDetails.accountNumber =
-      req.body.accountNumber || doctor.bankDetails.accountNumber;
-    doctor.bankDetails.IFSCCode =
-      req.body.IFSCCode || doctor.bankDetails.IFSCCode;
-    doctor.bankDetails.branchName =
-      req.body.branchName || doctor.bankDetails.branchName;
-    doctor.bankDetails.image =
-      req.file ? process.env.baseURL + req.file.path : doctor.bankDetails.image;
-    doctor.bankDetails.name =
-      req.body.name || doctor.bankDetails.name;
+    doctor.bankDetails.bankName = req.body.bankName || doctor.bankDetails.bankName;
+    doctor.bankDetails.accountNumber = req.body.accountNumber || doctor.bankDetails.accountNumber;
+    doctor.bankDetails.IFSCCode = req.body.IFSCCode || doctor.bankDetails.IFSCCode;
+    doctor.bankDetails.branchName = req.body.branchName || doctor.bankDetails.branchName;
+    doctor.bankDetails.image = req.file ? process.env.baseURL + req.file.path : doctor.bankDetails.image;
+    doctor.bankDetails.name = req.body.name || doctor.bankDetails.name;
     doctor.upiId = req.body.upiId || doctor.upiId;
     doctor.paymentType = req.body.paymentType || doctor.paymentType;
     await doctor.save();

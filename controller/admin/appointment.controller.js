@@ -7,15 +7,11 @@ const WalletHistory = require("../../models/userWalletHistory.model");
 const UString = require("../../models/uniqueString.model");
 const admin = require("../../firebase");
 
-
-
 // get all appointment status wise,with analytics
 exports.getAppointMent = async (req, res) => {
   try {
     if (!req.query.status) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Invalid Details" });
+      return res.status(200).send({ status: false, message: "Invalid Details" });
     }
 
     let status;
@@ -26,9 +22,7 @@ exports.getAppointMent = async (req, res) => {
     }
 
     if (status != "ALL" && status != 1 && status != 2 && status != 3 && status != 4) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Invalid appointment Type" });
+      return res.status(200).send({ status: false, message: "Invalid appointment Type" });
     }
     const startDate = req.query.startDate || "ALL";
     const endDate = req.query.endDate || "ALL";
@@ -47,14 +41,12 @@ exports.getAppointMent = async (req, res) => {
     const limit = parseInt(req.query.limit) || 20;
     const skip = start * limit;
 
-
-    let matchQuery
-    if(status !== "ALL"){
+    let matchQuery;
+    if (status !== "ALL") {
       matchQuery = {
-        status
-      }
+        status,
+      };
     }
-
 
     const pipeline = [
       { $match: { ...matchQuery, ...dateFilter } },
@@ -108,7 +100,6 @@ exports.getAppointMent = async (req, res) => {
           service: "$service.name",
           checkInTime: 1,
           checkOutTime: 1,
-          
         },
       },
       {
@@ -122,10 +113,7 @@ exports.getAppointMent = async (req, res) => {
     let adminEarning = 0;
     let doctorEarning = 0;
 
-    const [appointment, total] = await Promise.all([
-      Appointment.aggregate(pipeline),
-      Appointment.countDocuments({ ...getStatusFilter(status), ...dateFilter }),
-    ]);
+    const [appointment, total] = await Promise.all([Appointment.aggregate(pipeline), Appointment.countDocuments({ ...getStatusFilter(status), ...dateFilter })]);
 
     for (const appointmentData of appointment) {
       amount += appointmentData.amount;
@@ -154,20 +142,15 @@ exports.getAppointMent = async (req, res) => {
   }
 };
 
-
 // get particular user appointment status wise,with analytics
 exports.getParticularUser = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.status) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Invalid Details" });
+      return res.status(200).send({ status: false, message: "Invalid Details" });
     }
     const user = await User.findById(req.query.userId);
     if (!user) {
-      return res
-        .status(200)
-        .send({ status: false, message: "doctor Not Found" });
+      return res.status(200).send({ status: false, message: "doctor Not Found" });
     }
 
     let status;
@@ -178,9 +161,7 @@ exports.getParticularUser = async (req, res) => {
     }
 
     if (status != "ALL" && status != 1 && status != 3 && status != 4) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Invalid appointment Type" });
+      return res.status(200).send({ status: false, message: "Invalid appointment Type" });
     }
 
     const startDate = req.query.startDate || "ALL";
@@ -267,9 +248,7 @@ exports.getParticularUser = async (req, res) => {
       ...dateFilter,
     });
 
-    return res
-      .status(200)
-      .send({ status: true, message: "Success", total, data: appointment });
+    return res.status(200).send({ status: true, message: "Success", total, data: appointment });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -279,14 +258,11 @@ exports.getParticularUser = async (req, res) => {
   }
 };
 
-
 // get particular doctor appointment status wise,with analytics
 exports.getParticularDoctor = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.status) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Invalid Details" });
+      return res.status(200).send({ status: false, message: "Invalid Details" });
     }
     const doctor = await Doctor.findById(req.query.doctorId);
     if (!doctor) {
@@ -301,9 +277,7 @@ exports.getParticularDoctor = async (req, res) => {
     }
 
     if (status != "ALL" && status != 1 && status != 3 && status != 4) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Invalid appointment Type" });
+      return res.status(200).send({ status: false, message: "Invalid appointment Type" });
     }
 
     const startDate = req.query.startDate || "ALL";
@@ -416,40 +390,29 @@ exports.getParticularDoctor = async (req, res) => {
   }
 };
 
-
 // cancel appointment by admin
 exports.cancelAppointment = async (req, res) => {
   try {
     if (!req.query.appointmentId || !req.query.reason) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Oops Invalid Details!!" });
+      return res.status(200).send({ status: false, message: "Oops Invalid Details!!" });
     }
 
     const appointment = await Appointment.findById(req.query.appointmentId);
     if (!appointment) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Appointment not found!" });
+      return res.status(200).send({ status: false, message: "Appointment not found!" });
     }
 
-    const [user, doctor] = await Promise.all([
-      User.findById(appointment.user),
-      Doctor.findById(appointment.doctor),
-    ]);
+    const [user, doctor] = await Promise.all([User.findById(appointment.user), Doctor.findById(appointment.doctor)]);
 
     if (!user) {
-      return res
-        .status(200)
-        .send({ status: false, message: "user not found!" });
+      return res.status(200).send({ status: false, message: "user not found!" });
     }
     const userWallet = await Wallet.findOne({ user: user._id });
 
     if (!userWallet) {
       return res.status(200).send({
         status: false,
-        message:
-          "user wallet details not found!,contact admin for further details",
+        message: "user wallet details not found!,contact admin for further details",
       });
     }
 
@@ -514,14 +477,7 @@ exports.cancelAppointment = async (req, res) => {
       date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
     });
 
-   await Promise.all([
-      notification.save(),
-      notification2.save(),
-      appointment.save(),
-      userWallet.save(),
-      UString.findOneAndDelete({ appointment: appointment._id }),
-    ]);
-
+    await Promise.all([notification.save(), notification2.save(), appointment.save(), userWallet.save(), UString.findOneAndDelete({ appointment: appointment._id })]);
 
     const adminPromise = await admin;
     if (user && user.fcmToken !== null) {
@@ -556,8 +512,7 @@ exports.cancelAppointment = async (req, res) => {
   }
 };
 
-
-// appointment data for daily basis   
+// appointment data for daily basis
 exports.dailyAppointments = async (req, res) => {
   try {
     const startDate = req.query.startDate || "ALL";
@@ -620,10 +575,7 @@ exports.dailyAppointments = async (req, res) => {
     res.status(200).json({
       status: true,
       message: "success",
-      total:
-        dailyData[0].totalCount.length > 0
-          ? dailyData[0].totalCount[0].totalRecord
-          : 0,
+      total: dailyData[0].totalCount.length > 0 ? dailyData[0].totalCount[0].totalRecord : 0,
       data: dailyData[0].data,
     });
   } catch (error) {

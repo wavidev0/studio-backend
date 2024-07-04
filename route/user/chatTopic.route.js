@@ -4,7 +4,6 @@ const route = express.Router();
 
 const checkAccessWithSecretKey = require("../../middleware/checkAccess");
 
-
 //controller
 const ChatTopicController = require("../../controller/user/chatTopic.controller");
 

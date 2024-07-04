@@ -101,14 +101,14 @@ const Appointment = require("../../models/appointment.model");
 //   }
 // };
 
-
-
 exports.getFilteredDoctors = async (req, res) => {
   try {
-    const { rating,  distance, userId, gender } = req.body;
-    const search = req.query.search || "";
-    const type = parseInt(req.body.type)
     console.log("req.body", req.body);
+
+    const { rating, distance, userId, gender } = req.body;
+    const search = req.query.search || "";
+    const type = parseInt(req.body.type);
+
     if (!userId) {
       return res.status(200).json({
         status: false,
@@ -131,34 +131,32 @@ exports.getFilteredDoctors = async (req, res) => {
       searchQuery.name = { $regex: search, $options: "i" };
     }
 
-    const [services, user] = await Promise.all([
-      Service.find({ status: true, isDelete: false }).select('_id name'),
-      User.findOne({ _id: userId }).select("_id doctors"),
-    ]);
+    const [services, user] = await Promise.all([Service.find({ status: true, isDelete: false }).select("_id name"), User.findOne({ _id: userId }).select("_id doctors")]);
 
     if (!user) {
       return res.status(200).send({
         status: false,
-        message: "Cannot fetch user right now"
+        message: "Cannot fetch user right now",
       });
     }
 
-    const serviceIds = services.map(service => service._id);
+    const serviceIds = services.map((service) => service._id);
+
     const doctors = await Doctor.find({
       isBlock: false,
       isDelete: false,
       ...ratingQuery,
       ...genderQuery,
       ...searchQuery,
-    }).sort({ charge: 1 })
+    }).sort({ charge: 1 });
 
     const doctorsByService = {};
-    services.forEach(service => {
+    services.forEach((service) => {
       doctorsByService[service._id] = [];
     });
 
-    doctors.forEach(doctor => {
-      doctor.service.forEach(serviceId => {
+    doctors.forEach((doctor) => {
+      doctor.service.forEach((serviceId) => {
         if (doctorsByService[serviceId]) {
           doctorsByService[serviceId].push(doctor);
         }
@@ -166,7 +164,7 @@ exports.getFilteredDoctors = async (req, res) => {
     });
 
     const updatedDoctorsByService = [];
-    Object.keys(doctorsByService).forEach(serviceId => {
+    Object.keys(doctorsByService).forEach((serviceId) => {
       let data = doctorsByService[serviceId];
       if (data.length > 3 && type) {
         const chunkSize = Math.ceil(data.length / 3);
@@ -200,12 +198,10 @@ exports.getFilteredDoctors = async (req, res) => {
 
       updatedDoctorsByService.push({
         serviceId: serviceId,
-        serviceName: services.find(service => service._id.equals(serviceId)).name,
+        serviceName: services.find((service) => service._id.equals(serviceId)).name,
         doctors: updatedDoctors,
       });
     });
-
-    console.log('user?.doctors', user)
 
     return res.status(200).send({
       status: true,
@@ -221,24 +217,20 @@ exports.getFilteredDoctors = async (req, res) => {
   }
 };
 
-
 exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.userId) {
-      return res
-        .status(200)
-        .send({ status: false, message: "DoctorId is required" });
+      return res.status(200).send({ status: false, message: "DoctorId is required" });
     }
 
-   const doctor = await Doctor.findOne({
+    const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
       isBlock: false,
-    }).populate("service")
+    }).populate("service");
 
-
-    if(!doctor){
-      return res.status(200).send({status:false,message:"Doctor not found"})
+    if (!doctor) {
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
 
     const [patients, user] = await Promise.all([
@@ -255,13 +247,9 @@ exports.getDoctorDetails = async (req, res) => {
             count: { $sum: 1 },
           },
         },
-        
-       
       ]),
       User.findById(req.query.userId).select("doctors"),
     ]);
-
-
 
     const isSaved = user && user.doctors.includes(doctor._id);
 
@@ -269,7 +257,7 @@ exports.getDoctorDetails = async (req, res) => {
       status: true,
       message: "Doctor found successfully",
       data: doctor,
-      patients: patients[0] ? patients[0].count : 0 ,
+      patients: patients[0] ? patients[0].count : 0,
       isSaved,
     });
   } catch (error) {
@@ -320,10 +308,7 @@ exports.saveDoctor = async (req, res) => {
   try {
     const { userId, doctorId } = req.query;
 
-    const [user, doctor] = await Promise.all([
-      User.findOne({ _id: userId ,isDelete:false,isBlock:false}),
-      Doctor.findOne({ _id: doctorId ,isDelete:false,isBlock:false}),
-    ]);
+    const [user, doctor] = await Promise.all([User.findOne({ _id: userId, isDelete: false, isBlock: false }), Doctor.findOne({ _id: doctorId, isDelete: false, isBlock: false })]);
     if (!user) {
       return res.status(200).json({
         status: false,
@@ -367,8 +352,8 @@ exports.searchDoctors = async (req, res) => {
 
     const doctors = await Doctor.find({
       name: { $regex: search, $options: "i" },
-      isDelete:false,
-      isBlock:false
+      isDelete: false,
+      isBlock: false,
     });
     return res.status(200).send({ status: true, data: doctors });
   } catch (error) {
@@ -384,9 +369,9 @@ exports.allSavedDoctors = async (req, res) => {
   try {
     const { userId } = req.query;
     const user = await User.findOne({ _id: userId }).populate({
-      path: 'doctors',
+      path: "doctors",
       match: { isDelete: false, isBlock: false },
-      select: 'name image designation degree rating clinicName isDelete isBlock service',
+      select: "name image designation degree rating clinicName isDelete isBlock service",
     });
 
     if (!user) {

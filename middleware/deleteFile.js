@@ -1,4 +1,4 @@
-const fs = require('fs')
+const fs = require("fs");
 exports.deleteFile = (file) => {
   if (file && fs.existsSync(file.path)) {
     fs.unlinkSync(file.path);
@@ -6,7 +6,7 @@ exports.deleteFile = (file) => {
 };
 exports.deleteFiles = function (files) {
   if (!Array.isArray(files)) {
-    console.error('Expected an array but received:', typeof files, files);
+    console.error("Expected an array but received:", typeof files, files);
     return; // Or handle this case appropriately
   }
 
@@ -14,12 +14,10 @@ exports.deleteFiles = function (files) {
     try {
       this.deleteFile(file);
     } catch (err) {
-      console.error('Error deleting file:', file, err);
+      console.error("Error deleting file:", file, err);
     }
   });
 };
-
-
 
 exports.deleteFilePath = (file) => {
   if (file && fs.existsSync(file)) {
@@ -29,4 +27,3 @@ exports.deleteFilePath = (file) => {
 exports.deleteFilesPath = (files) => {
   files.forEach((file) => this.deleteFilePath(file));
 };
-

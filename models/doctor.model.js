@@ -16,7 +16,7 @@ const doctorSchema = new mongoose.Schema(
     mobile: { type: String, default: "" },
     gender: { type: String, default: "" },
     dob: { type: String, default: "" },
-    countryCode:{type:String , default:""},
+    countryCode: { type: String, default: "" },
 
     isBlock: { type: Boolean, default: false },
     fcmToken: { type: String, default: "" },
@@ -58,7 +58,7 @@ const doctorSchema = new mongoose.Schema(
     rating: { type: Number, default: 0 },
 
     timeSlot: { type: Number, default: 30 },
-    
+
     schedule: [
       {
         day: { type: String, default: "" },
@@ -77,7 +77,7 @@ const doctorSchema = new mongoose.Schema(
       IFSCCode: { type: String, default: "" },
       branchName: { type: String, default: "" },
       image: { type: String, default: "" },
-      name: { type: String, default: "" }
+      name: { type: String, default: "" },
     },
     upiId: { type: String, default: "" },
 
@@ -85,11 +85,10 @@ const doctorSchema = new mongoose.Schema(
     showDialog: { type: Boolean, default: false },
 
     isBusy: { type: Boolean, default: false },
-    isOnline:{ type: Boolean, default: false },
+    isOnline: { type: Boolean, default: false },
     callId: { type: String, default: "" }, //for videoCall
 
     oneSignalId: { type: String, default: "" },
-
   },
   {
     timestamps: true,
