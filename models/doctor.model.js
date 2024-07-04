@@ -16,6 +16,7 @@ const doctorSchema = new mongoose.Schema(
     mobile: { type: String, default: "" },
     gender: { type: String, default: "" },
     dob: { type: String, default: "" },
+    countryCode:{type:String , default:""},
 
     isBlock: { type: Boolean, default: false },
     fcmToken: { type: String, default: "" },
@@ -88,6 +89,7 @@ const doctorSchema = new mongoose.Schema(
     callId: { type: String, default: "" }, //for videoCall
 
     oneSignalId: { type: String, default: "" },
+
   },
   {
     timestamps: true,

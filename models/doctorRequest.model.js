@@ -12,6 +12,7 @@ const doctorRequestSchema = new mongoose.Schema(
     mobile: { type: String, default: "" },
     gender: { type: String, default: "" },
     dob: { type: String, default: "" },
+    countryCode:{type:String,default:""},
 
     country: { type: String, default: "" },
 

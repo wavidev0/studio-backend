@@ -222,8 +222,6 @@ exports.getFilteredDoctors = async (req, res) => {
 };
 
 
-
-
 exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.userId) {
@@ -231,37 +229,39 @@ exports.getDoctorDetails = async (req, res) => {
         .status(200)
         .send({ status: false, message: "DoctorId is required" });
     }
-    const [doctor, patients, user] = await Promise.all([
-      Doctor.findOne({
-        _id: req.query.doctorId,
-        isDelete: false,
-        isBlock: false,
-      }).populate("service"),
+
+   const doctor = await Doctor.findOne({
+      _id: req.query.doctorId,
+      isDelete: false,
+      isBlock: false,
+    }).populate("service")
+
+
+    if(!doctor){
+      return res.status(200).send({status:false,message:"Doctor not found"})
+    }
+
+    const [patients, user] = await Promise.all([
       Appointment.aggregate([
         {
           $match: {
-            doctorId: req.query.doctorId,
+            doctor: doctor._id,
             status: 3,
           },
         },
         {
           $group: {
-            _id: "$user.userId",
+            _id: "$user",
             count: { $sum: 1 },
           },
         },
-        {
-          $count: "count",
-        },
+        
+       
       ]),
       User.findById(req.query.userId).select("doctors"),
     ]);
 
-    if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Doctor not found" });
-    }
+
 
     const isSaved = user && user.doctors.includes(doctor._id);
 
@@ -269,7 +269,7 @@ exports.getDoctorDetails = async (req, res) => {
       status: true,
       message: "Doctor found successfully",
       data: doctor,
-      patients: patients[0]?.count || 0,
+      patients: patients[0] ? patients[0].count : 0 ,
       isSaved,
     });
   } catch (error) {
@@ -386,7 +386,7 @@ exports.allSavedDoctors = async (req, res) => {
     const user = await User.findOne({ _id: userId }).populate({
       path: 'doctors',
       match: { isDelete: false, isBlock: false },
-      select: 'name image designation degree rating clinicName isDelete isBlock',
+      select: 'name image designation degree rating clinicName isDelete isBlock service',
     });
 
     if (!user) {

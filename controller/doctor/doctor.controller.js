@@ -172,6 +172,8 @@ exports.updateProfile = async (req, res) => {
     doctor.dob = req.body.dob || doctor.dob;
     doctor.country = req.body.country || doctor.country;
     doctor.designation = req.body.designation || doctor.designation;
+    doctor.countryCode = req.body.countryCode || doctor.countryCode;
+
 
     doctor.service = req.body.service
       ? req.body.service.split(",")

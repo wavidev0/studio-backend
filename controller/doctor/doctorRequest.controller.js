@@ -29,6 +29,7 @@ exports.createRequest = async (req, res) => {
       education,
       experienceDetails,
       expertise,
+      countryCode
     } = req.body;
 
     if (
@@ -50,6 +51,7 @@ exports.createRequest = async (req, res) => {
       !yourSelf ||
       !expertise ||
       !experienceDetails ||
+      !countryCode ||
       !req.file
     ) {
       if (req.file) {
@@ -100,6 +102,7 @@ exports.createRequest = async (req, res) => {
     request.experienceDetails = experienceDetails.split(",");
     request.requestId = generateId();
     request.image = req.file ? process.env.baseURL + req.file.path : "";
+    request.countryCode = countryCode;
     await request.save();
 
     console.log("request------------------------------", request)

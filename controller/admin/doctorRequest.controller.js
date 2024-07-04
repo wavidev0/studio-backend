@@ -82,7 +82,10 @@ exports.acceptRequest = async (req, res) => {
       });
     }
 
+    console.log("request",request)
+
     const doctor = new Doctor({
+      countryCode: request.countryCode,
       name: request.name,
       email: request.email,
       password: request.password,
@@ -106,6 +109,7 @@ exports.acceptRequest = async (req, res) => {
       experienceDetails: request.experienceDetails,
       expertise: request.expertise,
       image: request.image,
+
       uniqueId: Math.floor(Math.random() * 1000000 + 999999),
     });
 
@@ -128,8 +132,11 @@ exports.acceptRequest = async (req, res) => {
     ];
 
     request.status = 2;
-    await request.save();
-    await doctor.save();
+    await Promise.all([
+      doctor.save(),
+      request.save(),
+    ])
+
 
     return res
       .status(200)

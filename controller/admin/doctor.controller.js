@@ -3,7 +3,7 @@ const Doctor = require("../../models/doctor.model");
 exports.getAllDoctors = async (req, res) => {
   try {
     const start = parseInt(req?.query?.start) || 0;
-    const limit = parseInt(req?.query?.limit) || 10;
+    const limit = parseInt(req?.query?.limit) || 25;
     const skipAmount = start * limit;
 
     let matchQuery

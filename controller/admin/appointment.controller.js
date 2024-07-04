@@ -573,7 +573,7 @@ exports.dailyAppointments = async (req, res) => {
       };
     }
     const start = parseInt(req.query.start) || 0;
-    const limit = parseInt(req.query.limit) || 200;
+    const limit = parseInt(req.query.limit) || 20;
     const skip = start * limit;
 
     const dailyData = await Appointment.aggregate([

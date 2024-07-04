@@ -24,6 +24,8 @@ io.on("connection", async (socket) => {
 
   socket.join(globalRoom);
 
+  
+
   //chat
   socket.on("message", async (data) => {
     console.log(
@@ -184,9 +186,7 @@ io.on("connection", async (socket) => {
         );
       }
 
-      // if (!receiver.isOnline) {
-      //   io.in("globalRoom:" + caller._id.toString()).emit("makeCall", "Oops ! patient is not online.", { isOnline: false });
-      // }
+
 
       if (receiver.isBusy && receiver.callId !== "") {
         io.in("globalRoom:" + caller._id.toString()).emit(
@@ -219,10 +219,10 @@ io.on("connection", async (socket) => {
         callHistory.callStartTime = moment(new Date()).format("HH:mm:ss");
         callHistory.role = "doctor";
         callHistory.callId = generateId();
-        //caller.isBusy = true;
+        caller.isBusy = true;
         caller.callId = callHistory._id;
 
-        //receiver.isBusy = true;
+        receiver.isBusy = true;
         receiver.callId = callHistory._id;
 
         await Promise.all([callHistory.save(), caller.save(), receiver.save()]);
@@ -296,10 +296,6 @@ io.on("connection", async (socket) => {
           { isBlock: true }
         );
       }
-
-      // if (!receiver.isOnline) {
-      //   io.in("globalRoom:" + caller._id.toString()).emit("makeCall", "Oops ! patient is not online.", { isOnline: false });
-      // }
 
       if (receiver.isBusy && receiver.callId === "") {
         io.in("globalRoom:" + caller._id.toString()).emit(
@@ -406,6 +402,8 @@ io.on("connection", async (socket) => {
         designation: caller.designation,
       };
 
+
+
       if (!data.isAccept) {
         console.log("isAccept false ", data.isAccept);
 
@@ -418,9 +416,12 @@ io.on("connection", async (socket) => {
           user: data.userId,
         });
 
+        console.log("chatTopic------------419", chatTopic);
+
         const chat = new Chat();
 
         if (!chatTopic) {
+          console.log("come here------------424")
           chatTopic = new ChatTopic();
 
           chatTopic.chat = chat._id;
@@ -484,9 +485,12 @@ io.on("connection", async (socket) => {
             user: data.userId,
           });
 
+          console.log("chatTopic------------419", chatTopic);
+
           const chat = new Chat();
 
           if (!chatTopic) {
+            console.log("come here------------492")
             chatTopic = new ChatTopic();
 
             chatTopic.chat = chat._id;
@@ -583,10 +587,11 @@ io.on("connection", async (socket) => {
           doctor: data.doctorId,
           user: data.userId,
         });
-
+        console.log("chatTopic------------588", chatTopic);
         const chat = new Chat();
 
         if (!chatTopic) {
+          console.log("come here------------594")
           chatTopic = new ChatTopic();
 
           chatTopic.chat = chat._id;
@@ -650,9 +655,11 @@ io.on("connection", async (socket) => {
             user: data.userId,
           });
 
+          console.log("chatTopic------------655", chatTopic);
           const chat = new Chat();
 
           if (!chatTopic) {
+            console.log("come here------------662")
             chatTopic = new ChatTopic();
 
             chatTopic.chat = chat._id;
@@ -776,13 +783,17 @@ io.on("connection", async (socket) => {
         );
 
         chatTopic = await ChatTopic.findOne({
-          doctor: caller._id,
-          user: receiver._id,
+          $or: [
+            { doctor: caller._id, user: receiver._id },
+            { user: caller._id, doctor: receiver._id }
+          ]
         });
 
-        const chat = new Chat();
 
+        const chat = new Chat();
+        console.log("chatTopic------------787", chatTopic);
         if (!chatTopic) {
+          console.log("come here------------793")
           chatTopic = new ChatTopic();
 
           chatTopic.chat = chat._id;
@@ -833,13 +844,16 @@ io.on("connection", async (socket) => {
         );
 
         chatTopic = await ChatTopic.findOne({
-          doctor: caller._id,
-          user: receiver._id,
+          $or: [
+            { doctor: caller._id, user: receiver._id },
+            { user: caller._id, doctor: receiver._id }
+          ]
         });
 
         const chat = new Chat();
-
+        console.log("chatTopic------------787", chatTopic);
         if (!chatTopic) {
+          console.log("come here------------851")
           chatTopic = new ChatTopic();
 
           chatTopic.chat = chat._id;
@@ -895,10 +909,12 @@ io.on("connection", async (socket) => {
     io.to(data?.callId).emit("callDisconnect", data); //callId join in globalRoom when both users join in call at that time
     //io.socketsLeave(data?.callId);
 
+
+
     const [callHistory, caller, receiver] = await Promise.all([
       CallHistory.findById(data.callId),
       User.findById(data.callerId), //callHistory.callerId
-      User.findById(data.receiverId), //callHistory.receiverId
+      Doctor.findById(data.receiverId), //callHistory.receiverId
     ]);
 
     callHistory.callEndTime = moment().format("HH:mm:ss");

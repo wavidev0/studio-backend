@@ -76,17 +76,11 @@ exports.getAll = async (req, res) => {
 
     ];
 
-    const total = await Service.countDocuments({
-      isDelete: false,
-      ...query,
-    });
-
     const result = await Service.aggregate(aggregationPipeline);
 
     return res.status(200).json({
       status: true,
       message: "Services found",
-      total: total ? total : 0,
       services: result,
     });
   } catch (error) {
