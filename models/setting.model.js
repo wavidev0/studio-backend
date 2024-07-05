@@ -27,11 +27,12 @@ const settingSchema = new mongoose.Schema(
 
     // cashAfterService: { type: Boolean, default: false },
 
-    commissionPercent :{ type: Number, default: 10 },
-
-    minWithdraw: { type: Number, default:0},
+    commissionPercent: { type: Number, default: 10 },
+    minWithdraw: { type: Number, default: 0 },
 
     firebaseKey: { type: Object, default: {} }, //firebase.json handle notification
+
+    durationOfvideo: { type: Number, default: 0 }, //always be in seconds
   },
   {
     timestamps: true,

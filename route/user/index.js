@@ -16,21 +16,23 @@ const otp = require("./otp.route");
 const service = require("./service.route");
 const chatTopic = require("./chatTopic.route");
 const chat = require("./chat.route");
+const video = require("./video.route");
 
-route.use("/chat", chat)
-route.use("/chatTopic", chatTopic)
-route.use("/service", service)
-route.use("/forgetPassword", otp)
-route.use("/notification", notification)
-route.use("/complain", complain)
+route.use("/chat", chat);
+route.use("/chatTopic", chatTopic);
+route.use("/service", service);
+route.use("/forgetPassword", otp);
+route.use("/notification", notification);
+route.use("/complain", complain);
 route.use("/banner", banner);
-route.use('/review',review)
-route.use('/coupon',coupon)
+route.use("/review", review);
+route.use("/coupon", coupon);
 route.use("/appointment", appointment);
 route.use("/wallet", wallet);
 route.use("/subPatient", subPatient);
 route.use("/doctor", doctor);
 route.use("/", user);
 route.use("/setting", setting);
+route.use("/video", video);
 
 module.exports = route;
