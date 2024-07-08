@@ -9,7 +9,7 @@ const videoSchema = new mongoose.Schema(
     videoImage: { type: String, default: "" },
     shareCount: { type: Number, default: 0 }, //when user share the video then shareCount increased
     doctor: { type: mongoose.Schema.Types.ObjectId, ref: "Doctor" },
-    isCommentAllowed: { type: Boolean, default: false },
+    isCommentAllowed: { type: Boolean, default: true },
   },
   {
     timestamps: true,

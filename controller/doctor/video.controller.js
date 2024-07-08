@@ -9,6 +9,7 @@ const WatchHistory = require("../../models/watchHistory.model");
 const { deleteFiles } = require("../../middleware/deleteFile");
 const mongoose = require("mongoose");
 const admin = require("../../firebase");
+const fs = require("fs");
 
 //generateUniqueVideoId
 const { generateUniqueVideoId } = require("../../middleware/generateUniqueVideoId");
@@ -245,7 +246,7 @@ exports.detailsOfVideo = async (req, res, next) => {
     return res.status(200).json({
       status: true,
       message: `Retrive videos of the particular doctor.`,
-      videos: videos,
+      videos: videos[0],
     });
   } catch (error) {
     console.log(error);

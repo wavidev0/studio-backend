@@ -3,8 +3,12 @@ const User = require("../../models/user.model");
 const VideoComment = require("../../models/videoComment.model");
 const LikeHistoryOfVideo = require("../../models/likeHistoryOfvideo.model");
 const WatchHistory = require("../../models/watchHistory.model");
+const Doctor = require("../../models/doctor.model");
+const Notification = require("../../models/notification.model");
 
+const admin = require("../../firebase");
 const mongoose = require("mongoose");
+const dayjs = require("dayjs");
 
 //get all videos of doctors
 exports.doctorVideos = async (req, res) => {
@@ -12,6 +16,9 @@ exports.doctorVideos = async (req, res) => {
     if (!req.query.userId) {
       return res.status(200).json({ status: false, message: "userId must be required." });
     }
+
+    const start = req.query.start ? parseInt(req.query.start) : 0;
+    const limit = req.query.limit ? parseInt(req.query.limit) : 20;
 
     const userId = new mongoose.Types.ObjectId(req.query.userId);
 
@@ -45,7 +52,7 @@ exports.doctorVideos = async (req, res) => {
         },
         {
           $addFields: {
-            isLike: { $in: [userId, "$likes.userId"] },
+            isLike: { $in: [userId, "$likes.user"] },
             totalLikes: { $size: "$likes" },
             totalComments: { $size: "$comments" },
           },
@@ -56,6 +63,7 @@ exports.doctorVideos = async (req, res) => {
             videoUrl: 1,
             description: 1,
             shareCount: 1,
+            isCommentAllowed: 1,
             name: "$doctor.name",
             image: "$doctor.image",
             degree: "$doctor.degree",
@@ -65,6 +73,8 @@ exports.doctorVideos = async (req, res) => {
           },
         },
         { $sort: { createdAt: -1 } },
+        { $skip: start * limit },
+        { $limit: limit },
       ]),
     ]);
 
@@ -143,7 +153,7 @@ exports.likeOrDislikeOfVideo = async (req, res) => {
         isLike: true,
       });
 
-      const doctor = await Doctor.findOne({ _id: video.doctor });
+      const doctor = await Doctor.findOne({ _id: video?.doctor });
 
       //checks if the doctor has an fcmToken
       if (doctor && doctor.fcmToken && doctor.fcmToken !== null) {
@@ -225,15 +235,7 @@ exports.commentOfVideo = async (req, res) => {
     const userId = new mongoose.Types.ObjectId(req.query.userId);
     const videoId = new mongoose.Types.ObjectId(req.query.videoId);
 
-    const [user, video, videoComment] = await Promise.all([
-      User.findOne({ _id: userId }),
-      Video.findOne({ _id: videoId }),
-      VideoComment.create({
-        user: userId,
-        video: videoId,
-        commentText: req.query.commentText.trim(),
-      }),
-    ]);
+    const [user, video] = await Promise.all([User.findOne({ _id: userId }), Video.findOne({ _id: videoId })]);
 
     if (!user) {
       return res.status(200).json({ status: false, message: "User does not found." });
@@ -246,6 +248,16 @@ exports.commentOfVideo = async (req, res) => {
     if (!video) {
       return res.status(200).json({ status: false, message: "video does not found." });
     }
+
+    if (!video.isCommentAllowed) {
+      return res.status(200).json({ status: false, message: "You do not have permission to comment on this video." });
+    }
+
+    const videoComment = await VideoComment.create({
+      user: userId,
+      video: videoId,
+      commentText: req.query.commentText.trim(),
+    });
 
     return res.status(200).json({ status: true, message: "Comment passed on video by that user.", data: videoComment });
   } catch (error) {

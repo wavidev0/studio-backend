@@ -10,4 +10,10 @@ route.get("/doctorVideosByadmin", checkAccess(), videoController.doctorVideosBya
 //delete video by admin
 route.delete("/deleteVideoByadmin", checkAccess(), videoController.deleteVideoByadmin);
 
+//get all comments for particular video by admin
+route.get("/videoComments", checkAccess(), videoController.videoComments);
+
+//delete video comment by admin
+route.delete("/deleteVideoComment", checkAccess(), videoController.deleteVideoComment);
+
 module.exports = route;
