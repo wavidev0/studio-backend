@@ -17,7 +17,7 @@ exports.store = async (req, res) => {
     const withdraw = new Withdraw();
     withdraw.name = req?.body?.name;
     withdraw.details = req?.body?.details?.split(",");
-    withdraw.image = req.file ? req.file.path : "";
+    withdraw.image = req.file ? process?.env?.baseURL + req.file.path : "";
     await withdraw.save();
 
     return res.status(200).json({
@@ -54,7 +54,7 @@ exports.update = async (req, res) => {
         }
       }
 
-      withdraw.image = req.file ? req.file.path : withdraw.image;
+      withdraw.image = req.file ? process?.env?.baseURL + req.file.path : withdraw.image;
     }
 
     withdraw.name = req?.body?.name ? req?.body?.name : withdraw.name;

@@ -7,7 +7,7 @@ exports.createWithdrawRequest = async (req, res) => {
     const { doctorId, amount, type, paymentGateway, paymentDetails } = req.body;
 
     if (!doctorId || !amount || !type || !paymentGateway || !paymentDetails) {
-      return res.status(200).send({ status: false, message: "DoctorId is required" });
+      return res.status(200).send({ status: false, message: "Oops ! Invalid details!" });
     }
 
     const doctor = await Doctor.findOne({
