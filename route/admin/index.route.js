@@ -21,6 +21,7 @@ const doctorWallet = require("./doctorWallet.route");
 const doctorBusy = require("./doctorBusy.route");
 const dashboard = require("./dashboard.route");
 const video = require("./video.route");
+const withdraw = require("./withdraw.route");
 
 route.use("/dashboard", dashboard);
 route.use("/doctorBusy", doctorBusy);
@@ -42,5 +43,6 @@ route.use("/", admin);
 route.use("/setting", setting);
 route.use("/user", user);
 route.use("/video", video);
+route.use("/withdraw", withdraw);
 
 module.exports = route;

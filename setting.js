@@ -1,9 +1,9 @@
 module.exports = {
   "_id": "65268c530489a584a41b35d9",
   "tnc": "https://www.google.com/",
-  "privacyPolicyLink": "https://www.googledsdsd",
+  "privacyPolicyLink": "https://www.google",
   "createdAt": "2023-10-11T11:51:47.941Z",
-  "updatedAt": "2024-06-29T08:19:02.671Z",
+  "updatedAt": "2024-07-10T08:30:40.609Z",
   "tax": 10,
   "isRazorPay": true,
   "isStripePay": true,
@@ -33,5 +33,6 @@ module.exports = {
     "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
     "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-epx54%40<FIREBASE_PROJECT_ID>.iam.gserviceaccount.com",
     "universe_domain": "googleapis.com"
-  }
+  },
+  "durationOfvideo": 60
 };

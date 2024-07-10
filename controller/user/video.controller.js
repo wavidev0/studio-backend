@@ -64,6 +64,7 @@ exports.doctorVideos = async (req, res) => {
             description: 1,
             shareCount: 1,
             isCommentAllowed: 1,
+            doctorId: "$doctor._id",
             name: "$doctor.name",
             image: "$doctor.image",
             degree: "$doctor.degree",
