@@ -9,18 +9,14 @@ const mongoose = require("mongoose");
 const admin = require("../../firebase");
 const { deleteFiles, deleteFile } = require("../../middleware/deleteFile");
 
-
 //create chat for image
 exports.createChat = async (req, res) => {
   try {
     const { doctorId, userId, messageType } = req.body;
 
-
-    if (!doctorId || !userId  || !messageType) {
+    if (!doctorId || !userId || !messageType) {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(400)
-        .json({ status: false, message: "Oops ! Invalid details." });
+      return res.status(400).json({ status: false, message: "Oops ! Invalid details." });
     }
 
     let doctor, user;
@@ -30,19 +26,15 @@ exports.createChat = async (req, res) => {
 
     if (!doctor) {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(200)
-        .json({ status: false, message: "doctor not found or invalid role." });
+      return res.status(200).json({ status: false, message: "doctor not found or invalid role." });
     }
 
     if (!user) {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(200)
-        .json({
-          status: false,
-          message: "user not found or invalid role.",
-        });
+      return res.status(200).json({
+        status: false,
+        message: "user not found or invalid role.",
+      });
     }
 
     let chatTopic;
@@ -67,7 +59,7 @@ exports.createChat = async (req, res) => {
     const chat = new Chat();
 
     chat.doctor = doctor._id;
-    chat.role = "user"
+    chat.role = "user";
     chat.user = user._id;
     if (messageType == 2) {
       chat.messageType = 2;
@@ -78,9 +70,7 @@ exports.createChat = async (req, res) => {
       chat.message = req.body.message;
     } else {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(200)
-        .json({ status: false, message: "messageType must be passed valid." });
+      return res.status(200).json({ status: false, message: "messageType must be passed valid." });
     }
 
     chat.chatTopic = chatTopic._id;
@@ -95,16 +85,13 @@ exports.createChat = async (req, res) => {
       message: "Success",
       data: chat,
     });
-
   } catch (error) {
     if (req.file) deleteFile(req.file);
     console.log(error);
-    return res
-      .status(500)
-      .json({
-        status: false,
-        message: error.message || "Internal Server Error",
-      });
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
   }
 };
 
@@ -112,12 +99,10 @@ exports.createChat = async (req, res) => {
 exports.getOldChatForUser = async (req, res) => {
   try {
     if (!req.query.doctor || !req.query.user) {
-      return res
-        .status(200)
-        .json({
-          status: false,
-          message: "doctor and user must be required.",
-        });
+      return res.status(200).json({
+        status: false,
+        message: "doctor and user must be required.",
+      });
     }
 
     const start = req.query.start ? parseInt(req.query.start) : 0;
@@ -136,19 +121,14 @@ exports.getOldChatForUser = async (req, res) => {
       }),
     ]);
 
-
     chatTopic = foundChatTopic;
 
     if (!doctor) {
-      return res
-        .status(200)
-        .json({ status: false, message: "Doctor does not found." });
+      return res.status(200).json({ status: false, message: "Doctor does not found." });
     }
 
     if (!user) {
-      return res
-        .status(200)
-        .json({ status: false, message: "User dose not found." });
+      return res.status(200).json({ status: false, message: "User dose not found." });
     }
 
     console.log("chatTopic", chatTopic);
@@ -168,22 +148,17 @@ exports.getOldChatForUser = async (req, res) => {
         .lean(),
     ]);
 
-    return res
-      .status(200)
-      .json({
-        status: true,
-        message: "finally, get old chat fetch successfully.",
-        chatTopic: chatTopic._id,
-        chat: chat,
-      });
+    return res.status(200).json({
+      status: true,
+      message: "finally, get old chat fetch successfully.",
+      chatTopic: chatTopic._id,
+      chat: chat,
+    });
   } catch (error) {
     console.log(error);
-    return res
-      .status(500)
-      .json({ status: false, error: error.message || "Internal Server Error" });
+    return res.status(500).json({ status: false, error: error.message || "Internal Server Error" });
   }
 };
-
 
 exports.createChatUser = async (req, res) => {
   try {
@@ -193,11 +168,7 @@ exports.createChatUser = async (req, res) => {
     }
 
     let chatTopic;
-    const [user, doctor, foundChatTopic] = await Promise.all([
-      User.findById(req.query.user),
-      Doctor.findById(req.query.doctor),
-      ChatTopic.findOne({doctor:req.query.doctor,user:req.query.user}),
-    ]);
+    const [user, doctor, foundChatTopic] = await Promise.all([User.findById(req.query.user), Doctor.findById(req.query.doctor), ChatTopic.findOne({ doctor: req.query.doctor, user: req.query.user })]);
 
     if (!user) {
       if (req.files) deleteFiles(req.files);
@@ -216,7 +187,6 @@ exports.createChatUser = async (req, res) => {
 
       chatTopic.doctor = doctor._id;
       chatTopic.user = user._id;
-
     }
 
     const chat = new Chat();

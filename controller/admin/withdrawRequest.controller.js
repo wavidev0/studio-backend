@@ -70,8 +70,6 @@ exports.getAll = async (req, res, next) => {
             createdAt: 1,
             status: 1,
             type: 1,
-            bankDetails: 1,
-            upiId: 1,
             payDate: 1,
             declineReason: 1,
             date: 1,

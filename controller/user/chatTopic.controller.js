@@ -1,8 +1,9 @@
 const ChatTopic = require("../../models/chatTopic.model");
 
 //import model
-const User = require("../../models/user.model");
 const Doctor = require("../../models/doctor.model");
+const User = require("../../models/user.model");
+const ChatBoat = require("../../models/chatBoat.model");
 
 //day.js
 const dayjs = require("dayjs");
@@ -24,9 +25,8 @@ exports.getChatList = async (req, res) => {
     const start = req.query.start ? parseInt(req.query.start) : 0;
     const limit = req.query.limit ? parseInt(req.query.limit) : 10;
 
-    const [user, chatList] = await Promise.all([
+    const [user, chatList, chatBoat] = await Promise.all([
       User.findById(userId),
-
       ChatTopic.aggregate([
         {
           $match: { user: userId },
@@ -152,6 +152,26 @@ exports.getChatList = async (req, res) => {
         { $skip: start * limit },
         { $limit: limit },
       ]),
+      ChatBoat.aggregate([
+        {
+          $match: { user: userId },
+        },
+        {
+          $project: {
+            chatTopic: "",
+            sender: "",
+            senderName: "",
+            senderImage: "",
+            services: [],
+            message: "",
+            role: "",
+            name: "",
+            image: "",
+            user: "",
+            time: "",
+          },
+        },
+      ]),
     ]);
 
     if (!user) {
@@ -162,7 +182,9 @@ exports.getChatList = async (req, res) => {
       return res.status(200).json({ status: false, message: "you are blocked by the admin." });
     }
 
-    return res.status(200).json({ status: true, message: "Success", data: chatList });
+    const responseList = chatBoat.concat(chatList);
+
+    return res.status(200).json({ status: true, message: "Success", data: responseList });
   } catch (error) {
     console.log(error);
     return res.status(500).json({ status: false, message: error.errorMessage || "Internal Server Error" });

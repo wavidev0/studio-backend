@@ -1,35 +1,27 @@
 const User = require("../../models/user.model");
 const Wallet = require("../../models/userWallet.model");
-const { capitalizeFirstLetter } = require('../../middleware/capitalize')
+const ChatBoat = require("../../models/chatBoat.model");
+
+const { capitalizeFirstLetter } = require("../../middleware/capitalize");
+
 //Cryptr
 const Cryptr = require("cryptr");
 const cryptr = new Cryptr("myTotallySecretKey");
 const fs = require("fs");
 
 const userFunction = async (user, data_) => {
-
   const data = data_.body;
   const file = data_.file;
 
-  console.log("data----------------------------------",data);
+  console.log("data----------------------------------", data);
 
-  user.image = data.image
-    ? data.image
-    : !user.image && !file
-      ? `${process?.env?.baseURL}storage/male.png`
-      : file
-        ? process?.env?.baseURL + file.path
-        : user.image;
+  user.image = data.image ? data.image : !user.image && !file ? `${process?.env?.baseURL}storage/male.png` : file ? process?.env?.baseURL + file.path : user.image;
 
-  user.uniqueId = user.uniqueId
-    ? user.uniqueId
-    : Math.floor(Math.random() * 1000000 + 999999);
+  user.uniqueId = user.uniqueId ? user.uniqueId : Math.floor(Math.random() * 1000000 + 999999);
   user.name = data.name ? capitalizeFirstLetter(data.name.trim()) : user?.name;
 
   user.email = data.email ? data.email.trim() : user?.email;
-  user.password = data?.password
-    ? cryptr.encrypt(data?.password)
-    : user?.password;
+  user.password = data?.password ? cryptr.encrypt(data?.password) : user?.password;
 
   user.loginType = data?.loginType ? data?.loginType : user.loginType;
   user.age = data?.age ? data.age : user?.age;
@@ -43,9 +35,7 @@ const userFunction = async (user, data_) => {
   await user.save();
 
   //return user with decrypt password
-  user.password = data.password
-    ? await cryptr.decrypt(user.password)
-    : user.password;
+  user.password = data.password ? await cryptr.decrypt(user.password) : user.password;
 
   return user;
 };
@@ -53,10 +43,7 @@ const userFunction = async (user, data_) => {
 //check the user is exists or not with loginType 1 (email-password)
 exports.checkUser = async (req, res) => {
   try {
-    if (!req.query.email || !req.query.loginType || !req.query.password)
-      return res
-        .status(200)
-        .json({ status: false, message: "Oops ! Invalid details!" });
+    if (!req.query.email || !req.query.loginType || !req.query.password) return res.status(200).json({ status: false, message: "Oops ! Invalid details!" });
 
     const user = await User.findOne({
       email: req.query.email,
@@ -65,10 +52,7 @@ exports.checkUser = async (req, res) => {
     });
 
     if (user) {
-      if (
-        cryptr.decrypt(user.password ? user.password.toString() : "") !==
-        req.query.password
-      ) {
+      if (cryptr.decrypt(user.password ? user.password.toString() : "") !== req.query.password) {
         return res.status(200).json({
           status: false,
           message: "Password doesn't match for this user.",
@@ -101,17 +85,13 @@ exports.checkUser = async (req, res) => {
 exports.loginSignup = async (req, res) => {
   try {
     if (!req.body.loginType || !req.body.fcmToken) {
-      return res
-        .status(200)
-        .json({ status: false, message: "Oops ! Invalid details!!" });
+      return res.status(200).json({ status: false, message: "Oops ! Invalid details!!" });
     }
 
     let userQuery;
     if (req.body.loginType == 3) {
       if (!req.body.mobile) {
-        return res
-          .status(200)
-          .json({ status: false, message: "Mobile must be required!" });
+        return res.status(200).json({ status: false, message: "Mobile must be required!" });
       }
 
       const userQuery = await User.findOne({
@@ -123,9 +103,7 @@ exports.loginSignup = async (req, res) => {
         if (userQuery.isBlock) {
           console.log("mobileUser.isBlock", mobileUser.isBlock);
 
-          return res
-            .status(200)
-            .json({ status: false, message: "You are blocked by admin." });
+          return res.status(200).json({ status: false, message: "You are blocked by admin." });
         }
 
         const user_ = await userFunction(userQuery, req);
@@ -146,8 +124,8 @@ exports.loginSignup = async (req, res) => {
         const wallet = new Wallet({
           user: user._id,
         });
-        
-        await wallet.save()
+
+        await wallet.save();
 
         return res.status(200).json({
           status: true,
@@ -159,9 +137,7 @@ exports.loginSignup = async (req, res) => {
       }
     } else if (req.body.loginType == 2) {
       if (!req.body.email) {
-        return res
-          .status(200)
-          .json({ status: false, message: "Email must be required!" });
+        return res.status(200).json({ status: false, message: "Email must be required!" });
       }
 
       if (req.body.email) {
@@ -207,9 +183,7 @@ exports.loginSignup = async (req, res) => {
 
     if (user) {
       if (user.isBlock) {
-        return res
-          .status(200)
-          .json({ status: false, message: "You are blocked by admin." });
+        return res.status(200).json({ status: false, message: "You are blocked by admin." });
       }
 
       const user_ = await userFunction(user, req);
@@ -233,24 +207,21 @@ exports.loginSignup = async (req, res) => {
       }
 
       if (emailExists) {
-        return res
-          .status(200)
-          .json({ status: false, message: "Email already exists!" });
+        return res.status(200).json({ status: false, message: "Email already exists!" });
       }
 
       const newUser = new User();
 
       const user = await userFunction(newUser, req);
 
-      console.log("user------last", user);
-      const wallet = new Wallet({
-        user: user._id,
-      });
-      await wallet.save()
+      const chatBoat = new ChatBoat({ user: user._id });
+      const wallet = new Wallet({ user: user._id });
+
+      await Promise.all([wallet.save(), chatBoat.save()]);
 
       return res.status(200).json({
         status: true,
-        message: "finally, user Signup Successfully!",
+        message: "User Signup Successfully!",
         user,
         wallet,
         signup: true,
@@ -268,9 +239,7 @@ exports.loginSignup = async (req, res) => {
 exports.getProfile = async (req, res) => {
   try {
     if (!req.query.userId) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Invalid Details" });
+      return res.status(200).send({ status: false, message: "Invalid Details" });
     }
     const user = await User.findOne({
       _id: req?.query?.userId,
@@ -287,20 +256,14 @@ exports.getProfile = async (req, res) => {
     });
   } catch (error) {
     console.log(error);
-    return res
-      .status(500)
-      .send({ status: false, message: "Internal server error" });
+    return res.status(500).send({ status: false, message: "Internal server error" });
   }
 };
 
 exports.updateUser = async (req, res) => {
   try {
-    console.log('req.query', req.query)
-    console.log('req.body', req.body)
     if (!req.query.userId) {
-      return req
-        .status(200)
-        .send({ status: false, message: "invalid details" });
+      return req.status(200).send({ status: false, message: "invalid details" });
     }
     const user = await User.findById(req.query.userId);
     if (!user || user?.isDelete === true) {
@@ -317,9 +280,7 @@ exports.updateUser = async (req, res) => {
 
       user.image = process?.env?.baseURL + req?.file?.path;
     }
-    user.password = req.body.password
-      ? cryptr.encrypt(req.body.password)
-      : user.password;
+    user.password = req.body.password ? cryptr.encrypt(req.body.password) : user.password;
 
     user.age = req?.body?.age ? req?.body?.age : user.age;
     user.mobile = req.body.mobile ? req.body.mobile : user.mobile;
@@ -333,23 +294,17 @@ exports.updateUser = async (req, res) => {
     user.gender = req?.body?.gender || user.gender;
     await user.save();
 
-    return res
-      .status(200)
-      .send({ status: true, message: "User Updated Successfully", user });
+    return res.status(200).send({ status: true, message: "User Updated Successfully", user });
   } catch (error) {
     console.log(error);
-    return res
-      .status(500)
-      .send({ status: false, message: "Internal server error" });
+    return res.status(500).send({ status: false, message: "Internal server error" });
   }
 };
 
 exports.deleteUser = async (req, res) => {
   try {
     if (!req.query.userId) {
-      return req
-        .status(200)
-        .send({ status: false, message: "invalid details" });
+      return req.status(200).send({ status: false, message: "invalid details" });
     }
     const user = await User.findById(req.query.userId);
     if (!user || user?.isDelete === true) {
@@ -361,12 +316,9 @@ exports.deleteUser = async (req, res) => {
     return res.status(200).send({ status: true, message: "User Deleted" });
   } catch (error) {
     console.log(error);
-    return res
-      .status(500)
-      .send({ status: false, message: "Internal server error" });
+    return res.status(500).send({ status: false, message: "Internal server error" });
   }
 };
-
 
 exports.setPassword = async (req, res) => {
   try {
@@ -379,8 +331,7 @@ exports.setPassword = async (req, res) => {
       return res.status(200).json({ status: false, message: "you are blocked by admin!" });
     }
 
-    if (!req.body || !req.body.newPassword || !req.body.confirmPassword)
-      return res.status(200).json({ status: false, message: "Oops ! Invalid details!!" });
+    if (!req.body || !req.body.newPassword || !req.body.confirmPassword) return res.status(200).json({ status: false, message: "Oops ! Invalid details!!" });
 
     if (req.body.newPassword === req.body.confirmPassword) {
       user.password = cryptr.encrypt(req.body.newPassword);

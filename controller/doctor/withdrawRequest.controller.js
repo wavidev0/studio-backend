@@ -4,16 +4,11 @@ const setting = require("../../setting");
 
 exports.createWithdrawRequest = async (req, res) => {
   try {
-    const { doctorId, amount, type, paymentGateway, paymentDetails } = req.body;
+    const { doctorId, amount, paymentGateway, paymentDetails } = req.body;
 
-    if (!doctorId || !amount || !type || !paymentGateway || !paymentDetails) {
+    if (!doctorId || !amount || !paymentGateway || !paymentDetails) {
       return res.status(200).send({ status: false, message: "Oops ! Invalid details!" });
     }
-
-    const doctor = await Doctor.findOne({
-      _id: req.query.doctorId,
-      isDelete: false,
-    });
 
     if (amount < setting.minWithdraw) {
       return res.status(200).send({
@@ -22,6 +17,7 @@ exports.createWithdrawRequest = async (req, res) => {
       });
     }
 
+    const doctor = await Doctor.findOne({ _id: req.query.doctorId, isDelete: false });
     if (!doctor) {
       return res.status(200).send({ status: false, message: "Doctor not found" });
     }
@@ -53,13 +49,10 @@ exports.createWithdrawRequest = async (req, res) => {
     }
 
     const request = new WithdrawRequest();
-
     request.doctor = doctor._id;
     request.amount = parseInt(amount);
-    request.type = parseInt(type);
     request.paymentGateway = paymentGateway;
     request.paymentDetails = paymentDetails.map((detail) => detail.replace("[", "").replace("]", ""));
-
     await request.save();
 
     const newRequest = await WithdrawRequest.findById(request._id).populate("doctor");

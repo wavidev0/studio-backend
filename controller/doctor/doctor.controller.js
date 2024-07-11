@@ -167,69 +167,15 @@ exports.updateProfile = async (req, res) => {
     doctor.experienceDetails = req.body.experienceDetails ? req.body.experienceDetails.split(",") : doctor.experienceDetails;
     doctor.image = req.file ? process.env.baseURL + req.file.path : doctor.image;
 
-    doctor.bankDetails = {
-      bankName: req.body.bankName || doctor.bankDetails.bankName,
-      accountNumber: req.body.accountNumber || doctor.bankDetails.accountNumber,
-      IFSCCode: req.body.IFSCCode || doctor.bankDetails.IFSCCode,
-      branchName: req.body.branchName || doctor.bankDetails.branchName,
-    };
-
     await doctor.save();
 
     return res.status(200).send({
       status: true,
-      message: "Doctor found successfully",
+      message: "Doctor update successfully",
       data: doctor,
     });
   } catch (error) {
     if (req.file) deleteFile(req.file);
-    console.error(error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Internal Server Error",
-    });
-  }
-};
-
-exports.updateBankDetails = async (req, res) => {
-  try {
-    if (!req.query.doctorId) {
-      if (req.file) deleteFile(req.file);
-      return res.status(200).send({ status: false, message: "DoctorId is required" });
-    }
-    const doctor = await Doctor.findOne({
-      _id: req.query.doctorId,
-      isDelete: false,
-    });
-
-    if (!doctor) {
-      if (req.file) deleteFile(req.file);
-      return res.status(200).send({ status: false, message: "Doctor not found" });
-    }
-
-    if (doctor.isBlock) {
-      if (req.file) deleteFile(req.file);
-      return res.status(200).send({
-        status: false,
-        message: "Your are blocked by admin,contact admin for further details",
-      });
-    }
-
-    doctor.bankDetails.bankName = req.body.bankName || doctor.bankDetails.bankName;
-    doctor.bankDetails.accountNumber = req.body.accountNumber || doctor.bankDetails.accountNumber;
-    doctor.bankDetails.IFSCCode = req.body.IFSCCode || doctor.bankDetails.IFSCCode;
-    doctor.bankDetails.branchName = req.body.branchName || doctor.bankDetails.branchName;
-    doctor.bankDetails.image = req.file ? process.env.baseURL + req.file.path : doctor.bankDetails.image;
-    doctor.bankDetails.name = req.body.name || doctor.bankDetails.name;
-    doctor.upiId = req.body.upiId || doctor.upiId;
-    doctor.paymentType = req.body.paymentType || doctor.paymentType;
-    await doctor.save();
-    return res.status(200).send({
-      status: true,
-      message: "Doctor bank details successfully",
-      data: doctor,
-    });
-  } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,

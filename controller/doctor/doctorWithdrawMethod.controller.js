@@ -1,0 +1,48 @@
+const DoctorWithdrawMethod = require("../../models/doctorWithdrawMethod.model");
+const Doctor = require("../../models/doctor.model");
+
+const mongoose = require("mongoose");
+
+//update payment method details by doctor
+exports.updateDetailsOfPaymentMethods = async (req, res) => {
+  try {
+    const { doctorId, paymentMethods } = req.body;
+
+    if (!doctorId || !paymentMethods || !Array.isArray(paymentMethods)) {
+      return res.status(200).send({ status: false, message: "Oops ! Invalid details!" });
+    }
+
+    console.log("paymentMethods ", paymentMethods);
+
+    const id = new mongoose.Types.ObjectId(doctorId);
+
+    const doctor = await Doctor.findOne({ _id: id, isDelete: false });
+    if (!doctor) {
+      return res.status(200).send({ status: false, message: "Doctor not found" });
+    }
+
+    if (doctor.isBlock) {
+      return res.status(200).send({
+        status: false,
+        message: "You are blocked by admin, contact admin for further details.",
+      });
+    }
+
+    const doctorWithdrawMethod = new DoctorWithdrawMethod();
+    doctorWithdrawMethod.doctor = doctor._id;
+    doctorWithdrawMethod.paymentMethods = paymentMethods?.map((method) => ({
+      paymentGateway: method.paymentGateway,
+      paymentDetails: method.paymentDetails.map((detail) => detail.replace("[", "").replace("]", "")),
+    }));
+
+    await doctorWithdrawMethod.save();
+
+    return res.status(200).send({ status: true, message: "Success", data: doctorWithdrawMethod });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};

@@ -224,18 +224,12 @@ exports.updateProfile = async (req, res) => {
     doctor.education = req.body.education ? req.body.education : doctor.education;
     doctor.experienceDetails = req.body.experienceDetails ? req.body.experienceDetails.split(",") : doctor.experienceDetails;
     doctor.image = req.file ? process.env.baseURL + req.file.path : doctor.image;
-    doctor.bankDetails = {
-      bankName: req.body.bankName || doctor.bankDetails.bankName,
-      accountNumber: req.body.accountNumber || doctor.bankDetails.accountNumber,
-      IFSCCode: req.body.IFSCCode || doctor.bankDetails.IFSCCode,
-      branchName: req.body.branchName || doctor.bankDetails.branchName,
-    };
-
+ 
     await doctor.save();
 
     return res.status(200).send({
       status: true,
-      message: "Doctor found successfully",
+      message: "Doctor update successfully",
       data: doctor,
     });
   } catch (error) {

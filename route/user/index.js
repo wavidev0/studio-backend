@@ -17,6 +17,7 @@ const service = require("./service.route");
 const chatTopic = require("./chatTopic.route");
 const chat = require("./chat.route");
 const video = require("./video.route");
+const chatBoat = require("./chatBoat.route");
 
 route.use("/chat", chat);
 route.use("/chatTopic", chatTopic);
@@ -34,5 +35,6 @@ route.use("/doctor", doctor);
 route.use("/", user);
 route.use("/setting", setting);
 route.use("/video", video);
+route.use("/chatBoat", chatBoat);
 
 module.exports = route;
