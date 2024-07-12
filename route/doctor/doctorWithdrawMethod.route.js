@@ -7,4 +7,7 @@ const doctorWithdrawMethodController = require("../../controller/doctor/doctorWi
 //update payment method details by doctor
 route.post("/updateDetailsOfPaymentMethods", checkAccess(), doctorWithdrawMethodController.updateDetailsOfPaymentMethods);
 
+//get payment method details of the doctor
+route.get("/getDetailsOfPaymentMethods", checkAccess(), doctorWithdrawMethodController.getDetailsOfPaymentMethods);
+
 module.exports = route;

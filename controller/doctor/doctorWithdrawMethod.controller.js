@@ -46,3 +46,38 @@ exports.updateDetailsOfPaymentMethods = async (req, res) => {
     });
   }
 };
+
+//get payment method details of the doctor
+exports.getDetailsOfPaymentMethods = async (req, res) => {
+  try {
+    const { doctorId } = req.query;
+
+    if (!doctorId) {
+      return res.status(200).send({ status: false, message: "Oops ! Invalid details!" });
+    }
+
+    const id = new mongoose.Types.ObjectId(doctorId);
+
+    const doctor = await Doctor.findOne({ _id: id, isDelete: false });
+    if (!doctor) {
+      return res.status(200).send({ status: false, message: "Doctor not found" });
+    }
+
+    if (doctor.isBlock) {
+      return res.status(200).send({
+        status: false,
+        message: "You are blocked by admin, contact admin for further details.",
+      });
+    }
+
+    const doctorWithdrawMethod = await DoctorWithdrawMethod.findOne({ doctor: id });
+
+    return res.status(200).send({ status: true, message: "Success", data: doctorWithdrawMethod });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).send({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};
