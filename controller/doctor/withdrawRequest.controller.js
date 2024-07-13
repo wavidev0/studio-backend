@@ -17,7 +17,7 @@ exports.createWithdrawRequest = async (req, res) => {
       });
     }
 
-    const doctor = await Doctor.findOne({ _id: req.query.doctorId, isDelete: false });
+    const doctor = await Doctor.findOne({ _id: doctorId, isDelete: false });
     if (!doctor) {
       return res.status(200).send({ status: false, message: "Doctor not found" });
     }
