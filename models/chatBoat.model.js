@@ -3,9 +3,16 @@ const mongoose = require("mongoose");
 const chatBoatSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
-    message: { type: String, default: "" },
-    time: { type: String, default: "" },
-    isSendByUser: { type: Boolean, default: false },
+    message: {
+      type: [
+        {
+          text: { type: String, required: true },
+          time: { type: String, required: true },
+          isSendByUser: { type: Boolean, required: true },
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

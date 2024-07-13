@@ -7,7 +7,7 @@ exports.createChatBoat = async (req, res) => {
     const { userId, message, time, isSendByUser } = req.body;
 
     if (!userId || !message || !time) {
-      return res.status(400).json({ status: false, message: "Oops ! Invalid details." });
+      return res.status(400).json({ status: false, message: "Oops! Invalid details." });
     }
 
     const [chatBoat, user] = await Promise.all([ChatBoat.findOne({ user: userId }), User.findById(userId)]);
@@ -19,34 +19,30 @@ exports.createChatBoat = async (req, res) => {
       });
     }
 
+    const messageObject = { text: message, time, isSendByUser };
+
     if (chatBoat) {
-      chatBoat.user = userId;
-      chatBoat.message = message;
-      chatBoat.time = time;
-      chatBoat.isSendByUser = isSendByUser;
+      chatBoat.message.push(messageObject);
       await chatBoat.save();
 
       return res.status(200).json({
         status: true,
-        message: "ChatBoat created.",
+        message: "Message added to ChatBoat.",
         data: chatBoat,
       });
     } else {
       const newChatBoat = new ChatBoat();
       newChatBoat.user = userId;
-      newChatBoat.message = message;
-      newChatBoat.time = time;
-      newChatBoat.isSendByUser = isSendByUser;
+      newChatBoat.message = [messageObject];
       await newChatBoat.save();
 
       return res.status(200).json({
         status: true,
-        message: "ChatBoat created.",
+        message: "ChatBoat created with the first message.",
         data: newChatBoat,
       });
     }
   } catch (error) {
-    if (req.file) deleteFile(req.file);
     console.log(error);
     return res.status(500).json({
       status: false,
@@ -79,7 +75,6 @@ exports.getChatBoat = async (req, res) => {
       data: chatBoat,
     });
   } catch (error) {
-    if (req.file) deleteFile(req.file);
     console.log(error);
     return res.status(500).json({
       status: false,
