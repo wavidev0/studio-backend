@@ -29,17 +29,14 @@ exports.createWithdrawRequest = async (req, res) => {
       });
     }
 
-    if (req.query.amount > doctor.wallet) {
+    if (amount > doctor.wallet) {
       return res.status(200).send({
         status: false,
         message: "You can not withdraw more than your current wallet amount",
       });
     }
 
-    const existingRequest = await WithdrawRequest.findOne({
-      doctor: doctor._id,
-      status: 1,
-    });
+    const existingRequest = await WithdrawRequest.findOne({ doctor: doctor._id, status: 1 });
 
     if (existingRequest) {
       return res.status(200).send({
