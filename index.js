@@ -7,14 +7,15 @@ const moment = require("moment");
 var logger = require("morgan");
 const path = require("path");
 const cron = require("node-cron");
-app.use(express.json());
 
+app.use(express.json());
 app.use(cors());
 app.use(logger("dev"));
 require("./middleware/mongodb");
-const Doctor = require('./models/doctor.model')
-const Attendance = require('./models/attendance.model')
-const Setting = require('./models/setting.model')
+
+const Doctor = require("./models/doctor.model");
+const Attendance = require("./models/attendance.model");
+const Setting = require("./models/setting.model");
 
 const settingJson = require("./setting");
 
@@ -47,7 +48,6 @@ global.updateSettingFile = (settingData) => {
   console.log("Settings file updated.");
 };
 
-
 async function updateAttendance(doctorId, action) {
   try {
     const todayDate = moment().format("YYYY-MM-DD");
@@ -72,9 +72,7 @@ async function updateAttendance(doctorId, action) {
 
     if (action == 2) {
       if (absentIndex !== -1 || dateIndex !== -1) {
-        console.log(
-          `Attendance for today has already been marked for ${doctor.name}`
-        );
+        console.log(`Attendance for today has already been marked for ${doctor.name}`);
         return;
       }
 
@@ -87,8 +85,7 @@ async function updateAttendance(doctorId, action) {
       attendanceRecord.absentDates.push(todayDate);
     }
 
-    attendanceRecord.totalDays =
-      attendanceRecord.attendCount + attendanceRecord.absentCount;
+    attendanceRecord.totalDays = attendanceRecord.attendCount + attendanceRecord.absentCount;
 
     doctor.isAttend = false;
 
@@ -105,7 +102,7 @@ async function updateAttendance(doctorId, action) {
   }
 }
 
-// Expert who are not attend are count as absent for the day
+//Expert who are not attend are count as absent for the day
 cron.schedule("50 23 * * *", async () => {
   try {
     const allDoctors = await Doctor.find({ isDelete: false });
@@ -119,13 +116,12 @@ cron.schedule("50 23 * * *", async () => {
     }
 
     const doctor = await Doctor.updateMany({ isAttend: false });
- 
+
     console.log("Cron job executed successfully.");
   } catch (error) {
     console.error("Error executing cron job:", error);
   }
 });
-
 
 const indexRoute = require("./route/index");
 app.use(indexRoute);
@@ -140,8 +136,6 @@ require("./socket");
 
 app.use("/storage", express.static(path.join(__dirname, "storage")));
 
-
 server.listen(port, () => {
-  console.log(`magic happen on ${port} `);
-})
-
+  console.log(`magic happen on ${port}`);
+});

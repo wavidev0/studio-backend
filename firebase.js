@@ -1,12 +1,11 @@
 const admin = require("firebase-admin");
 const initializeSettings = require("./index");
-const firebaseJson = require('./firebase.json');
 
 const initFirebase = async () => {
   try {
     await initializeSettings;
     admin.initializeApp({
-      credential: admin.credential.cert(firebaseJson),
+      credential: admin.credential.cert(settingJSON.firebaseKey),
     });
     console.log("Firebase Admin SDK initialized successfully");
     return admin;
