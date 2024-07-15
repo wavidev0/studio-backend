@@ -30,7 +30,6 @@ io.on("connection", async (socket) => {
 
     const chatTopic = await ChatTopic.findById(data?.chatTopicId).populate("doctor user");
 
-    console.log("chatTopic------------------42", chatTopic.user);
 
     const doctorRoom = "globalRoom:" + chatTopic?.doctor?._id.toString();
     const userRoom = "globalRoom:" + chatTopic?.user?._id.toString();
@@ -76,7 +75,6 @@ io.on("connection", async (socket) => {
       }
 
       console.log("data.role", data.role);
-      console.log("----------receiver?.fcmToken", receiver);
       if (!receiver?.isBlock) {
         const payload = {
           token: receiver?.fcmToken,
@@ -85,6 +83,16 @@ io.on("connection", async (socket) => {
             body: `${sender?.name} sent a message: ${data?.message}`,
             image: sender.image,
           },
+          data: {
+            senderId:sender._id.toString(),
+            receiverId:receiver._id.toString(),
+            chatTopic:chatTopic._id.toString(),
+            senderImage: sender.image,
+            receiverImage: receiver.image,
+            designation: receiver.designation ? receiver.designation : sender.designation,
+            senderName: sender.name,
+            receiverName: receiver.name,
+          }
         };
 
         const adminPromise = await admin;
@@ -297,7 +305,6 @@ io.on("connection", async (socket) => {
           user: data.userId,
         });
 
-        console.log("chatTopic------------419", chatTopic);
 
         const chat = new Chat();
 
@@ -356,7 +363,6 @@ io.on("connection", async (socket) => {
             user: data.userId,
           });
 
-          console.log("chatTopic------------419", chatTopic);
 
           const chat = new Chat();
 
@@ -444,7 +450,6 @@ io.on("connection", async (socket) => {
           user: data.userId,
         });
 
-        console.log("chatTopic------------588", chatTopic);
         const chat = new Chat();
 
         if (!chatTopic) {
@@ -503,7 +508,6 @@ io.on("connection", async (socket) => {
             user: data.userId,
           });
 
-          console.log("chatTopic------------655", chatTopic);
           const chat = new Chat();
 
           if (!chatTopic) {
@@ -611,7 +615,6 @@ io.on("connection", async (socket) => {
         });
 
         const chat = new Chat();
-        console.log("chatTopic------------787", chatTopic);
 
         if (!chatTopic) {
           console.log("come here------------793");
@@ -657,9 +660,7 @@ io.on("connection", async (socket) => {
         });
 
         const chat = new Chat();
-        console.log("chatTopic------------787", chatTopic);
         if (!chatTopic) {
-          console.log("come here------------851");
           chatTopic = new ChatTopic();
 
           chatTopic.chat = chat._id;
@@ -914,6 +915,6 @@ io.on("connection", async (socket) => {
           }
         }
       }
-    }
+    }""
   });
 });

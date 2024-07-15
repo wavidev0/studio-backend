@@ -21,7 +21,7 @@ exports.get = async (req, res) => {
       return res.status(200).send({ status: false, message: "User Not Found" });
     }
 
-    const wallet = await Wallet.findOne({ user: req.query.userId });
+    const wallet = await Wallet.findOne({ user: user._id });
     if (!wallet) {
       return res
         .status(200)
@@ -103,8 +103,8 @@ exports.loadWallet = async (req, res) => {
       couponId: coupon && coupon._id,
       couponAmount: coupon && bonusAmount,
       date: moment().format("YYYY-MM-DD"),
-      time : moment().format("HH:MM a"),
-      uniqueId : await generateId()
+      time: moment().format("HH:MM a"),
+      uniqueId: await generateId(),
     });
 
     await history.save();
@@ -187,7 +187,7 @@ exports.getWalletHistory = async (req, res) => {
   //           preserveNullAndEmptyArrays: true
   //         }
   //       }
-        
+
   //     ]),
   //   ]);
   //   if (!wallet) {
@@ -201,8 +201,8 @@ exports.getWalletHistory = async (req, res) => {
   //     data: wallet,
   //     history,
   //   });
-  // } 
-  
+  // }
+
   try {
     if (!req.query.userId || !req.query.month) {
       return res
@@ -222,9 +222,7 @@ exports.getWalletHistory = async (req, res) => {
     }).sort({ date: 1 });
 
     if (!user) {
-      return res
-        .status(200)
-        .send({ status: false, message: "User not found" });
+      return res.status(200).send({ status: false, message: "User not found" });
     }
 
     if (user.isBlock) {
@@ -250,15 +248,8 @@ exports.getWalletHistory = async (req, res) => {
           ...dateFilter,
         },
       },
-      {
-        $sort: { date: -1 },
-      },
-      {
-        $skip: skipAmount,
-      },
-      {
-        $limit: limit,
-      },
+
+     
       {
         $lookup: {
           from: "appointments",
@@ -271,7 +262,6 @@ exports.getWalletHistory = async (req, res) => {
                 appointmentId: 1,
                 date: 1,
                 time: 1,
-
               },
             },
           ],
@@ -284,13 +274,21 @@ exports.getWalletHistory = async (req, res) => {
           preserveNullAndEmptyArrays: true,
         },
       },
+      {
+        $sort: { createdAt: -1 },
+      },
+      {
+        $skip: skipAmount,
+      },
+      {
+        $limit: limit,
+      },
     ]);
-const total = data.length
-    return res.status(200).send({ status: true, message: "Success", total, data });
-  } 
-  
-  
-  catch (error) {
+    const total = data.length;
+    return res
+      .status(200)
+      .send({ status: true, message: "Success", total, data });
+  } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
@@ -298,8 +296,6 @@ const total = data.length
     });
   }
 };
-
-
 
 async function generateId() {
   let newId;

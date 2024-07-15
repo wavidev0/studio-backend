@@ -604,7 +604,7 @@ exports.monthlyState = async (req, res) => {
         },
       },
       {
-        $match: { status: 4, ...dateFilter },
+        $match: { status: 3, ...dateFilter },
       },
       {
         $addFields: {
@@ -656,7 +656,7 @@ exports.monthlyState = async (req, res) => {
           doctors: { $size: "$uniqueDoctors" },
           tax: 1,
           doctorEarning: 1,
-          doctorEarning: 1,
+          adminEarning: 1,
         },
       },
       {

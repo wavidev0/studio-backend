@@ -15,7 +15,6 @@ exports.get = async (req, res) => {
       },
     };
 
-
     const start = parseInt(req?.query?.start) || 0;
     const limit = parseInt(req?.query?.limit) || 10;
     const skipAmount = start * limit;
@@ -50,9 +49,7 @@ exports.get = async (req, res) => {
           ...dateFilter,
         },
       },
-      {
-        $sort: { date: -1 },
-      },
+
       {
         $lookup: {
           from: "appointments",
@@ -76,6 +73,15 @@ exports.get = async (req, res) => {
           path: "$appointment",
           preserveNullAndEmptyArrays: true,
         },
+      },
+      {
+        $skip: skipAmount,
+      },
+      {
+        $limit: limit,
+      },
+      {
+        $sort: { createdAt: -1 },
       },
     ]);
 
