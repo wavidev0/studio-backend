@@ -83,7 +83,7 @@ exports.createRequest = async (req, res) => {
     request.password = password;
     request.age = age;
     request.mobile = mobile;
-    request.gender = gender;
+    request.gender = gender.toLowerCase();
     request.country = country;
     request.designation = designation;
     request.dob = moment(dob, "YYYY-MM-DD").format("YYYY-MM-DD");
@@ -105,7 +105,6 @@ exports.createRequest = async (req, res) => {
     request.countryCode = countryCode;
     await request.save();
 
-    console.log("request------------------------------", request)
     return res
       .status(200)
       .send({
