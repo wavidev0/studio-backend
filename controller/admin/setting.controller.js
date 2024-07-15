@@ -1,18 +1,8 @@
 const Setting = require("../../models/setting.model");
 
-const fs = require("fs");
-const settingJSON = require("../../setting");
-
-//function to update the setting.js file
-const updateSettingFile = (settingData) => {
-  const settingJSON = JSON.stringify(settingData, null, 2);
-  fs.writeFileSync("setting.js", `module.exports = ${settingJSON};`, "utf8");
-};
-
 exports.get = async (req, res) => {
   try {
-    const setting = global.settingJSON;
-
+    const setting = settingJSON ? settingJSON : null;
     if (!setting) {
       return res.status(200).send({ status: false, message: "Setting Not Exist" });
     }
@@ -41,7 +31,7 @@ exports.update = async (req, res) => {
     setting.privacyPolicyLink = req.body.privacyPolicyLink || setting.privacyPolicyLink;
     setting.razorPayId = req.body.razorPayId || setting.razorPayId;
     setting.razorSecretKey = req.body.razorSecretKey || setting.razorSecretKey;
-    setting.stripePublishableKey = req.body.stripePublishableKey|| setting.stripePublishableKey;
+    setting.stripePublishableKey = req.body.stripePublishableKey || setting.stripePublishableKey;
     setting.stripeSecretKey = req.body.stripeSecretKey || setting.stripeSecretKey;
 
     setting.zegoAppId = req.body.zegoAppId || setting.zegoAppId;
@@ -51,7 +41,7 @@ exports.update = async (req, res) => {
     setting.currencySymbol = req.body.currencySymbol || setting.currencySymbol;
     setting.currencyName = req.body.currencyName || setting.currencyName;
 
-    setting.tax = req.body.tax || setting.tax
+    setting.tax = req.body.tax || setting.tax;
     setting.minWithdraw = req.body.minWithdraw || setting.minWithdraw;
     setting.commissionPercent = req.body.commissionPercent || setting.commissionPercent;
     setting.durationOfvideo = req.body.durationOfvideo ? Number(req.body.durationOfvideo) : setting.durationOfvideo;
@@ -61,6 +51,7 @@ exports.update = async (req, res) => {
     await setting.save();
 
     updateSettingFile(setting);
+
     return res.status(200).send({ status: true, message: "Success!!", setting });
   } catch (error) {
     console.log(error);
@@ -98,6 +89,7 @@ exports.handleSwitch = async (req, res) => {
     await setting.save();
 
     updateSettingFile(setting);
+
     return res.status(200).send({ status: true, message: "success!!", setting });
   } catch (error) {
     console.log(error);

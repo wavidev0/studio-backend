@@ -13,6 +13,8 @@ app.use(cors());
 app.use(logger("dev"));
 require("./middleware/mongodb");
 
+const fs = require("fs");
+
 const Doctor = require("./models/doctor.model");
 const Attendance = require("./models/attendance.model");
 const Setting = require("./models/setting.model");
