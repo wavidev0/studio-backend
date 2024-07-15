@@ -407,7 +407,7 @@ exports.completeAppointment = async (req, res) => {
     }
 
     appointment.status = 3;
-    appointment.checkInOut = moment().format("hh:mm A");
+    appointment.checkOutTime = moment().format("hh:mm A");
 
     doctor.wallet += appointment.doctorEarning;
     doctor.totalWallet += appointment.doctorEarning;

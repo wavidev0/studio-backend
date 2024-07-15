@@ -82,7 +82,7 @@ exports.delete = async (req, res) => {
         .json({ status: false, message: "Invalid Details" });
     }
 
-    const doctorBusy = await DoctorBusy.findById(req.query.id);
+    const doctorBusy = await Holiday.findById(req.query.id);
     if (!doctorBusy) {
       return res
         .status(200)
