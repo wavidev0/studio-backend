@@ -12,6 +12,10 @@ const updateSettingFile = (settingData) => {
 exports.get = async (req, res) => {
   try {
     const setting = global.settingJSON;
+
+    if (!setting) {
+      return res.status(200).send({ status: false, message: "Setting Not Exist" });
+    }
     return res.status(200).send({
       status: true,
       message: "success!!",
@@ -33,22 +37,23 @@ exports.update = async (req, res) => {
       return res.status(200).send({ status: false, message: "Setting Not Exist" });
     }
 
-    setting.tnc = req.body.tnc ? req.body.tnc : setting.tnc;
-    setting.privacyPolicyLink = req.body.privacyPolicyLink ? req.body.privacyPolicyLink : setting.privacyPolicyLink;
-    setting.razorPayId = req.body.razorPayId ? req.body.razorPayId : setting.razorPayId;
-    setting.razorSecretKey = req.body.razorSecretKey ? req.body.razorSecretKey : setting.razorSecretKey;
-    setting.stripePublishableKey = req.body.stripePublishableKey ? req.body.stripePublishableKey : setting.stripePublishableKey;
-    setting.stripeSecretKey = req.body.stripeSecretKey ? req.body.stripeSecretKey : setting.stripeSecretKey;
+    setting.tnc = req.body.tnc || setting.tnc;
+    setting.privacyPolicyLink = req.body.privacyPolicyLink || setting.privacyPolicyLink;
+    setting.razorPayId = req.body.razorPayId || setting.razorPayId;
+    setting.razorSecretKey = req.body.razorSecretKey || setting.razorSecretKey;
+    setting.stripePublishableKey = req.body.stripePublishableKey|| setting.stripePublishableKey;
+    setting.stripeSecretKey = req.body.stripeSecretKey || setting.stripeSecretKey;
 
-    setting.zegoAppId = req.body.zegoAppId ? req.body.zegoAppId : setting.zegoAppId;
-    setting.zegoAppSignIn = req.body.zegoAppSignIn ? req.body.zegoAppSignIn : setting.zegoAppSignIn;
+    setting.zegoAppId = req.body.zegoAppId || setting.zegoAppId;
+    setting.zegoAppSignIn = req.body.zegoAppSignIn || setting.zegoAppSignIn;
 
-    setting.flutterWaveKey = req.body.flutterWaveKey ? req.body.flutterWaveKey : setting.flutterWaveKey;
-    setting.currencySymbol = req.body.currencySymbol ? req.body.currencySymbol : setting.currencySymbol;
-    setting.currencyName = req.body.currencyName ? req.body.currencyName : setting.currencyName;
+    setting.flutterWaveKey = req.body.flutterWaveKey || setting.flutterWaveKey;
+    setting.currencySymbol = req.body.currencySymbol || setting.currencySymbol;
+    setting.currencyName = req.body.currencyName || setting.currencyName;
 
-    setting.minWithdraw = req.body.minWithdraw ? req.body.minWithdraw : setting.minWithdraw;
-    setting.commissionPercent = req.body.commissionPercent ? req.body.commissionPercent : setting.commissionPercent;
+    setting.tax = req.body.tax || setting.tax
+    setting.minWithdraw = req.body.minWithdraw || setting.minWithdraw;
+    setting.commissionPercent = req.body.commissionPercent || setting.commissionPercent;
     setting.durationOfvideo = req.body.durationOfvideo ? Number(req.body.durationOfvideo) : setting.durationOfvideo;
 
     setting.firebaseKey = req.body.firebaseKey ? JSON.parse(req.body.firebaseKey.trim()) : setting.firebaseKey;

@@ -15,6 +15,7 @@ const admin = require("../../firebase");
 const mongoose = require("mongoose");
 const moment = require("moment");
 
+
 exports.checkDates = async (req, res) => {
   try {
     if (!req.query.date || !req.query.doctorId) {
