@@ -9,14 +9,14 @@ exports.particularUserNotification = async (req, res) => {
 
     if (!req.query.userId) {
       return res
-        .status(400) // Changed status to 400 for invalid request
+        .status(200) 
         .send({ status: false, message: "Oops! Invalid details!!" });
     }
 
     const user = await User.findById(req.query.userId);
     if (!user) {
       return res
-        .status(404) // Changed status to 404 for not found
+        .status(200)
         .send({ status: false, message: "User does not exist" });
     }
 
@@ -29,7 +29,6 @@ exports.particularUserNotification = async (req, res) => {
       },
     };
 
-    console.log("payload", payload);
     const notification = new Notification({
       user: user._id,
       title: req.body.title,
