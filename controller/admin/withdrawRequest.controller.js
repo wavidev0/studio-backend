@@ -73,6 +73,8 @@ exports.getAll = async (req, res, next) => {
             payDate: 1,
             declineReason: 1,
             date: 1,
+            paymentGateway:1,
+            paymentDetails:1
           },
         },
         { $skip: skip },

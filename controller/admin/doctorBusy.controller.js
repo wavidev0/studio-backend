@@ -28,6 +28,9 @@ exports.doctorHoliday = async (req, res) => {
             },
           },
           {
+            $sort:{date:-1}
+          },
+          {
             $skip: skipAmount,
           },
           {
@@ -56,7 +59,7 @@ exports.doctorHoliday = async (req, res) => {
       }
 
       holiday = await Holiday.find({ doctor: doctor._id })
-        .populate("doctor", "name _id uniqueId")
+        .populate("doctor", "name _id uniqueId").sort({createdAt:-1})
         .skip(skipAmount)
         .limit(limit);
 
