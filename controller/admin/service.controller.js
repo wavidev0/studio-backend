@@ -152,6 +152,11 @@ exports.delete = async (req, res) => {
         .send({ status: false, message: "Oops ! Invalid details!!" });
     }
 
+    if(service.name === "All"){
+      return res
+        .status(200)
+        .send({ status: false, message: "You can not delete this service" });
+    }
     service.isDelete = true;
     await service.save();
 
