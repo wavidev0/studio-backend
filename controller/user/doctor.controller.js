@@ -3,8 +3,6 @@ const Service = require("../../models/service.model");
 const User = require("../../models/user.model");
 const Appointment = require("../../models/appointment.model");
 
-const mongoose = require('mongoose');
-const { ObjectId } = mongoose.Types;
 
 exports.getFilteredDoctors = async (req, res) => {
   try {
@@ -31,20 +29,16 @@ exports.getFilteredDoctors = async (req, res) => {
     }
 
     let searchQuery = {};
-    if (search && search !== "") {
-      searchQuery = {
-        $or: [
-          { name: { $regex: search, $options: "i" } },
-          { "service.name": { $regex: search, $options: "i" } },
-          { "service.subService": { $regex: search, $options: "i" } }
-        ]
-      };
-    }
 
-    const [services, user] = await Promise.all([
-      Service.find({ status: true, isDelete: false }).select("_id name subService"),
-      User.findOne({ _id: userId }).select("_id doctors"),
-    ]);
+    searchQuery = {
+      $or: [
+        { name: { $regex: search, $options: "i" } },
+        { "service.name": { $regex: search, $options: "i" } },
+        { "service.subService": { $regex: search, $options: "i" } },
+      ],
+    };
+
+    const user = await User.findOne({ _id: userId }).select("_id doctors");
 
     if (!user) {
       return res.status(200).send({
@@ -53,7 +47,13 @@ exports.getFilteredDoctors = async (req, res) => {
       });
     }
 
-    const serviceIds = services.map((service) => service._id);
+    if (search === "") {
+      return res.status(200).send({
+        status: true,
+        message: "Success",
+        data: [],
+      });
+    }
 
     const doctors = await Doctor.aggregate([
       {
@@ -61,85 +61,44 @@ exports.getFilteredDoctors = async (req, res) => {
           isBlock: false,
           isDelete: false,
           ...ratingQuery,
-          ...genderQuery
-        }
+          ...genderQuery,
+        },
       },
       {
         $lookup: {
-          from: 'services', // Adjust the collection name if it's different
-          localField: 'service',
-          foreignField: '_id',
-          as: 'service'
-        }
+          from: "services",
+          localField: "service",
+          foreignField: "_id",
+          as: "service",
+        },
       },
-      { $unwind: "$service" },
       {
-        $match: searchQuery
+        $match: searchQuery,
       },
-      { $sort: { charge: 1 } }
+      { $sort: { charge: 1 } },
     ]);
 
-    const doctorsByService = {};
-    services.forEach((service) => {
-      doctorsByService[service._id] = [];
-    });
-
-
-    doctors.forEach((doctor) => {
-      const serviceId = doctor.service._id.toString(); // Convert ObjectId to string
-      if (doctorsByService[serviceId]) {
-        doctorsByService[serviceId].push(doctor);
+    if (doctors.length > 3 && type) {
+      const chunkSize = Math.ceil(doctors.length / 3);
+      const chunks = [];
+      for (let i = 0; i < doctors.length; i += chunkSize) {
+        chunks.push(doctors.slice(i, i + chunkSize));
       }
-    });
+      const filteredDoctors = chunks[type - 1] || [];
 
-    const updatedDoctorsByService = [];
-    Object.keys(doctorsByService).forEach((serviceId) => {
-      let data = doctorsByService[serviceId];
-      if (data.length > 3 && type) {
-        const chunkSize = Math.ceil(data.length / 3);
-        const chunkedDoctors = [];
 
-        for (let i = 0; i < data.length; i += chunkSize) {
-          const chunk = data.slice(i, i + chunkSize);
-          chunkedDoctors.push(chunk);
-        }
-
-        switch (type) {
-          case 1:
-            data = chunkedDoctors[0] || [];
-            break;
-          case 2:
-            data = chunkedDoctors[1] || [];
-            break;
-          case 3:
-            data = chunkedDoctors[2] || [];
-            break;
-          default:
-            data = doctorsByService[serviceId];
-            break;
-        }
-      }
-
-      const updatedDoctors = data.map((doc) => ({
-        ...doc,
-        isSaved: user?.doctors?.some((savedDocId) =>
-          savedDocId.equals(doc._id)
-        ),
-      }));
-
-      updatedDoctorsByService.push({
-        serviceId: serviceId,
-        serviceName: services.find((service) => service._id.equals(serviceId)).name,
-        subServices: services.find((service) => service._id.equals(serviceId)).subServices,
-        doctors: updatedDoctors,
+      return res.status(200).send({
+        status: true,
+        message: "Success",
+        data: filteredDoctors,
       });
-    });
-
-    return res.status(200).send({
-      status: true,
-      message: "Success",
-      data: updatedDoctorsByService,
-    });
+    } else {
+      return res.status(200).send({
+        status: true,
+        message: "Success",
+        data: doctors,
+      });
+    }
   } catch (error) {
     console.error(error);
     return res.status(500).json({
@@ -149,14 +108,12 @@ exports.getFilteredDoctors = async (req, res) => {
   }
 };
 
-
 exports.getDoctorsServiceWise = async (req, res) => {
   try {
     console.log("req.body", req.body);
 
-    const {  userId } = req.body;
+    const { userId } = req.body;
     const search = req.query.search || "";
-
 
     if (!userId) {
       return res.status(200).json({
@@ -164,8 +121,6 @@ exports.getDoctorsServiceWise = async (req, res) => {
         message: "Oops ! Invalid details",
       });
     }
-
-  
 
     const [services, user] = await Promise.all([
       Service.find({ status: true, isDelete: false }).select("_id name"),
