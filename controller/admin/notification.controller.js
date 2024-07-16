@@ -166,9 +166,12 @@ exports.allUserNotification = async (req, res) => {
       });
 
       await notification.save();
+
+      console.log("notification-----------", notification)
+      const adminPromise = await admin;
       if (user && user.fcmToken !== null) {
         try {
-          const response = await admin.messaging().send(payload);
+          const response = await adminPromise.messaging().send(payload);
           console.log("Successfully sent message:", response);
           notificationResults.push({
             user: user._id,
