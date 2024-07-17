@@ -15,6 +15,14 @@ route.post(
   bannerController.create
 );
 
+
+route.patch(
+  "/update",
+  upload.single("image"),
+  checkAccessWithSecretKey(),
+  bannerController.update
+);
+
 route.get("/getAll", checkAccessWithSecretKey(), bannerController.getAll);
 
 route.put(

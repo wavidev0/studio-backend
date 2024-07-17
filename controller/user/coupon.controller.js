@@ -5,8 +5,9 @@ const moment = require("moment");
 
 exports.getCoupon = async (req, res) => {
   try {
-    const { amount, userId } = req.query;
+    const {  userId } = req.query;
     const type = parseInt(req.query.type);
+    const amount = parseInt(req.query.amount);
     if (!amount || !type || !userId) {
       return res
         .status(200)
@@ -25,7 +26,7 @@ exports.getCoupon = async (req, res) => {
     const coupon = await Coupon.find({
       type: type,
       isActive: true,
-      minAmountToApply: { $lte: amount },
+      minAmountToApply: { $gte: amount },
       expiryDate: { $gte: todayDate },
       user: { $nin: [userId] },
     });
@@ -64,7 +65,6 @@ exports.getDiscountAmount = async (req, res) => {
     const coupon = await Coupon.findOne({
       _id: req.query.couponId,
       isActive: true,
-      minAmountToApply: { $lte: amount },
       expiryDate: { $gte: todayDate },
       user: { $nin: [user._id] },
     });

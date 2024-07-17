@@ -11,6 +11,7 @@ const UString = require("../../models/uniqueString.model");
 const admin = require("../../firebase");
 const Notification = require('../../models/notification.model')
 
+
 exports.appointMentForDoctor = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.status) {
@@ -338,10 +339,18 @@ exports.confirmAppointment = async (req, res) => {
     //     });
     // }
 
+    const today = moment().format('YYYY-MM-DD')
+
     if (appointment.status !== 1) {
       return res
         .status(200)
         .send({ status: false, message: "This appointment is not pending" });
+    }
+
+    if(appointment.date === today){
+      return res
+        .status(200)
+        .send({ status: false, message: `Patient only check in on ${appointment.date} only.` });
     }
     appointment.status = 2;
     appointment.checkInTime = moment().format("hh:mm A");

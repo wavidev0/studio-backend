@@ -62,6 +62,73 @@ exports.create = async (req, res) => {
   }
 };
 
+
+exports.update = async (req,res) => {
+
+  try {
+
+    if (!req.query.bannerId) {
+      if (req.files) deleteFile(req.files);
+      return res  
+        .status(200)
+        .send({ status: false, message: "Oops ! Invalid details!!" });
+    }
+
+    const banner = await Banner.findById(req.query.bannerId);
+    if (!banner) {
+      if (req.files) deleteFile(req.files);
+      return res
+        .status(200)
+        .send({ status: false, message: "Banner not exist" });
+    }
+    if (req.body.type == 1) {
+      if (!req.body.serviceId) {
+        if (req.files) deleteFile(req.files);
+        return res
+        .status(200)
+          .send({ status: false, message: "Oops ! Invalid details!!" });
+        }
+      const service = await Service.findById(req.body.serviceId);
+      if (!service) {
+        if (req.files) deleteFile(req.files);
+        return res  
+        .status(200)
+        .send({ status: false, message: "Oops ! Service Not Found!!" });
+      }
+      banner.type = 1;
+      banner.service = service._id;
+
+    }else if (req.body.type == 2) {
+      if (!req.body.url) {  
+        if (req.files) deleteFile(req.files); 
+        return res
+        .status(200)
+        .send({ status: false, message: "Oops ! Url Is Required!!" });
+      }
+      banner.type = 2;
+      banner.url = req.body.url;
+    }else {
+      if (req.files) deleteFile(req.files);
+      return res
+      .status(200)
+      .send({ status: false, message: "Invalid Type!!" });
+    }
+    await banner.save();
+    return res.status(200).send({
+      status: true,
+      message: "Success!",
+      data:banner,
+    });
+    
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || "Internal Server Error!!",
+    });
+  }
+}
+
 // handle active banner means banner is active or not for app
 exports.isActive = async (req, res) => {
     try {
