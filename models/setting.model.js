@@ -33,6 +33,8 @@ const settingSchema = new mongoose.Schema(
     firebaseKey: { type: Object, default: {} }, //firebase.json handle notification
 
     durationOfvideo: { type: Number, default: 0 }, //always be in seconds
+
+    geminiKey: { type: String, default: "" },
   },
   {
     timestamps: true,

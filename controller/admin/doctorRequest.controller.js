@@ -82,8 +82,8 @@ exports.acceptRequest = async (req, res) => {
       });
     }
 
-    console.log("request",request)
-
+    console.log("global.settingJson", global.settingJson)
+    const setting = global.settingJson
     const doctor = new Doctor({
       countryCode: request.countryCode,
       name: request.name,
@@ -109,6 +109,7 @@ exports.acceptRequest = async (req, res) => {
       experienceDetails: request.experienceDetails,
       expertise: request.expertise,
       image: request.image,
+      commission: setting.commissionPercent  || 10,
 
       uniqueId: Math.floor(Math.random() * 1000000 + 999999),
     });

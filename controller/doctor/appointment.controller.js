@@ -339,7 +339,7 @@ exports.confirmAppointment = async (req, res) => {
     //     });
     // }
 
-    const today = moment().format('YYYY-MM-DD')
+
 
     if (appointment.status !== 1) {
       return res
@@ -347,11 +347,6 @@ exports.confirmAppointment = async (req, res) => {
         .send({ status: false, message: "This appointment is not pending" });
     }
 
-    if(appointment.date === today){
-      return res
-        .status(200)
-        .send({ status: false, message: `Patient only check in on ${appointment.date} only.` });
-    }
     appointment.status = 2;
     appointment.checkInTime = moment().format("hh:mm A");
 

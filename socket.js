@@ -870,8 +870,7 @@ io.on("connection", async (socket) => {
           sockets?.length ? io.socketsLeave(doctor?.callId) : console.log("sockets not able to leave in disconnect");
 
           const doctorUpdate = await Doctor.findOneAndUpdate({ _id: Id }, { $set: { isOnline: false, isBusy: false, callId: "" } }, { new: true });
-          console.log("doctorUpdate in disconnect: ", doctorUpdate.isOnline, doctorUpdate.isBusy, doctorUpdate.callId);
-
+            console.log("doctor",doctor)
           if (doctor.callId !== "") {
             const callId = new mongoose.Types.ObjectId(doctor.callId);
             console.log("callId in disconnect:   ", callId);

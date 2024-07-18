@@ -46,6 +46,8 @@ exports.update = async (req, res) => {
     setting.commissionPercent = req.body.commissionPercent || setting.commissionPercent;
     setting.durationOfvideo = req.body.durationOfvideo ? Number(req.body.durationOfvideo) : setting.durationOfvideo;
 
+    setting.geminiKey = req.body.geminiKey || setting.geminiKey;
+
     setting.firebaseKey = req.body.firebaseKey ? JSON.parse(req.body.firebaseKey.trim()) : setting.firebaseKey;
 
     await setting.save();

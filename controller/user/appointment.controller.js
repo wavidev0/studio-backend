@@ -306,7 +306,7 @@ exports.bookAppointment = async (req, res) => {
       time,
       amount,
       withoutTax,
-      duration,
+      // duration,
       type,
       patient,
       details,
@@ -320,7 +320,7 @@ exports.bookAppointment = async (req, res) => {
       !time ||
       !amount ||
       !withoutTax ||
-      !duration ||
+      // !duration ||
       !type ||
       !patient
     ) {
@@ -419,9 +419,7 @@ exports.bookAppointment = async (req, res) => {
     }
 
     const isValidService = doctor.service.includes(serviceId);
-    console.log("isValidService", isValidService);
-    console.log("doctor.service", doctor.service);
-    console.log("serviceId", serviceId);
+
     if (!isValidService) {
       return res.status(200).send({
         status: false,
@@ -460,6 +458,7 @@ exports.bookAppointment = async (req, res) => {
     if (!isWithinDoctorHours || isDuringBreak) {
       return res.status(200).send({
         status: false,
+        
         message:
           "Selected time slot is outside the doctor's working hours or during a break",
       });
@@ -485,14 +484,17 @@ exports.bookAppointment = async (req, res) => {
       });
     }
 
-    const validDuration = parseInt(doctor.timeSlot) == parseInt(duration);
+    // const validDuration = parseInt(doctor.timeSlot) == parseInt(duration);
 
-    if (!validDuration) {
-      return res.status(200).send({
-        status: false,
-        message: "Invalid duration for appointment",
-      });
-    }
+    // if (!validDuration) {
+    //   return res.status(200).send({
+    //     status: false,
+    //     message: "Invalid duration for appointment",
+    //   });
+    // }
+
+
+    
     const todayDate = moment().format("YYYY-MM-DD");
     let coupon;
     let discountAmount;

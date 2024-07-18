@@ -97,6 +97,7 @@ exports.update = async (req,res) => {
       }
       banner.type = 1;
       banner.service = service._id;
+      banner.url = ""
 
     }else if (req.body.type == 2) {
       if (!req.body.url) {  
@@ -107,12 +108,26 @@ exports.update = async (req,res) => {
       }
       banner.type = 2;
       banner.url = req.body.url;
+      banner.service = null
     }else {
       if (req.files) deleteFile(req.files);
       return res
       .status(200)
       .send({ status: false, message: "Invalid Type!!" });
     }
+
+    if (req.file) {
+      var image_ = banner.image.split("storage");
+      if (image_[1] !== "/noImage.png") {
+        if (fs.existsSync("storage" + image_[1])) {
+          fs.unlinkSync("storage" + image_[1]);
+        }
+      }
+
+      banner.image = req.file
+        ? process?.env?.baseURL + req?.file?.path
+        : banner.image;
+    } 
     await banner.save();
     return res.status(200).send({
       status: true,
