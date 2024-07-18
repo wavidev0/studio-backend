@@ -2,7 +2,7 @@ const Banner = require("../../models/banner.model");
 const Service = require("../../models/service.model");
 const { deleteFile } = require('../../middleware/deleteFile')
 const moment  = require('moment')
-
+const fs = require('fs')
 
 // create banner
 exports.create = async (req, res) => {
