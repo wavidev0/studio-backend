@@ -306,7 +306,7 @@ exports.bookAppointment = async (req, res) => {
       time,
       amount,
       withoutTax,
-      // duration,
+      duration,
       type,
       patient,
       details,
@@ -320,7 +320,7 @@ exports.bookAppointment = async (req, res) => {
       !time ||
       !amount ||
       !withoutTax ||
-      // !duration ||
+      !duration ||
       !type ||
       !patient
     ) {
@@ -501,13 +501,14 @@ exports.bookAppointment = async (req, res) => {
     if (req.body.coupon) {
       coupon = await Coupon.findOne({
         type: 2,
-        code: req.body.coupon,
+        _id: req.body.coupon,
         isActive: true,
         // minAmountToApply: { $lte: amount },
         expiryDate: { $gte: todayDate },
         user: { $nin: [userId] },
       });
 
+      console.log("coupon",coupon)
       if (coupon) {
         if (coupon.type === 2) {
           if (coupon.discountType === 1) {
@@ -553,6 +554,7 @@ exports.bookAppointment = async (req, res) => {
 
     if (coupon) {
       totalAmount = parseFloat(withoutTax) + parseFloat(tax) - discountAmount;
+      console.log("discountAmount---556", discountAmount)
 
       adminEarning = (
         (doctor.commission * withoutTax) / 100 -

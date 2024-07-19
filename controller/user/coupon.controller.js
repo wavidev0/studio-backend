@@ -26,7 +26,7 @@ exports.getCoupon = async (req, res) => {
     const coupon = await Coupon.find({
       type: type,
       isActive: true,
-      minAmountToApply: { $gte: amount },
+      minAmountToApply: { $lte: amount },
       expiryDate: { $gte: todayDate },
       user: { $nin: [userId] },
     });
