@@ -30,7 +30,6 @@ io.on("connection", async (socket) => {
 
     const chatTopic = await ChatTopic.findById(data?.chatTopicId).populate("doctor user");
 
-
     const doctorRoom = "globalRoom:" + chatTopic?.doctor?._id.toString();
     const userRoom = "globalRoom:" + chatTopic?.user?._id.toString();
 
@@ -84,15 +83,15 @@ io.on("connection", async (socket) => {
             image: sender.image,
           },
           data: {
-            senderId:sender._id.toString(),
-            receiverId:receiver._id.toString(),
-            chatTopic:chatTopic._id.toString(),
+            senderId: sender._id.toString(),
+            receiverId: receiver._id.toString(),
+            chatTopic: chatTopic._id.toString(),
             senderImage: sender.image,
             receiverImage: receiver.image,
             designation: receiver.designation ? receiver.designation : sender.designation,
             senderName: sender.name,
             receiverName: receiver.name,
-          }
+          },
         };
 
         const adminPromise = await admin;
@@ -305,7 +304,6 @@ io.on("connection", async (socket) => {
           user: data.userId,
         });
 
-
         const chat = new Chat();
 
         if (!chatTopic) {
@@ -362,7 +360,6 @@ io.on("connection", async (socket) => {
             doctor: data.doctorId,
             user: data.userId,
           });
-
 
           const chat = new Chat();
 
@@ -628,7 +625,8 @@ io.on("connection", async (socket) => {
 
         chat.chatTopic = chatTopic._id;
         chat.callId = callHistory._id;
-        chat.doctor = callHistory.caller;
+        chat.doctor = callHistory.doctor;
+        chat.user = callHistory.user;
         chat.messageType = 5;
         chat.message = "📽 Video Call";
         chat.callType = 3; //3.missedCall
@@ -672,6 +670,7 @@ io.on("connection", async (socket) => {
         chat.chatTopic = chatTopic._id;
         chat.callId = callHistory._id;
         chat.doctor = callHistory.doctor;
+        chat.user = callHistory.user;
         chat.messageType = 5;
         chat.message = "📽 Video Call";
         chat.callType = 3; //3.missedCall
@@ -705,93 +704,118 @@ io.on("connection", async (socket) => {
 
   //callDisconnect when call connect between both users (receiver or caller cut the call)
   socket.on("callDisconnect", async (data) => {
-    console.log("data in callDisconnect ====================", data);
+    try {
+      console.log("data in callDisconnect ====================", data);
 
-    const callHistory = await CallHistory.findById(data?.callId);
-    console.log("callHistory in callDisconnect:    ", callHistory);
+      const callHistory = await CallHistory.findById(data?.callId);
+      console.log("callHistory in callDisconnect:    ", callHistory);
 
-    io.in("globalRoom:" + callHistory?.user).emit("callDisconnect", data);
-    io.in("globalRoom:" + callHistory?.doctor).emit("callDisconnect", data);
+      if (!callHistory) {
+        console.log("Call history not found");
+        return;
+      }
 
-    let caller, receiver;
-    let role = data?.role;
+      io.in("globalRoom:" + callHistory?.user).emit("callDisconnect", data);
+      io.in("globalRoom:" + callHistory?.doctor).emit("callDisconnect", data);
 
-    if (callHistory) {
-      if (role == "doctor") {
+      let role = data?.role;
+      let caller, receiver;
+
+      if (role === "doctor") {
         [caller, receiver] = await Promise.all([
           Doctor.findById(callHistory.doctor), //data.callerId
           User.findById(callHistory.user), //data.receiverId
         ]);
 
-        callHistory.callEndTime = moment().format("HH:mm:ss");
+        if (!caller) {
+          console.log("Caller (Doctor) not found");
+        }
+        if (!receiver) {
+          console.log("Receiver (User) not found");
+        }
 
-        var date1 = moment(callHistory.callStartTime, "HH:mm:ss");
-        var date2 = moment(callHistory.callEndTime, "HH:mm:ss");
-        var timeDifference = date2.diff(date1);
-        var duration = moment.duration(timeDifference);
-        var durationTime = moment.utc(duration.asMilliseconds()).format("HH:mm:ss");
+        if (caller && receiver) {
+          callHistory.callEndTime = moment().format("HH:mm:ss");
 
-        callHistory.callConnect = false;
-        callHistory.duration = durationTime;
+          const date1 = moment(callHistory.callStartTime, "HH:mm:ss");
+          const date2 = moment(callHistory.callEndTime, "HH:mm:ss");
+          const timeDifference = date2.diff(date1);
+          const duration = moment.duration(timeDifference);
+          const durationTime = moment.utc(duration.asMilliseconds()).format("HH:mm:ss");
 
-        const [callerUpdate, receiverUpdate] = await Promise.all([
-          Doctor.findOneAndUpdate({ _id: caller._id }, { $set: { isBusy: false, callId: "" } }, { new: true }),
-          User.findOneAndUpdate({ _id: receiver._id }, { $set: { isBusy: false, callId: "" } }, { new: true }),
-          Chat.findOneAndUpdate(
-            { callId: callHistory._id },
-            {
-              $set: {
-                date: data?.time,
-                callDuration: durationTime,
-                messageType: 5,
-                callType: 1, //1.received
+          callHistory.callConnect = false;
+          callHistory.duration = durationTime;
+
+          const [callerUpdate, receiverUpdate] = await Promise.all([
+            Doctor.findOneAndUpdate({ _id: caller._id }, { $set: { isBusy: false, callId: "" } }, { new: true }),
+            User.findOneAndUpdate({ _id: receiver._id }, { $set: { isBusy: false, callId: "" } }, { new: true }),
+            Chat.findOneAndUpdate(
+              { callId: callHistory._id },
+              {
+                $set: {
+                  date: data?.time,
+                  callDuration: durationTime,
+                  messageType: 5,
+                  callType: 1, //1.received
+                },
               },
-            },
-            { new: true }
-          ),
-          callHistory.save(),
-        ]);
+              { new: true }
+            ),
+            callHistory.save(),
+          ]);
 
-        console.log("callerUpdate modified: ", callerUpdate.isBusy, callerUpdate.callId);
-        console.log("receiverUpdate modified: ", receiverUpdate.isBusy, receiverUpdate.callId);
+          console.log("callerUpdate modified: ", callerUpdate.isBusy);
+          console.log("receiverUpdate modified: ", receiverUpdate.isBusy);
+        }
       } else if (role === "user") {
         [caller, receiver] = await Promise.all([
           User.findById(callHistory.user), //data.callerId
           Doctor.findById(callHistory.doctor), //data.receiverId
         ]);
 
-        callHistory.callEndTime = moment().format("HH:mm:ss");
+        if (!caller) {
+          console.log("Caller (User) not found");
+        }
+        if (!receiver) {
+          console.log("Receiver (Doctor) not found");
+        }
 
-        var date1 = moment(callHistory.callStartTime, "HH:mm:ss");
-        var date2 = moment(callHistory.callEndTime, "HH:mm:ss");
-        var timeDifference = date2.diff(date1);
-        var duration = moment.duration(timeDifference);
-        var durationTime = moment.utc(duration.asMilliseconds()).format("HH:mm:ss");
+        if (caller && receiver) {
+          callHistory.callEndTime = moment().format("HH:mm:ss");
 
-        callHistory.callConnect = false;
-        callHistory.duration = durationTime;
+          const date1 = moment(callHistory.callStartTime, "HH:mm:ss");
+          const date2 = moment(callHistory.callEndTime, "HH:mm:ss");
+          const timeDifference = date2.diff(date1);
+          const duration = moment.duration(timeDifference);
+          const durationTime = moment.utc(duration.asMilliseconds()).format("HH:mm:ss");
 
-        const [callerUpdate, receiverUpdate] = await Promise.all([
-          Doctor.findOneAndUpdate({ _id: caller._id }, { $set: { isBusy: false, callId: "" } }, { new: true }),
-          User.findOneAndUpdate({ _id: receiver._id }, { $set: { isBusy: false, callId: "" } }, { new: true }),
-          Chat.findOneAndUpdate(
-            { callId: callHistory._id },
-            {
-              $set: {
-                date: data?.time,
-                callDuration: durationTime,
-                messageType: 5,
-                callType: 1, //1.received
+          callHistory.callConnect = false;
+          callHistory.duration = durationTime;
+
+          const [callerUpdate, receiverUpdate] = await Promise.all([
+            User.findOneAndUpdate({ _id: caller._id }, { $set: { isBusy: false, callId: "" } }, { new: true }),
+            Doctor.findOneAndUpdate({ _id: receiver._id }, { $set: { isBusy: false, callId: "" } }, { new: true }),
+            Chat.findOneAndUpdate(
+              { callId: callHistory._id },
+              {
+                $set: {
+                  date: data?.time,
+                  callDuration: durationTime,
+                  messageType: 5,
+                  callType: 1, //1.received
+                },
               },
-            },
-            { new: true }
-          ),
-          callHistory.save(),
-        ]);
+              { new: true }
+            ),
+            callHistory.save(),
+          ]);
 
-        console.log("callerUpdate modified: ", callerUpdate?.isBusy, callerUpdate?.callId);
-        console.log("receiverUpdate modified: ", receiverUpdate?.isBusy, receiverUpdate?.callId);
+          console.log("callerUpdate modified: ", callerUpdate.isBusy);
+          console.log("receiverUpdate modified: ", receiverUpdate.isBusy);
+        }
       }
+    } catch (error) {
+      console.error("Error in callDisconnect handler: ", error);
     }
   });
 
@@ -861,7 +885,8 @@ io.on("connection", async (socket) => {
             console.log("userUpdate in disconnect: ", userUpdate.isOnline, userUpdate.isBusy, userUpdate.callId);
           }
         } else {
-          console.log("Doctor DIsconnect ===================");
+          console.log("Doctor Disconnect =========================================================");
+
           const doctor = await Doctor.findOne({ _id: Id });
 
           const sockets = await io.in(doctor?.callId).fetchSockets();
@@ -870,7 +895,8 @@ io.on("connection", async (socket) => {
           sockets?.length ? io.socketsLeave(doctor?.callId) : console.log("sockets not able to leave in disconnect");
 
           const doctorUpdate = await Doctor.findOneAndUpdate({ _id: Id }, { $set: { isOnline: false, isBusy: false, callId: "" } }, { new: true });
-            console.log("doctor",doctor)
+          console.log("doctorUpdate in disconnect: ", doctorUpdate.isOnline, doctorUpdate.isBusy, doctorUpdate.callId);
+
           if (doctor.callId !== "") {
             const callId = new mongoose.Types.ObjectId(doctor.callId);
             console.log("callId in disconnect:   ", callId);
@@ -914,6 +940,6 @@ io.on("connection", async (socket) => {
           }
         }
       }
-    }""
+    }
   });
 });

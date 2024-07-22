@@ -1,11 +1,11 @@
 module.exports = {
   "_id": "65268c530489a584a41b35d9",
   "tnc": "https://www.google.com/",
-  "privacyPolicyLink": "https://www.google.com",
+  "privacyPolicyLink": "https://www.google.com/",
   "createdAt": "2023-10-11T11:51:47.941Z",
-  "updatedAt": "2024-07-15T09:10:09.012Z",
-  "tax": 10,
-  "isRazorPay": true,
+  "updatedAt": "2024-07-22T06:45:06.257Z",
+  "tax": 15,
+  "isRazorPay": false,
   "isStripePay": true,
   "razorPayId": "rzp_test_SjZz9HC7RGCfCb",
   "razorSecretKey": "## SECRET KEY ",
@@ -16,8 +16,8 @@ module.exports = {
   "currencyName": "USD",
   "currencySymbol": "$",
   "flutterWaveKey": "FLWPUBK_TEST-cdc51a4df113a91fe33a914eaf8d1c75-X",
-  "isFlutterWave": true,
-  "commissionPercent": 20,
+  "isFlutterWave": false,
+  "commissionPercent": 18,
   "zegoAppId": "302170507",
   "zegoAppSignIn": "2fda5e9e6c354ff258f6bc21ae32a2340ed88f03cb23793943db6d8ddf631a29",
   "minWithdraw": 200,
@@ -34,5 +34,6 @@ module.exports = {
     "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-epx54%40<FIREBASE_PROJECT_ID>.iam.gserviceaccount.com",
     "universe_domain": "googleapis.com"
   },
-  "durationOfvideo": 120
+  "durationOfvideo": 120,
+  "geminiKey": "AIzaSyBH2Fen7tu-EgqJhXNP3ZtTSNBIlRCsbow"
 };

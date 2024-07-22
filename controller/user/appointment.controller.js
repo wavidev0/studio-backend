@@ -617,8 +617,6 @@ exports.bookAppointment = async (req, res) => {
           $inc: {
             bookingCount: 1,
             currentBookingCount: 1,
-            wallet: doctorEarning,
-            totalWallet: doctorEarning,
           },
         }
       ),

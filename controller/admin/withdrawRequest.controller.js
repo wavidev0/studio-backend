@@ -113,26 +113,29 @@ exports.pay = async (req, res) => {
       path: "doctor",
       select: "name image _id",
     });
+
     if (!request) {
       return res
         .status(200)
         .send({ status: false, message: "withdraw request not found" });
     }
-    const doctor = await Doctor.findById(request.doctor);
 
+    const doctor = await Doctor.findById(request.doctor);
     if (!doctor) {
       return res
         .status(200)
         .send({ status: false, message: "doctor not found" });
     }
+
     doctor.wallet -= request.amount;
-    console.log("doctor.wallet", doctor.wallet);
+
     if (doctor.wallet < 0) {
       return res.status(200).send({
         status: false,
         message: "Doctor Wallet balance is less than requested amount",
       });
     }
+
     request.status = 2;
     request.payDate = moment().format("YYYY-MM-DD");
 
@@ -193,6 +196,7 @@ exports.decline = async (req, res) => {
       path: "doctor",
       select: "name image _id",
     });
+
     if (!request) {
       return res
         .status(200)
@@ -203,7 +207,6 @@ exports.decline = async (req, res) => {
     request.declineReason = req.query.reason;
 
     const doctor = await Doctor.findById(request.doctor._id)
-
     if (!doctor) {
       return res
         .status(200)

@@ -8,9 +8,7 @@ exports.getAll = async (req, res) => {
     const skipAmount = start * limit;
     const type = parseInt(req.query.type);
     if (!type) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Type is requires" });
+      return res.status(200).send({ status: false, message: "Type is requires" });
     }
     const aggregationPipeline = [
       {
@@ -57,15 +55,12 @@ exports.getAll = async (req, res) => {
 exports.acceptRequest = async (req, res) => {
   try {
     if (!req.query.requestId) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Request id is required" });
+      return res.status(200).send({ status: false, message: "Request id is required" });
     }
+
     const request = await Request.findById(req.query.requestId);
     if (!request) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Request not found" });
+      return res.status(200).send({ status: false, message: "Request not found" });
     }
 
     if (request.status == 2) {
@@ -82,8 +77,9 @@ exports.acceptRequest = async (req, res) => {
       });
     }
 
-    console.log("global.settingJson", global.settingJson)
-    const setting = global.settingJson
+    const setting = global.settingJSON;
+    console.log("Setting ", setting.commissionPercent);
+
     const doctor = new Doctor({
       countryCode: request.countryCode,
       name: request.name,
@@ -109,7 +105,7 @@ exports.acceptRequest = async (req, res) => {
       experienceDetails: request.experienceDetails,
       expertise: request.expertise,
       image: request.image,
-      commission: setting.commissionPercent  || 10,
+      commission: setting.commissionPercent || 10,
 
       uniqueId: Math.floor(Math.random() * 1000000 + 999999),
     });
@@ -133,15 +129,10 @@ exports.acceptRequest = async (req, res) => {
     ];
 
     request.status = 2;
-    await Promise.all([
-      doctor.save(),
-      request.save(),
-    ])
 
+    await Promise.all([doctor.save(), request.save()]);
 
-    return res
-      .status(200)
-      .send({ status: true, message: "Doctor added successfully", doctor });
+    return res.status(200).send({ status: true, message: "Doctor added successfully", doctor });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -154,17 +145,11 @@ exports.acceptRequest = async (req, res) => {
 exports.rejectRequest = async (req, res) => {
   try {
     if (!req.query.requestId) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Request id is required" });
+      return res.status(200).send({ status: false, message: "Request id is required" });
     }
-    const request = await Request.findById(req.query.requestId).populate(
-      "service"
-    );
+    const request = await Request.findById(req.query.requestId).populate("service");
     if (!request) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Request not found" });
+      return res.status(200).send({ status: false, message: "Request not found" });
     }
 
     if (request.status == 2) {
