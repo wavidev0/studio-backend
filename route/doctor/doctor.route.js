@@ -11,5 +11,6 @@ route.post("/login", checkAccess(), doctorController.login);
 route.get("/profile", checkAccess(), doctorController.getDoctorDetails);
 route.patch("/updateTime", checkAccess(), doctorController.updateTime);
 route.patch("/updateProfile", checkAccess(), upload.single("image"), doctorController.updateProfile);
+route.get("/getSchedule", checkAccess(), doctorController.getSchedule);
 
 module.exports = route;

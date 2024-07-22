@@ -52,12 +52,39 @@ exports.checkDates = async (req, res) => {
     const appointmentDay = doctor.schedule.find(
       (time) => time.day == dayOfWeek
     );
+
+    console.log("appointmentDay", appointmentDay);
+
     if (!appointmentDay) {
       return res.status(200).send({
         status: false,
         message: "Doctor is not available this day!!!",
       });
     }
+
+
+    const generateTimeSlots = (startTime, endTime, slotSize) => {
+      const slots = [];
+      let start = moment(startTime, 'hh:mm A');
+      const end = moment(endTime, 'hh:mm A');
+
+      while (start < end) {
+        slots.push(start.format('hh:mm A'));
+        start.add(slotSize, 'minutes');
+      }
+      return slots;
+    };
+
+    const morningSlots = generateTimeSlots(appointmentDay.startTime, appointmentDay.breakStartTime.trim(), appointmentDay.timeSlot);
+    const eveningSlots = generateTimeSlots(appointmentDay.breakEndTime.trim(), appointmentDay.endTime, appointmentDay.timeSlot);
+
+    const timeSlots = [...morningSlots, ...eveningSlots];
+
+    const managedSlots = {
+      morning: morningSlots,
+      evening: eveningSlots,
+    }
+
 
     const appointments = await Appointment.aggregate([
       {
@@ -69,24 +96,42 @@ exports.checkDates = async (req, res) => {
       },
     ]);
 
-    const timeSlots = [].concat(
+    const busySlots = [].concat(
       ...appointments.map((appointment) => appointment.time)
     );
+
     const busyDoctor = await DoctorBusy.findOne({
       doctor: doctor._id,
       date: req.query.date,
     });
-    const mergedTimeSlots = busyDoctor
-      ? [...timeSlots, ...busyDoctor.time]
-      : timeSlots;
+
+    const mergedBusySlots = busyDoctor ? [...busySlots, ...busyDoctor.time] : busySlots;
+
+
+
+
+    // const timeSlotsWithStatus = timeSlots.map(slot => ({
+    //   time: slot,
+    //   isBusy: mergedBusySlots.includes(slot),
+    // }));
 
     return res.status(200).send({
       status: true,
-      message: "success",
-      data: mergedTimeSlots,
-      appointmentDay,
+      allSlot: managedSlots,
+      busySlots:mergedBusySlots,
       isOpen: true,
+      message: "Doctor is available",
     });
+
+
+
+    // return res.status(200).send({
+    //   status: true,
+    //   message: "success",
+    //   data: mergedTimeSlots,
+    //   appointmentDay,
+    //   isOpen: true,
+    // });
   } catch (error) {
     console.log(error);
     return res.status(500).send({
