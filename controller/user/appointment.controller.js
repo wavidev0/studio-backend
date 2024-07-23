@@ -365,7 +365,7 @@ exports.bookAppointment = async (req, res) => {
       !time ||
       !amount ||
       !withoutTax ||
-      !duration ||
+      // !duration ||
       !type ||
       !patient
     ) {
@@ -640,7 +640,7 @@ exports.bookAppointment = async (req, res) => {
         doctor: doctor._id,
         date,
         time,
-        duration,
+        duration: doctorTime.timeSlot,
         amount: totalAmount,
         tax,
         withoutTax,

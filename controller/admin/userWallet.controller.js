@@ -66,7 +66,7 @@ exports.allRechargeHistory = async (req, res) => {
             };
         }
         const [history, total] = await Promise.all([
-            History.find({ ...dateFilter, type: 1 }).sort({ date: -1 }),
+            History.find({ ...dateFilter, type: 1 }).sort({ date: -1 }).populate("user", "name email _id").populate('appointment','_id appointmentId '),
             History.countDocuments({ ...dateFilter, type: 1 }),
         ])
 
