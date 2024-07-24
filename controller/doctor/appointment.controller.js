@@ -443,12 +443,11 @@ exports.cancelAppointment = async (req, res) => {
     appointment.cancel.date = moment().format("YYYY-MM-DD");
     appointment.cancel.reason = req.query.reason;
     userWallet.amount += appointment.amount;
-    const walletHistory = await WalletHistory.findOne({
-      appointment: appointment._id,
-    });
-    if (walletHistory) {
-      await walletHistory.deleteOne();
-    }
+
+    const [walletHistory, uString] = await Promise.all([
+      WalletHistory.findOneAndDelete({ appointment: appointment._id }),
+      UString.findOneAndDelete({ appointment: appointment._id })
+    ])
 
     const payload = {
       token: user.fcmToken,
@@ -632,5 +631,47 @@ exports.getAppointment = async (req, res) => {
       status: false,
       message: error.message || "Internal Server Error",
     });
+  }
+};
+
+
+exports.upcomingBookings = async (req, res) => {
+  try {
+    const { type } = req.query;
+
+    const todayDate = moment().format("YYYY-MM-DD");
+    const user = await User.findById(req.query.userId)
+
+    if(!user){
+      return res.status(200).send({status:false,message:"User not found"})
+    }
+
+    let appointments = await Appointment.find({
+      date: todayDate,
+      status: 1,
+      user:user._id
+    })
+      .populate({
+        path: "user",
+        select: "name image",
+      })
+      .populate({
+        path: "doctor",
+        select: "name image degree designation",
+      })
+      .populate({
+        path: "service",
+        select: "name image",
+      })
+      .sort({ time: 1 });
+
+ 
+
+    return res
+      .status(200)
+      .send({ status: true, message: "success", data: appointments });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Internal Server Error" });
   }
 };

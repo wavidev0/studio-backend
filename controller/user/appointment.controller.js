@@ -368,11 +368,9 @@ exports.bookAppointment = async (req, res) => {
     }
     const today = moment().format("YYYY-MM-DD");
 
-    const uniqueString = new UString({
-      string: today + "-" + doctorId + "-" + time,
-    });
 
-    console.log("uniqueString", uniqueString);
+
+
 
     const [user, doctor, service, wallet] = await Promise.all([
       User.findOne({ _id: userId }),
@@ -687,6 +685,11 @@ exports.bookAppointment = async (req, res) => {
       }),
     ]);
 
+    const uniqueString = new UString({
+      string: today + "-" + doctorId + "-" + time,
+      appointment: appointment._id
+    });
+
     const userPayload = {
       token: user.fcmToken,
       notification: {
@@ -713,6 +716,11 @@ exports.bookAppointment = async (req, res) => {
     walletHistory.user = user._id;
     walletHistory.time = moment().format("HH:MM a");
     walletHistory.uniqueId = await generateId();
+    if(coupon){
+      walletHistory.couponId = coupon.code;
+      walletHistory.couponAmount = discountAmount;
+    }
+
 
     const adminPromise = await admin;
     if (user && user.fcmToken !== null) {
@@ -793,13 +801,13 @@ exports.cancelAppointment = async (req, res) => {
     appointment.cancel.date = moment().format("YYYY-MM-DD");
     appointment.cancel.reason = req.query.reason;
     userWallet.amount += appointment.amount;
-    const walletHistory = await WalletHistory.findOne({
-      appointment: appointment._id,
-    });
 
-    if (walletHistory) {
-      await walletHistory.deleteOne();
-    }
+    const [walletHistory,uString] = await Promise.all([
+      WalletHistory.findOneAndDelete({appointment: appointment._id}),
+      UString.findOneAndDelete({ appointment: appointment._id })
+    ])
+
+
     const payload = {
       token: user.fcmToken,
       notification: {
@@ -1231,12 +1239,13 @@ function getStatusFilter(status) {
   }
 }
 
-async function generateId() {
-  let newId;
 
-  do {
-    newId = Math.floor(Math.random() * 1000000 + 999999);
-  } while (await WalletHistory.exists({ uniqueId: newId }));
 
-  return newId;
+function generateId() {
+  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < 10; i++) {
+    result += characters.charAt(Math.floor(Math.random() * characters.length));
+  }
+  return result;
 }

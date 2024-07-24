@@ -49,6 +49,8 @@ exports.loadWallet = async (req, res) => {
         .send({ status: false, message: "Invalid Details" });
     }
 
+    console.log("req.query", req.query);
+
     const user = await User.findOne({
       _id: req?.query?.userId,
       isDelete: false,
@@ -79,6 +81,8 @@ exports.loadWallet = async (req, res) => {
       }
     }
 
+    console.log("coupon", coupon)
+
     const wallet = await Wallet.findOne({ user: req.query.userId });
     if (!wallet) {
       return res
@@ -100,13 +104,14 @@ exports.loadWallet = async (req, res) => {
       amount: parseInt(req.query.amount),
       type: 1,
       paymentGateway: req.query.paymentGateway,
-      couponId: coupon && coupon._id,
+      couponId: coupon && coupon.code,
       couponAmount: coupon && bonusAmount,
       date: moment().format("YYYY-MM-DD"),
       time: moment().format("HH:MM a"),
       uniqueId: await generateId(),
     });
 
+    console.log("history", history)
     await history.save();
     return res.status(200).send({
       status: true,

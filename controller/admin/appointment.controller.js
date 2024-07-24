@@ -429,13 +429,10 @@ exports.cancelAppointment = async (req, res) => {
     appointment.cancel.date = moment().format("YYYY-MM-DD");
     appointment.cancel.reason = req.query.reason;
     userWallet.amount += appointment.amount;
-    const walletHistory = await WalletHistory.findOne({
-      appointment: appointment._id,
-    });
-    if (walletHistory) {
-      await walletHistory.deleteOne();
-    }
-
+    const [walletHistory, uString] = await Promise.all([
+      WalletHistory.findOneAndDelete({ appointment: appointment._id }),
+      UString.findOneAndDelete({ appointment: appointment._id })
+    ])
     const payload2 = {
       token: doctor?.fcmToken,
       notification: {
@@ -584,7 +581,7 @@ exports.dailyAppointments = async (req, res) => {
   }
 };
 
-// month appointment state for admin
+// monthly appointment state for admin
 exports.monthlyState = async (req, res) => {
   try {
     const currentYear = moment().format("YYYY");

@@ -36,12 +36,12 @@ exports.getWalletHistory = async (req, res) => {
         ...dateFilter,
         user: user._id,
         type: type,
-      });
+      }).sort({ createdAt: -1 }).populate('appointment','appointmentId');
     } else {
       history = await History.find({
         ...dateFilter,
         user: user._id,
-      });
+      }).sort({ createdAt: -1 }).populate('appointment', 'appointmentId');
     }
     if (!wallet) {
       return res
@@ -79,7 +79,7 @@ exports.allRechargeHistory = async (req, res) => {
     }
     const [history, total] = await Promise.all([
       History.find({ ...dateFilter, type: 1 })
-        .sort({ date: -1 })
+        .sort({ createdAt: -1 })
         .populate("user", "name email _id")
         .populate("appointment", "_id appointmentId "),
       History.countDocuments({ ...dateFilter, type: 1 }),
