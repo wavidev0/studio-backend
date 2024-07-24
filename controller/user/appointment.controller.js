@@ -17,25 +17,31 @@ const moment = require("moment");
 
 exports.checkDates = async (req, res) => {
   try {
-    if (!req.query.date || !req.query.doctorId) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Oops Invalid Details!!" });
+    const { date, doctorId } = req.query;
+
+    if (!date || !doctorId) {
+      return res.status(200).send({
+        status: false,
+        message: "Oops Invalid Details!!"
+      });
     }
-    const dayOfWeek = moment(req.query.date).format("dddd");
+
+    const dayOfWeek = moment(date).format("dddd");
 
     const doctor = await Doctor.findOne({
-      _id: req.query.doctorId,
+      _id: doctorId,
       isDelete: false,
     });
 
     if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: "doctor Not Found!!!" });
+      return res.status(200).send({
+        status: false,
+        message: "Doctor Not Found!!!"
+      });
     }
+
     const holiday = await Holiday.findOne({
-      date: req.query.date,
+      date: date,
       doctor: doctor._id,
     });
 
@@ -44,18 +50,18 @@ exports.checkDates = async (req, res) => {
         status: true,
         timeSlots: [],
         isOpen: false,
-        message: "Doctor is not available !!!",
+        message: "Doctor is not available !!!"
       });
     }
 
     const appointmentDay = doctor.schedule.find(
-      (time) => time.day == dayOfWeek
+      (time) => time.day === dayOfWeek
     );
 
     if (!appointmentDay) {
       return res.status(200).send({
         status: false,
-        message: "Doctor is not available this day!!!",
+        message: "Doctor is not available this day!!!"
       });
     }
 
@@ -71,85 +77,56 @@ exports.checkDates = async (req, res) => {
       return slots;
     };
 
-    let morningSlots = [];
-    let eveningSlots = [];
+    const { startTime, endTime, breakStartTime, breakEndTime, timeSlot, isBreak } = appointmentDay;
 
-    if (appointmentDay.isBreak) {
-      morningSlots = generateTimeSlots(
-        appointmentDay.startTime,
-        appointmentDay.breakStartTime.trim(),
-        appointmentDay.timeSlot
-      );
-      eveningSlots = generateTimeSlots(
-        appointmentDay.breakEndTime.trim(),
-        appointmentDay.endTime,
-        appointmentDay.timeSlot
-      );
-    } else {
-      morningSlots = generateTimeSlots(
-        appointmentDay.startTime,
-        appointmentDay.endTime.trim(),
-        appointmentDay.timeSlot
-      );
-    }
+    const morningSlots = isBreak
+      ? generateTimeSlots(startTime, breakStartTime.trim(), timeSlot)
+      : generateTimeSlots(startTime, endTime.trim(), timeSlot);
 
-    let managedSlots;
-    if (appointmentDay.isBreak === true) {
-      managedSlots = {
-        morning: morningSlots,
-        evening: eveningSlots,
-      };
-    } else {
-      managedSlots = {
-        morning: morningSlots,
-      };
-    }
+    const eveningSlots = isBreak
+      ? generateTimeSlots(breakEndTime.trim(), endTime, timeSlot)
+      : [];
+
+    const managedSlots = {
+      morning: morningSlots,
+      evening: eveningSlots,
+    };
 
     const appointments = await Appointment.aggregate([
       {
         $match: {
           doctor: doctor._id,
           status: { $in: [1, 2] },
-          date: req.query.date,
+          date: date,
+        },
+      },
+      {
+        $project: {
+          time: 1,
         },
       },
     ]);
 
-    const busySlots = [].concat(
-      ...appointments.map((appointment) => appointment.time)
-    );
+    const busySlots = appointments.flatMap((appointment) => appointment.time);
 
     const busyDoctor = await DoctorBusy.findOne({
       doctor: doctor._id,
-      date: req.query.date,
+      date: date,
     });
 
-    const mergedBusySlots = busyDoctor
-      ? [...busySlots, ...busyDoctor.time]
-      : busySlots;
-
-    // const timeSlotsWithStatus = timeSlots.map(slot => ({
-    //   time: slot,
-    //   isBusy: mergedBusySlots.includes(slot),
-    // }));
+    const mergedBusySlots = busyDoctor ? [...busySlots, ...busyDoctor.time] : busySlots;
 
     return res.status(200).send({
       status: true,
       allSlot: managedSlots,
       busySlots: mergedBusySlots,
       isOpen: true,
+      isBreak,
       message: "Doctor is available",
     });
 
-    // return res.status(200).send({
-    //   status: true,
-    //   message: "success",
-    //   data: mergedTimeSlots,
-    //   appointmentDay,
-    //   isOpen: true,
-    // });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(500).send({
       status: false,
       message: error.message || "Internal Server Error",
