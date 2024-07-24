@@ -15,7 +15,6 @@ const admin = require("../../firebase");
 const mongoose = require("mongoose");
 const moment = require("moment");
 
-
 exports.checkDates = async (req, res) => {
   try {
     if (!req.query.date || !req.query.doctorId) {
@@ -53,8 +52,6 @@ exports.checkDates = async (req, res) => {
       (time) => time.day == dayOfWeek
     );
 
-    console.log("appointmentDay", appointmentDay);
-
     if (!appointmentDay) {
       return res.status(200).send({
         status: false,
@@ -62,29 +59,51 @@ exports.checkDates = async (req, res) => {
       });
     }
 
-
     const generateTimeSlots = (startTime, endTime, slotSize) => {
       const slots = [];
-      let start = moment(startTime, 'hh:mm A');
-      const end = moment(endTime, 'hh:mm A');
+      let start = moment(startTime, "hh:mm A");
+      const end = moment(endTime, "hh:mm A");
 
       while (start < end) {
-        slots.push(start.format('hh:mm A'));
-        start.add(slotSize, 'minutes');
+        slots.push(start.format("hh:mm A"));
+        start.add(slotSize, "minutes");
       }
       return slots;
     };
 
-    const morningSlots = generateTimeSlots(appointmentDay.startTime, appointmentDay.breakStartTime.trim(), appointmentDay.timeSlot);
-    const eveningSlots = generateTimeSlots(appointmentDay.breakEndTime.trim(), appointmentDay.endTime, appointmentDay.timeSlot);
+    let morningSlots = [];
+    let eveningSlots = [];
 
-    const timeSlots = [...morningSlots, ...eveningSlots];
-
-    const managedSlots = {
-      morning: morningSlots,
-      evening: eveningSlots,
+    if (appointmentDay.isBreak) {
+      morningSlots = generateTimeSlots(
+        appointmentDay.startTime,
+        appointmentDay.breakStartTime.trim(),
+        appointmentDay.timeSlot
+      );
+      eveningSlots = generateTimeSlots(
+        appointmentDay.breakEndTime.trim(),
+        appointmentDay.endTime,
+        appointmentDay.timeSlot
+      );
+    } else {
+      morningSlots = generateTimeSlots(
+        appointmentDay.startTime,
+        appointmentDay.endTime.trim(),
+        appointmentDay.timeSlot
+      );
     }
 
+    let managedSlots;
+    if (appointmentDay.isBreak === true) {
+      managedSlots = {
+        morning: morningSlots,
+        evening: eveningSlots,
+      };
+    } else {
+      managedSlots = {
+        morning: morningSlots,
+      };
+    }
 
     const appointments = await Appointment.aggregate([
       {
@@ -105,10 +124,9 @@ exports.checkDates = async (req, res) => {
       date: req.query.date,
     });
 
-    const mergedBusySlots = busyDoctor ? [...busySlots, ...busyDoctor.time] : busySlots;
-
-
-
+    const mergedBusySlots = busyDoctor
+      ? [...busySlots, ...busyDoctor.time]
+      : busySlots;
 
     // const timeSlotsWithStatus = timeSlots.map(slot => ({
     //   time: slot,
@@ -118,12 +136,10 @@ exports.checkDates = async (req, res) => {
     return res.status(200).send({
       status: true,
       allSlot: managedSlots,
-      busySlots:mergedBusySlots,
+      busySlots: mergedBusySlots,
       isOpen: true,
       message: "Doctor is available",
     });
-
-
 
     // return res.status(200).send({
     //   status: true,
@@ -174,7 +190,7 @@ exports.checkSlot = async (req, res) => {
         .send({ status: false, message: "Invalid Details!!" });
     }
 
-    const [user, doctor,  service, wallet] = await Promise.all([
+    const [user, doctor, service, wallet] = await Promise.all([
       User.findOne({ _id: userId }),
       Doctor.findOne({ _id: doctorId }),
       Service.findOne({ _id: serviceId, status: true }),
@@ -381,7 +397,7 @@ exports.bookAppointment = async (req, res) => {
 
     console.log("uniqueString", uniqueString);
 
-    const [user, doctor,  service, wallet] = await Promise.all([
+    const [user, doctor, service, wallet] = await Promise.all([
       User.findOne({ _id: userId }),
       Doctor.findOne({ _id: doctorId }),
       Service.findOne({ _id: serviceId, status: true }),
@@ -503,7 +519,7 @@ exports.bookAppointment = async (req, res) => {
     if (!isWithinDoctorHours || isDuringBreak) {
       return res.status(200).send({
         status: false,
-        
+
         message:
           "Selected time slot is outside the doctor's working hours or during a break",
       });
@@ -538,8 +554,6 @@ exports.bookAppointment = async (req, res) => {
     //   });
     // }
 
-
-    
     const todayDate = moment().format("YYYY-MM-DD");
     let coupon;
     let discountAmount;
@@ -553,7 +567,7 @@ exports.bookAppointment = async (req, res) => {
         user: { $nin: [userId] },
       });
 
-      console.log("coupon",coupon)
+      console.log("coupon", coupon);
       if (coupon) {
         if (coupon.type === 2) {
           if (coupon.discountType === 1) {
@@ -599,7 +613,7 @@ exports.bookAppointment = async (req, res) => {
 
     if (coupon) {
       totalAmount = parseFloat(withoutTax) + parseFloat(tax) - discountAmount;
-      console.log("discountAmount---556", discountAmount)
+      console.log("discountAmount---556", discountAmount);
 
       adminEarning = (
         (doctor.commission * withoutTax) / 100 -
@@ -723,7 +737,7 @@ exports.bookAppointment = async (req, res) => {
     walletHistory.time = moment().format("HH:MM a");
     walletHistory.uniqueId = await generateId();
 
-    const adminPromise = await admin
+    const adminPromise = await admin;
     if (user && user.fcmToken !== null) {
       try {
         const response = await adminPromise.messaging().send(userPayload);
@@ -816,7 +830,6 @@ exports.cancelAppointment = async (req, res) => {
         title: req.body.title,
         image: req.file ? process.env.baseURL + req.file.path : "",
       },
-
     };
 
     console.log("payload", payload);
@@ -831,7 +844,7 @@ exports.cancelAppointment = async (req, res) => {
 
     await notification.save();
 
-    const adminPromise = await admin
+    const adminPromise = await admin;
     if (user && user.fcmToken !== null) {
       try {
         const response = await adminPromise.messaging().send(payload);
@@ -978,7 +991,11 @@ exports.rescheduleAppointment = async (req, res) => {
 
     return res
       .status(200)
-      .send({ status: true, message: "Schedule updated successfully", data: appointment });
+      .send({
+        status: true,
+        message: "Schedule updated successfully",
+        data: appointment,
+      });
   } catch (error) {
     console.log(error);
     return res.status(500).send({

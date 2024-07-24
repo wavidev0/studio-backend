@@ -28,10 +28,21 @@ exports.getWalletHistory = async (req, res) => {
       };
     }
 
-    const [wallet, history] = await Promise.all([
-      Wallet.findOne({ user: user._id }),
-      History.find({ user: user._id, ...dateFilter, type }),
-    ]);
+    const [wallet] = await Promise.all([Wallet.findOne({ user: user._id })]);
+
+    let history;
+    if (type !== "ALL") {
+      history = await History.find({
+        ...dateFilter,
+        user: user._id,
+        type: type,
+      });
+    } else {
+      history = await History.find({
+        ...dateFilter,
+        user: user._id,
+      });
+    }
     if (!wallet) {
       return res
         .status(200)

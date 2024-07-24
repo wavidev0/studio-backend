@@ -67,6 +67,7 @@ const doctorSchema = new mongoose.Schema(
         breakStartTime: { type: String, default: "" },
         breakEndTime: { type: String, default: "" },
         timeSlot: { type: Number, default: 30 },
+        isBreak:{type: Boolean, default: true}
       },
     ],
 

@@ -88,13 +88,14 @@ exports.getDoctorDetails = async (req, res) => {
   }
 };
 
+
 exports.updateTime = async (req, res) => {
   try {
-    if (!req.query.doctorId || !req.query.day) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Invalid details" });
+    if (!req.query.doctorId || !req.query.day || req.body.isBreak === undefined) {
+      return res.status(200).send({ status: false, message: "Invalid details" });
     }
+
+    console.log("req,body",req.body)
 
     const day = moment(req.query.day, "dddd").format("dddd");
     console.log("day", day);
@@ -104,14 +105,12 @@ exports.updateTime = async (req, res) => {
       isDelete: false,
     }).populate("service");
     if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Doctor not found" });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
     if (doctor.isBlock) {
       return res.status(200).send({
         status: false,
-        message: "Your are blocked by admin,contact admin for further details",
+        message: "You are blocked by admin, contact admin for further details",
       });
     }
 
@@ -131,12 +130,10 @@ exports.updateTime = async (req, res) => {
     const weekDay = doctor.schedule.find((time) => time.day === day);
 
     if (!weekDay) {
-      return res
-        .status(200)
-        .send({
-          status: false,
-          message: "Invalid day format or something went wrong",
-        });
+      return res.status(200).send({
+        status: false,
+        message: "Invalid day format or something went wrong",
+      });
     }
 
     const matchedAppointments = doctor.schedule.reduce((count, time) => {
@@ -154,23 +151,67 @@ exports.updateTime = async (req, res) => {
       });
     }
 
-    weekDay.startTime = req.body.startTime
-      ? req.body.startTime
-      : weekDay.startTime;
+    const convertTo24HourFormat = (time) => moment(time, ["hh:mm A"]).format("HH:mm");
+
+    const startTime = req.body.startTime ? convertTo24HourFormat(req.body.startTime) : convertTo24HourFormat(weekDay.startTime);
+    const endTime = req.body.endTime ? convertTo24HourFormat(req.body.endTime) : convertTo24HourFormat(weekDay.endTime);
+    const breakStartTime = req.body.breakStartTime ? convertTo24HourFormat(req.body.breakStartTime) : convertTo24HourFormat(weekDay.breakStartTime);
+    const breakEndTime = req.body.breakEndTime ? convertTo24HourFormat(req.body.breakEndTime) : convertTo24HourFormat(weekDay.breakEndTime);
+
+    weekDay.startTime = req.body.startTime ? req.body.startTime : weekDay.startTime;
     weekDay.endTime = req.body.endTime ? req.body.endTime : weekDay.endTime;
-    weekDay.breakStartTime = req.body.breakStartTime
-      ? req.body.breakStartTime
-      : weekDay.breakStartTime;
-    weekDay.breakEndTime = req.body.breakEndTime
-      ? req.body.breakEndTime
-      : weekDay.breakEndTime;
+
+    if (req.body.isBreak === false) {
+      weekDay.breakStartTime = "";
+      weekDay.breakEndTime = "";
+      weekDay.isBreak = false;
+
+      if (endTime < startTime) {
+        return res.status(200).send({
+          status: false,
+          message: "End time cannot be before start time.",
+        });
+      }
+    } else {
+      weekDay.breakStartTime = req.body.breakStartTime ? req.body.breakStartTime : weekDay.breakStartTime;
+      weekDay.breakEndTime = req.body.breakEndTime ? req.body.breakEndTime : weekDay.breakEndTime;
+      weekDay.isBreak = true;
+
+      if (breakStartTime < startTime) {
+        return res.status(200).send({
+          status: false,
+          message: "Break start time cannot be before start time.",
+        });
+      }
+
+      if (breakEndTime < breakStartTime) {
+        return res.status(200).send({
+          status: false,
+          message: "Break end time cannot be before break start time.",
+        });
+      }
+
+      if (breakEndTime > endTime) {
+        return res.status(200).send({
+          status: false,
+          message: "Break end time cannot be after end time.",
+        });
+      }
+
+      if (endTime < startTime) {
+        return res.status(200).send({
+          status: false,
+          message: "End time cannot be before start time.",
+        });
+      }
+    }
 
     weekDay.timeSlot = req.body.timeSlot ? req.body.timeSlot : weekDay.timeSlot;
 
     await doctor.save();
     return res.status(200).send({
       status: true,
-      message: "Your schedule update successfully",
+      message: "Your schedule updated successfully",
       data: doctor.schedule,
     });
   } catch (error) {
@@ -181,6 +222,7 @@ exports.updateTime = async (req, res) => {
     });
   }
 };
+
 
 exports.updateProfile = async (req, res) => {
   try {
@@ -267,8 +309,7 @@ exports.updateProfile = async (req, res) => {
   }
 };
 
-
-exports.getSchedule =  async (req, res) => {
+exports.getSchedule = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.day) {
       return res
@@ -298,12 +339,10 @@ exports.getSchedule =  async (req, res) => {
     const weekDay = doctor.schedule.find((time) => time.day === day);
 
     if (!weekDay) {
-      return res
-        .status(200)
-        .send({
-          status: false,
-          message: "Invalid day format or something went wrong",
-        });
+      return res.status(200).send({
+        status: false,
+        message: "Invalid day format or something went wrong",
+      });
     }
 
     return res.status(200).send({
@@ -319,6 +358,3 @@ exports.getSchedule =  async (req, res) => {
     });
   }
 };
-
-
-
