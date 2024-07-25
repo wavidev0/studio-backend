@@ -22,7 +22,9 @@ const doctorBusy = require("./doctorBusy.route");
 const dashboard = require("./dashboard.route");
 const video = require("./video.route");
 const withdraw = require("./withdraw.route");
+const login = require("./login.route");
 
+route.use("/login", login);
 route.use("/dashboard", dashboard);
 route.use("/doctorBusy", doctorBusy);
 route.use("/doctorWallet", doctorWallet);

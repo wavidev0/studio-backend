@@ -98,7 +98,7 @@ exports.updateTime = async (req, res) => {
     console.log("req,body",req.body)
 
     const day = moment(req.query.day, "dddd").format("dddd");
-    console.log("day", day);
+ 
 
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
@@ -127,7 +127,10 @@ exports.updateTime = async (req, res) => {
       dayOfWeek: moment(appointment.date).format("dddd"),
     }));
 
+    console.log("appointmentsWithDay", appointmentsWithDay)
+
     const weekDay = doctor.schedule.find((time) => time.day === day);
+   
 
     if (!weekDay) {
       return res.status(200).send({
@@ -136,14 +139,15 @@ exports.updateTime = async (req, res) => {
       });
     }
 
-    const matchedAppointments = doctor.schedule.reduce((count, time) => {
-      const matched = appointmentsWithDay.filter(
-        (appointment) => appointment.dayOfWeek === time.day
-      );
-      return count + matched.length;
-    }, 0);
+    const matched = appointmentsWithDay.filter((appointment) => appointment.dayOfWeek === weekDay.day);
+
+    // Count the matched appointments
+    const matchedAppointments = matched.length;
 
     console.log("matchedAppointments", matchedAppointments);
+
+
+    
     if (matchedAppointments > 0) {
       return res.status(200).send({
         status: false,

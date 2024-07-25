@@ -63,7 +63,7 @@ exports.getDiscountAmount = async (req, res) => {
 
     let bonusAmount = 0;
     const coupon = await Coupon.findOne({
-      _id: req.query.couponId,
+      code: req.query.couponId,
       isActive: true,
       expiryDate: { $gte: todayDate },
       user: { $nin: [user._id] },

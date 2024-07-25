@@ -535,7 +535,7 @@ exports.bookAppointment = async (req, res) => {
     if (req.body.coupon) {
       coupon = await Coupon.findOne({
         type: 2,
-        _id: req.body.coupon,
+        code: req.body.coupon,
         isActive: true,
         // minAmountToApply: { $lte: amount },
         expiryDate: { $gte: todayDate },
@@ -807,22 +807,32 @@ exports.cancelAppointment = async (req, res) => {
       UString.findOneAndDelete({ appointment: appointment._id })
     ])
 
+    await Promise.all([
+      appointment.save(),
+      userWallet.save(),
+      UString.findOneAndDelete({ appointment: appointment._id }),
+    ]);
+
+     res.status(200).send({
+      status: true,
+      message: "Appointment cancel successfully",
+      data: appointment,
+    });
+
 
     const payload = {
       token: user.fcmToken,
       notification: {
-        body: req.body.message,
-        title: req.body.title,
-        image: req.file ? process.env.baseURL + req.file.path : "",
+        body: `Your appointment has been cancelled successfully with appointmentId ${appointment.appointmentId}.`,
+        title: "Appointment Cancelled",
       },
     };
 
-    console.log("payload", payload);
+
     const notification = new Notification({
       user: user._id,
-      title: req.body.title,
-      image: req.file ? process?.env?.baseURL + req.file.path : "",
-      message: req.body.message,
+      message: "Your appointment has been cancelled successfully",
+      title: "Appointment Cancelled",
       notificationType: 1,
       date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
     });
@@ -839,17 +849,7 @@ exports.cancelAppointment = async (req, res) => {
       }
     }
 
-    await Promise.all([
-      appointment.save(),
-      userWallet.save(),
-      UString.findOneAndDelete({ appointment: appointment._id }),
-    ]);
 
-    return res.status(200).send({
-      status: true,
-      message: "Appointment cancel successfully",
-      data: appointment,
-    });
   } catch (error) {
     console.log(error);
     return res.status(500).send({
@@ -1083,7 +1083,7 @@ exports.getAppointment = async (req, res) => {
     ).populate(
       "doctor",
       "name image name designation address clinicName degree latitude longitude"
-    );
+    ).populate('patient')
     if (!appointment) {
       return res.status(200).send({
         status: false,
