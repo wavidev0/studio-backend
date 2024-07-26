@@ -9,14 +9,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xitij-dev/doctor-backend.git"
+    "url": ""
   },
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/xitij-dev/doctor-backend/issues"
+    "url": ""
   },
-  "homepage": "https://github.com/xitij-dev/doctor-backend#readme",
+  "homepage": "",
   "dependencies": {
     "cors": "^2.8.5",
     "cron": "^3.1.6",

@@ -148,7 +148,7 @@ exports.getChatList = async (req, res) => {
             },
           },
         },
-        { $sort: { createdAt: 1 } },
+        { $sort: { time: 1 } },
         { $skip: start * limit },
         { $limit: limit },
       ]),

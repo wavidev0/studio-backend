@@ -46,6 +46,6 @@ const attendanceSchema = new mongoose.Schema(
     versionKey: false,
   }
 );
-attendanceSchema.index({ expertId: 1 });
+attendanceSchema.index({ doctor: 1 });
 
 module.exports = mongoose.model("Attendance", attendanceSchema);
