@@ -129,267 +129,267 @@ const LiveUser = require(_0xa39512(0x1ea));
 
 //admin signup with pc
 
-exports.store = async (req, res) => {
-  try {
-    function _0x1b64() {
-      const _0xe3c2ae = [
-        "PurchaseCode\x20is\x20not\x20valid.",
-        "836630twkcPK",
-        "code",
-        "email",
-        "Oops\x20!\x20Invalid\x20details.",
-        "3518120VUEKos",
-        "261407BIUwNw",
-        "status",
-        "purchaseCode",
-        "155687RSvQJk",
-        "264ygXKSj",
-        "Admin\x20created\x20Successfully.",
-        "save",
-        "password",
-        "9569394DsipSd",
-        "24784100snvmCd",
-        "login",
-        "body",
-        "8WszvTn",
-        "3227277TRSKpl",
-        "json",
-        "2DBPncN",
-        "file",
-      ];
-      _0x1b64 = function () {
-        return _0xe3c2ae;
-      };
-      return _0x1b64();
-    }
-    const _0x199886 = _0x47f6;
-    (function (_0x46a600, _0x5d2263) {
-      const _0x1f549d = _0x47f6,
-        _0x3e644b = _0x46a600();
-      while (!![]) {
-        try {
-          const _0x359279 =
-            (-parseInt(_0x1f549d(0xb9)) / 0x1) *
-              (parseInt(_0x1f549d(0xc8)) / 0x2) +
-            parseInt(_0x1f549d(0xc6)) / 0x3 +
-            -parseInt(_0x1f549d(0xb8)) / 0x4 +
-            parseInt(_0x1f549d(0xb4)) / 0x5 +
-            (-parseInt(_0x1f549d(0xbd)) / 0x6) *
-              (parseInt(_0x1f549d(0xbc)) / 0x7) +
-            (-parseInt(_0x1f549d(0xc5)) / 0x8) *
-              (parseInt(_0x1f549d(0xc1)) / 0x9) +
-            parseInt(_0x1f549d(0xc2)) / 0xa;
-          if (_0x359279 === _0x5d2263) break;
-          else _0x3e644b["push"](_0x3e644b["shift"]());
-        } catch (_0x5789e7) {
-          _0x3e644b["push"](_0x3e644b["shift"]());
-        }
-      }
-    })(_0x1b64, 0x83840);
-    if (
-      !req[_0x199886(0xc4)][_0x199886(0xb5)] ||
-      !req[_0x199886(0xc4)][_0x199886(0xb6)] ||
-      !req[_0x199886(0xc4)][_0x199886(0xc0)]
-    ) {
-      if (req["file"]) deleteFile(req[_0x199886(0xb2)]);
-      return res["status"](0xc8)["json"]({
-        status: ![],
-        message: _0x199886(0xb7),
-      });
-    }
-    function _0x47f6(_0x345dec, _0x54fd24) {
-      const _0x1b6476 = _0x1b64();
-      return (
-        (_0x47f6 = function (_0x47f66e, _0x109547) {
-          _0x47f66e = _0x47f66e - 0xb2;
-          let _0xe8dbef = _0x1b6476[_0x47f66e];
-          return _0xe8dbef;
-        }),
-        _0x47f6(_0x345dec, _0x54fd24)
-      );
-    }
-    const data = await LiveUser(
-      req[_0x199886(0xc4)][_0x199886(0xb5)],
-      0x32db9c3
-    );
-    if (data) {
-      const login = await Login["findOne"]();
-      if (!login) {
-        const newLogin = new Login();
-        (newLogin[_0x199886(0xc3)] = !![]), await newLogin[_0x199886(0xbf)]();
-      } else (login[_0x199886(0xc3)] = !![]), await login["save"]();
-      const admin = new Admin();
-      return (
-        (admin["email"] = req["body"]["email"]),
-        (admin[_0x199886(0xbb)] = req[_0x199886(0xc4)][_0x199886(0xb5)]),
-        (admin[_0x199886(0xc0)] = cryptr["encrypt"](
-          req[_0x199886(0xc4)][_0x199886(0xc0)]
-        )),
-        await admin[_0x199886(0xbf)](),
-        res[_0x199886(0xba)](0xc8)["json"]({
-          status: !![],
-          message: _0x199886(0xbe),
-          data: admin,
-        })
-      );
-    } else
-      return res["status"](0xc8)[_0x199886(0xc7)]({
-        status: ![],
-        message: _0x199886(0xb3),
-      });
-  } catch (error) {
-    if (req.file) deleteFile(req.file);
-    console.log(error);
-    return res.status(500).json({
-      status: false,
-      message: error.message || "Internal Server Error",
-    });
-  }
-};
+// exports.store = async (req, res) => {
+//   try {
+//     function _0x1b64() {
+//       const _0xe3c2ae = [
+//         "PurchaseCode\x20is\x20not\x20valid.",
+//         "836630twkcPK",
+//         "code",
+//         "email",
+//         "Oops\x20!\x20Invalid\x20details.",
+//         "3518120VUEKos",
+//         "261407BIUwNw",
+//         "status",
+//         "purchaseCode",
+//         "155687RSvQJk",
+//         "264ygXKSj",
+//         "Admin\x20created\x20Successfully.",
+//         "save",
+//         "password",
+//         "9569394DsipSd",
+//         "24784100snvmCd",
+//         "login",
+//         "body",
+//         "8WszvTn",
+//         "3227277TRSKpl",
+//         "json",
+//         "2DBPncN",
+//         "file",
+//       ];
+//       _0x1b64 = function () {
+//         return _0xe3c2ae;
+//       };
+//       return _0x1b64();
+//     }
+//     const _0x199886 = _0x47f6;
+//     (function (_0x46a600, _0x5d2263) {
+//       const _0x1f549d = _0x47f6,
+//         _0x3e644b = _0x46a600();
+//       while (!![]) {
+//         try {
+//           const _0x359279 =
+//             (-parseInt(_0x1f549d(0xb9)) / 0x1) *
+//               (parseInt(_0x1f549d(0xc8)) / 0x2) +
+//             parseInt(_0x1f549d(0xc6)) / 0x3 +
+//             -parseInt(_0x1f549d(0xb8)) / 0x4 +
+//             parseInt(_0x1f549d(0xb4)) / 0x5 +
+//             (-parseInt(_0x1f549d(0xbd)) / 0x6) *
+//               (parseInt(_0x1f549d(0xbc)) / 0x7) +
+//             (-parseInt(_0x1f549d(0xc5)) / 0x8) *
+//               (parseInt(_0x1f549d(0xc1)) / 0x9) +
+//             parseInt(_0x1f549d(0xc2)) / 0xa;
+//           if (_0x359279 === _0x5d2263) break;
+//           else _0x3e644b["push"](_0x3e644b["shift"]());
+//         } catch (_0x5789e7) {
+//           _0x3e644b["push"](_0x3e644b["shift"]());
+//         }
+//       }
+//     })(_0x1b64, 0x83840);
+//     if (
+//       !req[_0x199886(0xc4)][_0x199886(0xb5)] ||
+//       !req[_0x199886(0xc4)][_0x199886(0xb6)] ||
+//       !req[_0x199886(0xc4)][_0x199886(0xc0)]
+//     ) {
+//       if (req["file"]) deleteFile(req[_0x199886(0xb2)]);
+//       return res["status"](0xc8)["json"]({
+//         status: ![],
+//         message: _0x199886(0xb7),
+//       });
+//     }
+//     function _0x47f6(_0x345dec, _0x54fd24) {
+//       const _0x1b6476 = _0x1b64();
+//       return (
+//         (_0x47f6 = function (_0x47f66e, _0x109547) {
+//           _0x47f66e = _0x47f66e - 0xb2;
+//           let _0xe8dbef = _0x1b6476[_0x47f66e];
+//           return _0xe8dbef;
+//         }),
+//         _0x47f6(_0x345dec, _0x54fd24)
+//       );
+//     }
+//     const data = await LiveUser(
+//       req[_0x199886(0xc4)][_0x199886(0xb5)],
+//       0x32db9c3
+//     );
+//     if (data) {
+//       const login = await Login["findOne"]();
+//       if (!login) {
+//         const newLogin = new Login();
+//         (newLogin[_0x199886(0xc3)] = !![]), await newLogin[_0x199886(0xbf)]();
+//       } else (login[_0x199886(0xc3)] = !![]), await login["save"]();
+//       const admin = new Admin();
+//       return (
+//         (admin["email"] = req["body"]["email"]),
+//         (admin[_0x199886(0xbb)] = req[_0x199886(0xc4)][_0x199886(0xb5)]),
+//         (admin[_0x199886(0xc0)] = cryptr["encrypt"](
+//           req[_0x199886(0xc4)][_0x199886(0xc0)]
+//         )),
+//         await admin[_0x199886(0xbf)](),
+//         res[_0x199886(0xba)](0xc8)["json"]({
+//           status: !![],
+//           message: _0x199886(0xbe),
+//           data: admin,
+//         })
+//       );
+//     } else
+//       return res["status"](0xc8)[_0x199886(0xc7)]({
+//         status: ![],
+//         message: _0x199886(0xb3),
+//       });
+//   } catch (error) {
+//     if (req.file) deleteFile(req.file);
+//     console.log(error);
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message || "Internal Server Error",
+//     });
+//   }
+// };
 
 
-//admin login with pc
+// //admin login with pc
 
-exports.login = async (req, res) => {
-  try {
-    function _0x6ecf(_0x4d662c, _0x4e259c) {
-      const _0x8c4846 = _0x8c48();
-      return (
-        (_0x6ecf = function (_0x6ecf06, _0x3241bf) {
-          _0x6ecf06 = _0x6ecf06 - 0xbb;
-          let _0x53234f = _0x8c4846[_0x6ecf06];
-          return _0x53234f;
-        }),
-        _0x6ecf(_0x4d662c, _0x4e259c)
-      );
-    }
-    const _0x660fe7 = _0x6ecf;
-    function _0x8c48() {
-      const _0x11b37d = [
-        "Oops\x20!\x20Invalid\x20details!",
-        "Oops\x20!\x20admin\x20does\x20not\x20found\x20with\x20that\x20email.",
-        "name",
-        "status",
-        "Oops\x20!\x20Password\x20doesn\x27t\x20matched!",
-        "trim",
-        "email",
-        "78834cVKtgv",
-        "24h",
-        "238083yZlKGx",
-        "10GZxfjT",
-        "image",
-        "872580qwEnIU",
-        "Admin\x20has\x20been\x20login.",
-        "purchaseCode",
-        "772893ycYCbF",
-        "body",
-        "json",
-        "927560pZUutn",
-        "204Ldgicj",
-        "PurchaseCode\x20is\x20not\x20valid.",
-        "5466FwFQxe",
-        "decrypt",
-        "findOne",
-        "13656Rkttsd",
-        "sign",
-        "password",
-        "1962VcOoiI",
-        "42NrRUgt",
-        "458scbIaj",
-      ];
-      _0x8c48 = function () {
-        return _0x11b37d;
-      };
-      return _0x8c48();
-    }
-    (function (_0x3d707e, _0x139651) {
-      const _0x534708 = _0x6ecf,
-        _0x18a301 = _0x3d707e();
-      while (!![]) {
-        try {
-          const _0x2e167f =
-            parseInt(_0x534708(0xcc)) / 0x1 +
-            (parseInt(_0x534708(0xc2)) / 0x2) *
-              (-parseInt(_0x534708(0xd8)) / 0x3) +
-            (-parseInt(_0x534708(0xcf)) / 0x4) *
-              (parseInt(_0x534708(0xcd)) / 0x5) +
-            (parseInt(_0x534708(0xca)) / 0x6) *
-              (-parseInt(_0x534708(0xc1)) / 0x7) +
-            (-parseInt(_0x534708(0xbd)) / 0x8) *
-              (parseInt(_0x534708(0xc0)) / 0x9) +
-            parseInt(_0x534708(0xd5)) / 0xa +
-            (parseInt(_0x534708(0xd2)) / 0xb) *
-              (parseInt(_0x534708(0xd6)) / 0xc);
-          if (_0x2e167f === _0x139651) break;
-          else _0x18a301["push"](_0x18a301["shift"]());
-        } catch (_0x267210) {
-          _0x18a301["push"](_0x18a301["shift"]());
-        }
-      }
-    })(_0x8c48, 0x35e96);
-    if (
-      !req[_0x660fe7(0xd3)][_0x660fe7(0xc9)] ||
-      !req[_0x660fe7(0xd3)][_0x660fe7(0xbf)]
-    )
-      return res["status"](0xc8)[_0x660fe7(0xd4)]({
-        status: ![],
-        message: _0x660fe7(0xc3),
-      });
-    const admin = await Admin[_0x660fe7(0xbc)]({
-      email: req["body"]["email"][_0x660fe7(0xc8)](),
-    });
-    if (!admin)
-      return res[_0x660fe7(0xc6)](0xc8)["json"]({
-        status: ![],
-        message: _0x660fe7(0xc4),
-      });
-    if (
-      cryptr[_0x660fe7(0xbb)](admin[_0x660fe7(0xbf)]) !==
-      req["body"]["password"]
-    )
-      return res[_0x660fe7(0xc6)](0xc8)["json"]({
-        status: ![],
-        message: _0x660fe7(0xc7),
-      });
-    if (admin[_0x660fe7(0xd1)]) {
-      const data = await LiveUser(admin?.["purchaseCode"], 0x32db9c3);
-      if (data) {
-        const payload = {
-            _id: admin["_id"],
-            name: admin[_0x660fe7(0xc5)],
-            email: admin["email"],
-            image: admin[_0x660fe7(0xce)],
-          },
-          token = jwt[_0x660fe7(0xbe)](
-            payload,
-            process?.["env"]?.["JWT_SECRET"],
-            { expiresIn: _0x660fe7(0xcb) }
-          );
-        return res[_0x660fe7(0xc6)](0xc8)[_0x660fe7(0xd4)]({
-          status: !![],
-          message: _0x660fe7(0xd0),
-          data: token,
-        });
-      } else
-        return res["status"](0xc8)[_0x660fe7(0xd4)]({
-          status: ![],
-          message: _0x660fe7(0xd7),
-        });
-    } else
-      return res[_0x660fe7(0xc6)](0xc8)[_0x660fe7(0xd4)]({
-        status: ![],
-        message: _0x660fe7(0xd7),
-      });
-  } catch (error) {
-    console.log(error);
-    return res
-      .status(500)
-      .json({
-        status: false,
-        message: error.message || "Internal Sever Error",
-      });
-  }
-};
+// exports.login = async (req, res) => {
+//   try {
+//     function _0x6ecf(_0x4d662c, _0x4e259c) {
+//       const _0x8c4846 = _0x8c48();
+//       return (
+//         (_0x6ecf = function (_0x6ecf06, _0x3241bf) {
+//           _0x6ecf06 = _0x6ecf06 - 0xbb;
+//           let _0x53234f = _0x8c4846[_0x6ecf06];
+//           return _0x53234f;
+//         }),
+//         _0x6ecf(_0x4d662c, _0x4e259c)
+//       );
+//     }
+//     const _0x660fe7 = _0x6ecf;
+//     function _0x8c48() {
+//       const _0x11b37d = [
+//         "Oops\x20!\x20Invalid\x20details!",
+//         "Oops\x20!\x20admin\x20does\x20not\x20found\x20with\x20that\x20email.",
+//         "name",
+//         "status",
+//         "Oops\x20!\x20Password\x20doesn\x27t\x20matched!",
+//         "trim",
+//         "email",
+//         "78834cVKtgv",
+//         "24h",
+//         "238083yZlKGx",
+//         "10GZxfjT",
+//         "image",
+//         "872580qwEnIU",
+//         "Admin\x20has\x20been\x20login.",
+//         "purchaseCode",
+//         "772893ycYCbF",
+//         "body",
+//         "json",
+//         "927560pZUutn",
+//         "204Ldgicj",
+//         "PurchaseCode\x20is\x20not\x20valid.",
+//         "5466FwFQxe",
+//         "decrypt",
+//         "findOne",
+//         "13656Rkttsd",
+//         "sign",
+//         "password",
+//         "1962VcOoiI",
+//         "42NrRUgt",
+//         "458scbIaj",
+//       ];
+//       _0x8c48 = function () {
+//         return _0x11b37d;
+//       };
+//       return _0x8c48();
+//     }
+//     (function (_0x3d707e, _0x139651) {
+//       const _0x534708 = _0x6ecf,
+//         _0x18a301 = _0x3d707e();
+//       while (!![]) {
+//         try {
+//           const _0x2e167f =
+//             parseInt(_0x534708(0xcc)) / 0x1 +
+//             (parseInt(_0x534708(0xc2)) / 0x2) *
+//               (-parseInt(_0x534708(0xd8)) / 0x3) +
+//             (-parseInt(_0x534708(0xcf)) / 0x4) *
+//               (parseInt(_0x534708(0xcd)) / 0x5) +
+//             (parseInt(_0x534708(0xca)) / 0x6) *
+//               (-parseInt(_0x534708(0xc1)) / 0x7) +
+//             (-parseInt(_0x534708(0xbd)) / 0x8) *
+//               (parseInt(_0x534708(0xc0)) / 0x9) +
+//             parseInt(_0x534708(0xd5)) / 0xa +
+//             (parseInt(_0x534708(0xd2)) / 0xb) *
+//               (parseInt(_0x534708(0xd6)) / 0xc);
+//           if (_0x2e167f === _0x139651) break;
+//           else _0x18a301["push"](_0x18a301["shift"]());
+//         } catch (_0x267210) {
+//           _0x18a301["push"](_0x18a301["shift"]());
+//         }
+//       }
+//     })(_0x8c48, 0x35e96);
+//     if (
+//       !req[_0x660fe7(0xd3)][_0x660fe7(0xc9)] ||
+//       !req[_0x660fe7(0xd3)][_0x660fe7(0xbf)]
+//     )
+//       return res["status"](0xc8)[_0x660fe7(0xd4)]({
+//         status: ![],
+//         message: _0x660fe7(0xc3),
+//       });
+//     const admin = await Admin[_0x660fe7(0xbc)]({
+//       email: req["body"]["email"][_0x660fe7(0xc8)](),
+//     });
+//     if (!admin)
+//       return res[_0x660fe7(0xc6)](0xc8)["json"]({
+//         status: ![],
+//         message: _0x660fe7(0xc4),
+//       });
+//     if (
+//       cryptr[_0x660fe7(0xbb)](admin[_0x660fe7(0xbf)]) !==
+//       req["body"]["password"]
+//     )
+//       return res[_0x660fe7(0xc6)](0xc8)["json"]({
+//         status: ![],
+//         message: _0x660fe7(0xc7),
+//       });
+//     if (admin[_0x660fe7(0xd1)]) {
+//       const data = await LiveUser(admin?.["purchaseCode"], 0x32db9c3);
+//       if (data) {
+//         const payload = {
+//             _id: admin["_id"],
+//             name: admin[_0x660fe7(0xc5)],
+//             email: admin["email"],
+//             image: admin[_0x660fe7(0xce)],
+//           },
+//           token = jwt[_0x660fe7(0xbe)](
+//             payload,
+//             process?.["env"]?.["JWT_SECRET"],
+//             { expiresIn: _0x660fe7(0xcb) }
+//           );
+//         return res[_0x660fe7(0xc6)](0xc8)[_0x660fe7(0xd4)]({
+//           status: !![],
+//           message: _0x660fe7(0xd0),
+//           data: token,
+//         });
+//       } else
+//         return res["status"](0xc8)[_0x660fe7(0xd4)]({
+//           status: ![],
+//           message: _0x660fe7(0xd7),
+//         });
+//     } else
+//       return res[_0x660fe7(0xc6)](0xc8)[_0x660fe7(0xd4)]({
+//         status: ![],
+//         message: _0x660fe7(0xd7),
+//       });
+//   } catch (error) {
+//     console.log(error);
+//     return res
+//       .status(500)
+//       .json({
+//         status: false,
+//         message: error.message || "Internal Sever Error",
+//       });
+//   }
+// };
 
 exports.createAdmin = async (req, res) => {
   try {
