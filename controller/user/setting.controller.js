@@ -1,12 +1,14 @@
-const setting = require("../../setting");
 
 exports.get = async (req, res) => {
   try {
-    const settingData = setting;
+    const setting = settingJSON ? settingJSON : null;
+    if (!setting) {
+      return res.status(200).send({ status: false, message: "Setting Not Exist" });
+    }
     return res.status(200).send({
       status: true,
       message: "success!!",
-      setting: settingData,
+      setting,
     });
   } catch (error) {
     console.log(error);
