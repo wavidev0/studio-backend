@@ -1022,7 +1022,7 @@ exports.isCallEnableForUser = async (req, res) => {
       doctor: doctor._id,
       user: user._id,
       date: today,
-    });
+    }).sort({time:-1});
 
 const timeArray = data.map((appointment) => appointment.time);
 
