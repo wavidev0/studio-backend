@@ -1024,10 +1024,13 @@ exports.isCallEnableForUser = async (req, res) => {
       date: today,
     });
 
+const timeArray = data.map((appointment) => appointment.time);
+
+
     if (data.length > 0) {
       return res
         .status(200)
-        .send({ status: true, message: "Success", callEnable: true });
+        .send({ status: true, message: "Success", callEnable: true, time: timeArray });
     }
     if (data.length == 0) {
       return res
