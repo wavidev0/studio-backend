@@ -9,8 +9,13 @@ const storage = require("../../middleware/multer");
 const upload = multer({
   storage,
 });
-route.get("/", checkAccess(), suggestServiceController.getAll);
-route.post("/accept", checkAccess(), upload.single('image'), suggestServiceController.accept);
-route.delete("/decline", checkAccess(), suggestServiceController.decline);
+const admin = require('../../middleware/admin');
+
+route.use(admin);
+route.use(checkAccess());
+
+route.get("/",suggestServiceController.getAll);
+route.post("/accept",upload.single('image'), suggestServiceController.accept);
+route.delete("/decline",suggestServiceController.decline);
 
 module.exports = route;

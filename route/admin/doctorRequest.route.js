@@ -1,19 +1,22 @@
 const express = require("express");
 const route = express.Router();
 
-const admin = require("../../middleware/admin");
 const requestController = require("../../controller/admin/doctorRequest.controller");
 const multer = require("multer");
 const storage = require("../../middleware/multer");
 const checkAccess = require('../../middleware/checkAccess')
 const upload = multer({
     storage,
-}) 
+})
+const admin = require('../../middleware/admin');
 
-route.get("/", checkAccess(), requestController.getAll);
+route.use(admin);
+route.use(checkAccess()); 
 
-route.post('/accept', checkAccess(), requestController.acceptRequest);
+route.get("/",  requestController.getAll);
 
-route.post('/decline', checkAccess(), requestController.rejectRequest);
+route.post('/accept',  requestController.acceptRequest);
+
+route.post('/decline',  requestController.rejectRequest);
 
 module.exports = route;

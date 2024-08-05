@@ -3,11 +3,14 @@ const route = express.Router();
 
 const holidayController = require("../../controller/admin/doctorBusy.controller");
 const checkAccess = require('../../middleware/checkAccess')
+const admin = require('../../middleware/admin');
 
+route.use(admin);
+route.use(checkAccess());
 
-route.get("/getHoliday", checkAccess(), holidayController.doctorHoliday);
+route.get("/getHoliday",  holidayController.doctorHoliday);
 
-route.delete("/delete", checkAccess(), holidayController.delete);
+route.delete("/delete",  holidayController.delete);
 
 
 module.exports = route;

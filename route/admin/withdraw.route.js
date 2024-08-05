@@ -8,23 +8,26 @@ const storage = require("../../middleware/multer");
 const upload = multer({ storage });
 
 const checkAccess = require("../../middleware/checkAccess");
+const admin = require('../../middleware/admin');
 
+route.use(admin);
+route.use(checkAccess());
 //controller
 const WithdrawController = require("../../controller/admin/withdraw.controller");
 
 //store Withdraw
-route.post("/create", upload.single("image"), checkAccess(), WithdrawController.store);
+route.post("/create", upload.single("image"),  WithdrawController.store);
 
 //update Withdraw
-route.patch("/update", upload.single("image"), checkAccess(), WithdrawController.update);
+route.patch("/update", upload.single("image"),  WithdrawController.update);
 
 //get Withdraw
-route.get("/getMethods", checkAccess(), WithdrawController.getMethods);
+route.get("/getMethods",  WithdrawController.getMethods);
 
 //delete Withdraw
-route.delete("/delete", checkAccess(), WithdrawController.delete);
+route.delete("/delete",  WithdrawController.delete);
 
 //handle isActive switch
-route.patch("/handleSwitch", checkAccess(), WithdrawController.handleSwitch);
+route.patch("/handleSwitch",  WithdrawController.handleSwitch);
 
 module.exports = route;

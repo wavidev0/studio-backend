@@ -3,10 +3,14 @@ const route = express.Router();
 
 const admin = require('../../middleware/admin');;
 const settingController = require('../../controller/admin/setting.controller')
-  
-route.get('/', admin, settingController.get);
-route.patch('/update', admin, settingController.update);
-route.put('/handleSwitch', admin, settingController.handleSwitch);
+const checkAccess = require("../../middleware/checkAccess");
+
+route.use(admin);
+route.use(checkAccess());
+
+route.get('/',  settingController.get);
+route.patch('/update',  settingController.update);
+route.put('/handleSwitch',  settingController.handleSwitch);
 
 
 
