@@ -406,6 +406,8 @@ exports.completeAppointment = async (req, res) => {
     doctor.wallet += appointment.doctorEarning;
     doctor.totalWallet += appointment.doctorEarning;
 
+    doctor.patients += 1;
+
     const doctorWallet = await DoctorWalletHistory.create({
       amount: appointment.doctorEarning,
       doctor: doctor._id,

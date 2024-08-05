@@ -26,6 +26,7 @@ const doctorSchema = new mongoose.Schema(
     currentBookingCount: { type: Number, default: 0 },
     wallet: { type: Number, default: 0 },
     totalWallet: { type: Number, default: 0 },
+    patients: { type: Number, default: 0 },
 
     service: [
       {
