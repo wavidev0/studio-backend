@@ -147,7 +147,7 @@ exports.postReview = async (req, res, next) => {
 exports.doctorReview = async (req, res) => {
   try {
     const start = parseInt(req.query.start) || 0;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = parseInt(req.query.limit) || 20;
     const skipAmount = start * limit;
     if (!req.query.doctorId) {
       return res

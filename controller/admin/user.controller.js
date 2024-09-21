@@ -3,7 +3,7 @@ const User = require("../../models/user.model");
 exports.getAllUsers = async (req, res) => {
     try {
       const start = parseInt(req.query.start) || 0;
-      const limit = parseInt(req.query.limit) || 10;
+      const limit = parseInt(req.query.limit) || 20;
       const skip = start * limit;
       let matchQuery = {};
   

@@ -12,7 +12,7 @@ const admin = require('../../firebase.js')
 exports.pendingSolvedComplains = async (req, res) => {
   try {
     const start = parseInt(req.query.start) || 0;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = parseInt(req.query.limit) || 20;
     const skipAmount = start * limit;
     const type = req.query.type;
     const person = req.query.person;
@@ -73,7 +73,7 @@ exports.pendingSolvedComplains = async (req, res) => {
 exports.suggestions = async (req, res) => {
   try {
     const start = parseInt(req.query.start) || 0;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = parseInt(req.query.limit) || 20;
     const skipAmount = start * limit;
 
     const person = req.query.person;

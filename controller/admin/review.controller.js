@@ -5,7 +5,7 @@ const Doctor = require("../../models/doctor.model");
 exports.getAll = async (req, res) => {
   try {
     const start = parseInt(req.query.start) || 0;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = parseInt(req.query.limit) || 20;
     const skipAmount = start * limit;
     const search = req.query.search || "";
     let query;
@@ -135,7 +135,7 @@ exports.getAll = async (req, res) => {
 exports.doctorReview = async (req, res) => {
   try {
     const start = parseInt(req.query.start) || 0;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = parseInt(req.query.limit) || 20;
     const skipAmount = start * limit;
     if (!req.query.doctorId) {
       return res

@@ -8,7 +8,7 @@ const admin = require("../../firebase");
 exports.getAll = async (req, res, next) => {
   try {
     const start = parseInt(req.query.start) || 0;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = parseInt(req.query.limit) || 20;
     const skip = start * limit;
 
     let status = req.query.status
