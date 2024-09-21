@@ -54,7 +54,7 @@ exports.pendingSolvedComplains = async (req, res) => {
       .limit(limit)
       .exec();
 
-    const total = await Complain.countDocuments(query);
+    const total = await Complain.countDocuments({ ...query, isComplain: true })
 
     return res
       .status(200)

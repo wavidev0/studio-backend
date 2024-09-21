@@ -108,6 +108,15 @@ exports.getAll = async (req, res) => {
       }),
     ]);
 
+
+    const response = {
+      status: true,
+      message: "Reviews found",
+      total: total ? total : 0,
+      data: reviews,
+    };
+
+
     return res.status(200).json({
       status: true,
       message: "Reviews found",
