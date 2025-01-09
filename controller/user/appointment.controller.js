@@ -721,7 +721,6 @@ exports.bookAppointment = async (req, res) => {
       walletHistory.couponAmount = discountAmount;
     }
 
-
     const adminPromise = await admin;
     if (user && user.fcmToken !== null) {
       try {
@@ -732,7 +731,7 @@ exports.bookAppointment = async (req, res) => {
       }
     }
 
-    if (user && user.fcmToken !== null) {
+    if (doctor && doctor.fcmToken !== null) {
       try {
         const response = await adminPromise.messaging().send(doctorPayload);
         console.log("Successfully sent message:", response);
