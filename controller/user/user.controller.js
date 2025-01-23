@@ -119,13 +119,14 @@ exports.loginSignup = async (req, res) => {
         console.log("with mobile no signup ");
 
         const newUser = new User();
-
+        
         const user = await userFunction(newUser, req);
+        const chatBoat = new ChatBoat({ user: user._id });
         const wallet = new Wallet({
           user: user._id,
         });
 
-        await wallet.save();
+        await Promise.all([user.save(), chatBoat.save()]);
 
         return res.status(200).json({
           status: true,
