@@ -182,6 +182,13 @@ exports.getChatList = async (req, res) => {
       return res.status(200).json({ status: false, message: "you are blocked by the admin." });
     }
 
+    if(!chatBoat.length){
+      const newChatBoat = new ChatBoat({ user: user._id });
+       await newChatBoat.save();
+       chatBoat.push(newChatBoat)
+   }
+
+
     const responseList = chatBoat.concat(chatList);
 
     return res.status(200).json({ status: true, message: "Success", data: responseList });

@@ -19,7 +19,7 @@ exports.getFilteredDoctors = async (req, res) => {
     }
 
     let genderQuery = {};
-    if (gender && gender !== "both") {
+    if ((gender && gender !== "both") || gender !== "") {
       genderQuery = { gender: gender.toLowerCase() };
     }
 

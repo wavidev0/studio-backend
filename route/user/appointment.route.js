@@ -13,8 +13,6 @@ const checkAccess = require("../../middleware/checkAccess");
 // check date for booking is this day is available for booking or not
 route.get("/checkDate", checkAccess(), appointmentController.checkDates);
 
-// check slot for booking
-route.get("/checkSlot", checkAccess(), appointmentController.checkSlot);
 
 // book a new appointment
 route.post(
