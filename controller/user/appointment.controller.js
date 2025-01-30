@@ -338,7 +338,7 @@ exports.bookAppointment = async (req, res) => {
     if (req.body.coupon) {
       coupon = await Coupon.findOne({
         type: 2,
-        code: req.body.coupon,
+        _id: req.body.coupon,
         isActive: true,
         // minAmountToApply: { $lte: amount },
         expiryDate: { $gte: todayDate },
