@@ -10,6 +10,7 @@ const doctorSchema = new mongoose.Schema(
 
     name: { type: String, default: "" },
     image: { type: String, default: "" },
+    additionalProfileImages: [{ type: String, default: "" }],
     email: { type: String, default: "" },
     password: String,
     age: { type: Number },

@@ -295,7 +295,11 @@ exports.updateProfile = async (req, res) => {
     doctor.image = req.file
       ? process.env.baseURL + req.file.path
       : doctor.image;
-
+      // Handle additional profile images
+      if (req.files && req.files.additionalProfileImages) {
+        const additionalImages = req.files.additionalProfileImages.map(file => process.env.baseURL + file.path);
+        doctor.additionalProfileImages = additionalImages; // Store as an array of image URLs
+      }
     await doctor.save();
 
     return res.status(200).send({

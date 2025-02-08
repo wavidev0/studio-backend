@@ -10,7 +10,10 @@ const upload = multer({ storage });
 route.post("/login", checkAccess(), doctorController.login);
 route.get("/profile", checkAccess(), doctorController.getDoctorDetails);
 route.patch("/updateTime", checkAccess(), doctorController.updateTime);
-route.patch("/updateProfile", checkAccess(), upload.single("image"), doctorController.updateProfile);
+route.patch("/updateProfile", checkAccess(),upload.fields([
+    { name: "image", maxCount: 1 }, // Main profile image
+    { name: "additionalProfileImages", maxCount: 5 }, // Supports up to 5 additional images
+  ]), doctorController.updateProfile);
 route.get("/getSchedule", checkAccess(), doctorController.getSchedule);
 
 module.exports = route;
