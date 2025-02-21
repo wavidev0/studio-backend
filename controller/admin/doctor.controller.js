@@ -225,6 +225,7 @@ exports.updateProfile = async (req, res) => {
     doctor.experienceDetails = req.body.experienceDetails ? req.body.experienceDetails.split(",") : doctor.experienceDetails;
     doctor.image = req.file ? process.env.baseURL + req.file.path : doctor.image;
     doctor.commission = req.body.commission ? req.body.commission : doctor.commission;
+    doctor.email = req.body.email ? req.body.email.trim() : doctor.email;
  
     await doctor.save();
 
