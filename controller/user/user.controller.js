@@ -84,7 +84,7 @@ exports.checkUser = async (req, res) => {
 
 exports.loginSignup = async (req, res) => {
   try {
-    if (!req.body.loginType || !req.body.fcmToken) {
+    if (!req.body.loginType) {
       return res.status(200).json({ status: false, message: "Oops ! Invalid details!!" });
     }
 
