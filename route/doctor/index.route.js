@@ -15,6 +15,7 @@ const service = require("./service.route");
 const chatTopic = require("./chatTopic.route");
 const chat = require("./chat.route");
 const video = require("./video.route");
+const addon = require("./addon.route");
 const withdraw = require("./withdraw.route");
 const doctorWithdrawMethod = require("./doctorWithdrawMethod.route");
 
@@ -32,6 +33,7 @@ route.use("/suggestService", suggestService);
 route.use("/", doctor);
 route.use("/request", doctorRequest);
 route.use("/video", video);
+route.use("/addon", addon);
 route.use("/withdraw", withdraw);
 route.use("/doctorWithdrawMethod", doctorWithdrawMethod);
 
