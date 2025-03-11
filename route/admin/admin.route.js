@@ -11,7 +11,7 @@ const upload = multer({
   });
   
 // route.post('/login', adminController.store);
-// route.post('/create', upload.single('image'), adminController.login);
+// route.post('/signUp', upload.single('image'), adminController.login);
 
   //get admin profile
 route.get('/profile', admin, adminController.getProfile);
