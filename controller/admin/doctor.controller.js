@@ -84,7 +84,7 @@ exports.getAllDoctors = async (req, res) => {
 
 exports.getDoctorDropDown = async (req, res) => {
   try {
-    const data = await Doctor.find({ isDelete: false }).select("_id name");
+    const data = await Doctor.find({ isDelete: false }).select("_id name").lean();
     return res.status(200).json({ status: true, message: "Success", data });
   } catch (error) {
     console.error(error);
@@ -103,7 +103,7 @@ exports.getDoctorDetails = async (req, res) => {
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate("service");
+    }).populate("service").lean();
     if (!doctor) {
       return res.status(200).send({ status: false, message: "Doctor not found" });
     }

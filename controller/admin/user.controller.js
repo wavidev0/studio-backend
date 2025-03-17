@@ -102,7 +102,7 @@ exports.getAllUsers = async (req, res) => {
       const user = await User.findOne({
         _id: req?.query?.userId,
         isDelete: false,
-      })
+      }).lean()
       if (!user) {
         return res.status(200).send({ status: false, message: "User Not Found" });
       }

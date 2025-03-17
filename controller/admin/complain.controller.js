@@ -47,14 +47,18 @@ exports.pendingSolvedComplains = async (req, res) => {
       query = { person: 2 };
     }
 
-    result = await Complain.find({ ...query, isComplain: true })
-      .populate("doctor user appointment")
-      .sort({ createdAt: -1 })
-      .skip(skipAmount)
-      .limit(limit)
-      .exec();
 
-    const total = await Complain.countDocuments({ ...query, isComplain: true })
+
+    const [result,total] =  await Promise.all([
+      Complain.find({ ...query, isComplain: true })
+        .populate("doctor user appointment")
+        .sort({ createdAt: -1 })
+        .skip(skipAmount)
+        .limit(limit)
+        .lean(),
+        Complain.countDocuments({ ...query, isComplain: true })
+    ])
+
 
     return res
       .status(200)
@@ -91,21 +95,24 @@ exports.suggestions = async (req, res) => {
       query = { person: 2 };
     }
 
-    result = await Complain.find({ ...query, isComplain: false })
-      .populate({
-        path: "doctor",
-        select: "name _id",
-      })
-      .populate({
-        path: "user",
-        select: "name _id",
-      })
-      .sort({ createdAt: -1 })
-      .skip(skipAmount)
-      .limit(limit)
-      .exec();
+    const [result ,total] =  await Promise.all([
+      Complain.find({ ...query, isComplain: false })
+            .populate({
+              path: "doctor",
+              select: "name _id",
+            })
+            .populate({
+              path: "user",
+              select: "name _id",
+            })
+            .sort({ createdAt: -1 })
+            .skip(skipAmount)
+            .limit(limit)
+            .exec(),
+            Complain.countDocuments(query)
 
-    const total = await Complain.countDocuments(query);
+    ])
+
 
     return res
       .status(200)

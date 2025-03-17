@@ -28,7 +28,7 @@ exports.getWalletHistory = async (req, res) => {
             };
         }
 
-        const history = await History.find({ doctor: doctor._id, ...dateFilter, type }).populate('appointment','_id appointmentId date')
+        const history = await History.find({ doctor: doctor._id, ...dateFilter, type }).populate('appointment','_id appointmentId date').lean();
 
         return res.status(200).send({
             status: true,

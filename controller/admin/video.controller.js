@@ -22,7 +22,7 @@ exports.doctorVideosByadmin = async (req, res, next) => {
 
     const doctorId = new mongoose.Types.ObjectId(req.query.doctorId);
 
-    const [doctor, videos] = await Promise.all([Doctor.findOne({ _id: doctorId }).lean(), Video.find({ doctor: doctorId }).sort({ createdAt: -1 })]);
+    const [doctor, videos] = await Promise.all([Doctor.findOne({ _id: doctorId }).lean(), Video.find({ doctor: doctorId }).sort({ createdAt: -1 }).lean()]);
 
     if (!doctor) {
       return res.status(200).json({ status: false, message: "doctor does not found." });

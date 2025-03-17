@@ -102,7 +102,7 @@ exports.pendingSolvedComplains = async (req, res) => {
         .sort({ createdAt: -1 })
         .skip(skipAmount)
         .limit(limit)
-        .exec();
+        .lean();
     } else {
       result = await Complain.find({ person: 1, type })
         .populate({
@@ -112,7 +112,7 @@ exports.pendingSolvedComplains = async (req, res) => {
         .sort({ createdAt: -1 })
         .skip(skipAmount)
         .limit(limit)
-        .exec();
+        .lean();
 
     }
 

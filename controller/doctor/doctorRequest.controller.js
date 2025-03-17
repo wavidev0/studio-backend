@@ -123,7 +123,7 @@ exports.createRequest = async (req, res) => {
 
 exports.getRequestStatus = async (req, res) => {
   try {
-    const request = await Request.findOne({requestId:req.query.requestId});
+    const request = await Request.findOne({requestId:req.query.requestId}).lean()
     if(!request){
       return res.status(200).json({
         status: false,

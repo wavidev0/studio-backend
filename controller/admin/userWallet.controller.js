@@ -81,7 +81,7 @@ exports.allRechargeHistory = async (req, res) => {
       History.find({ ...dateFilter, type: 1 })
         .sort({ createdAt: -1 })
         .populate("user", "name email _id")
-        .populate("appointment", "_id appointmentId "),
+        .populate("appointment", "_id appointmentId ").lean(),
       History.countDocuments({ ...dateFilter, type: 1 }),
     ]);
 

@@ -211,7 +211,7 @@ exports.handleStatus = async (req, res) => {
 exports.getAllForDropdown = async (req, res) => {
   try {
 
-    const data = await Service.find({isDelete:false,status:true}).select("_id name")
+    const data = await Service.find({isDelete:false,status:true}).select("_id name").lean()
     return res.status(200).json({
       status: true,
       message: "Services found",

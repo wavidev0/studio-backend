@@ -17,7 +17,7 @@ exports.getNotificationForDoctor = async (req, res) => {
       }
   
   
-      const notification = await Notification.find({ doctor: doctor._id });
+      const notification = await Notification.find({ doctor: doctor._id }).lean();
       return res.status(200).json({
         status: true,
         message: "Success",

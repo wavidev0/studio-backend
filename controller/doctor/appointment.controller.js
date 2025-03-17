@@ -582,7 +582,7 @@ exports.checkDates = async (req, res) => {
     const holiday = await Holiday.findOne({
       date: req.query.date,
       doctor: doctor._id,
-    });
+    }).lean()
 
     if (holiday) {
       return res.status(200).send({
@@ -653,7 +653,7 @@ exports.getAppointment = async (req, res) => {
     const appointment = await Appointment.findById(req.query.appointmentId)
       .populate("user", "name image email phone address city state country ")
       .populate("doctor", "latitude longitude")
-      .populate('patient')
+      .populate('patient').lean()
     if (!appointment) {
       return res.status(200).send({
         status: false,
@@ -702,7 +702,7 @@ exports.upcomingBookings = async (req, res) => {
         path: "service",
         select: "name image",
       })
-      .sort({ time: 1 });
+      .sort({ time: 1 }).lean()
 
     return res
       .status(200)

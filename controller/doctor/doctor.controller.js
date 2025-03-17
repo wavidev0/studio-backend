@@ -59,7 +59,7 @@ exports.getDoctorDetails = async (req, res) => {
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate("service");
+    }).populate("service").lean();
 
     if (!doctor) {
       return res

@@ -182,8 +182,7 @@ exports.getParticularUser = async (req, res) => {
     const skip = start * limit;
 
     const pipeline = [
-      { $match: { user: user._id, ...dateFilter } },
-      { $match: getStatusFilter(status) },
+      { $match: { user: user._id, ...dateFilter ,...getStatusFilter(status)  } },
       { $sort: { date: -1, time: 1 } },
       {
         $lookup: {
@@ -298,8 +297,7 @@ exports.getParticularDoctor = async (req, res) => {
     const skip = start * limit;
 
     const pipeline = [
-      { $match: { doctor: doctor._id, ...dateFilter } },
-      { $match: getStatusFilter(status) },
+      { $match: { doctor: doctor._id, ...dateFilter, ...getStatusFilter(status) } },
       { $sort: { date: -1, time: 1 } },
       {
         $lookup: {

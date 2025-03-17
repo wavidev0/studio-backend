@@ -76,7 +76,7 @@ exports.update = async (req, res) => {
 //get Withdraw
 exports.getMethods = async (req, res) => {
   try {
-    const withdraw = await Withdraw.find().sort({ createdAt: -1 });
+    const withdraw = await Withdraw.find().sort({ createdAt: -1 }).lean()
 
     return res.status(200).json({ status: true, message: "Retrive Withdraw methods.", data: withdraw });
   } catch (error) {

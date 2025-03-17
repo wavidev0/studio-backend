@@ -7,7 +7,7 @@ exports.getAll = async (req, res) => {
       .select("-isDelete -updatedAt ")
       .sort({
         createdAt: -1,
-      });
+      }).lean();
 
     return res.status(200).send({
       status: true,

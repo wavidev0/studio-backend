@@ -3,7 +3,7 @@ const Login = require("../../models/login.model");
 //get the login
 exports.get = async (req, res) => {
   try {
-    const login = await Login.findOne({});
+    const login = await Login.findOne({}).lean();
     if (!login) {
       const newLogin = new Login();
       await newLogin.save();

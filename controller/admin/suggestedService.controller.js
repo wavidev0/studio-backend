@@ -4,7 +4,7 @@ const { deleteFile } = require("../../middleware/deleteFile");
 
 exports.getAll = async (req, res) => {
   try {
-    const data = await Suggestion.find({}).sort({ created: -1 });
+    const data = await Suggestion.find({}).sort({ created: -1 }).lean();
     res.status(200).send({
       status: true,
       message: "service suggestion submitted successfully",
@@ -68,7 +68,6 @@ exports.decline = async (req, res) => {
         .status(200)
         .send({ status: false, message: "Service not found" });
     }
-
 
     await suggestedService.deleteOne();
 

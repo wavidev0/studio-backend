@@ -196,20 +196,18 @@ exports.isActive = async (req, res) => {
 
 // get all banner
 exports.getAll = async (req, res) => {
-    try {
-
-
-      const data = await Banner.find().populate('service');
-        return res
-        .status(200)
-        .send({ status: true, message: "Success", data });
-        
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({
+  try {
+      const data = await Banner.find().populate('service').lean();  // <--- .lean() added here
+      return res
+          .status(200)
+          .send({ status: true, message: "Success", data });
+      
+  } catch (error) {
+      console.error(error);
+      return res.status(500).json({
           status: false,
           error: error.message || "Internal Server Error",
-        });
-    }
-}
+      });
+  }
+};
 

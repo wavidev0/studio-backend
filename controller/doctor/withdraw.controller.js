@@ -3,7 +3,7 @@ const Withdraw = require("../../models/withdraw.model");
 //get Withdraw for doctor
 exports.getWithdrawMethods = async (req, res) => {
   try {
-    const withdraw = await Withdraw.find({ isEnabled: true }).sort({ createdAt: -1 });
+    const withdraw = await Withdraw.find({ isEnabled: true }).sort({ createdAt: -1 }).lean();
 
     return res.status(200).json({ status: true, message: "Retrive Withdraw methods.", data: withdraw });
   } catch (error) {

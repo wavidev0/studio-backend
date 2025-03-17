@@ -141,7 +141,7 @@ exports.delete = async (req, res) => {
 // get all coupon
 exports.getCoupon = async (req,res) =>{
   try {
-    const coupon = await Coupon.find().sort({createdAt:-1})
+    const coupon = await Coupon.find().sort({createdAt:-1}).lean();
     return res.status(200).send({
       status: true,
       data: coupon

@@ -11,9 +11,23 @@ exports.particularUserNotification = async (req, res) => {
       return res
         .status(200) 
         .send({ status: false, message: "Oops! Invalid details!!" });
+
+
     }
 
-    const user = await User.findById(req.query.userId);
+
+    const [ user,notification] = await Promise.all([
+      User.findById(req.query.userId),
+      Notification.create({
+        user: req.query.userId,
+        title: req.body.title,
+        image: req.file ? process?.env?.baseURL + req.file.path : "",
+        message: req.body.message,
+        notificationType: 1,
+        date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
+      }),
+    ])
+
     if (!user) {
       return res
         .status(200)
@@ -29,16 +43,7 @@ exports.particularUserNotification = async (req, res) => {
       },
     };
 
-    const notification = new Notification({
-      user: user._id,
-      title: req.body.title,
-      image: req.file ? process?.env?.baseURL + req.file.path : "",
-      message: req.body.message,
-      notificationType: 1,
-      date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
-    });
 
-    await notification.save();
 
     const adminPromise = await admin;
     if (user && user.fcmToken !== null) {
@@ -64,24 +69,34 @@ exports.particularUserNotification = async (req, res) => {
 
 exports.particularDoctorNotification = async (req, res) => {
   try {
-    if (!req.query.doctorId) {
-      return res
-        .status(200)
-        .send({ status: false, message: "Oops ! Invalid details!!" });
+
+    if (!req.body.message || !req.body.title || !req.query.doctorId) {
+      return res.status(200).send({
+        status: false,
+        message: "Oops ! Invalid details!!",
+      });
     }
-    const doctor = await Doctor.findById(req.query.doctorId);
+
+    const [doctor,notification] = await Promise.all([
+      Doctor.findById(req.query.doctorId),
+      Notification.create({
+        doctor : doctor._id,
+        title : req.body.title,
+        image : req.file ? process?.env?.baseURL + req.file.path : "",
+        message : req.body.message,
+        notificationType : 2,
+        date : new Date().toLocaleString("en-US", {
+          timeZone: "Asia/Kolkata",
+        }),
+      })
+    ])
     if (!doctor) {
       return res
         .status(200)
         .send({ status: false, message: "Doctor does not exist" });
     }
 
-    if (!req.body.message || !req.body.title) {
-      return res.status(200).send({
-        status: false,
-        message: "Missing message or title in the request body.",
-      });
-    }
+
 
     const payload = {
       token: doctor.fcmToken,
@@ -92,17 +107,6 @@ exports.particularDoctorNotification = async (req, res) => {
       },
     };
 
-    console.log("payload", payload);
-    const notification = new Notification();
-
-    notification.doctor = doctor._id;
-    notification.title = req.body.title;
-    notification.image = req.file ? process?.env?.baseURL + req.file.path : "";
-    notification.message = req.body.message;
-    notification.notificationType = 2;
-    notification.date = new Date().toLocaleString("en-US", {
-      timeZone: "Asia/Kolkata",
-    });
 
     await notification.save();
 

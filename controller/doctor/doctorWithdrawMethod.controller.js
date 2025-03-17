@@ -68,7 +68,7 @@ exports.getDetailsOfPaymentMethods = async (req, res) => {
 
     const id = new mongoose.Types.ObjectId(doctorId);
 
-    const doctor = await Doctor.findOne({ _id: id, isDelete: false });
+    const doctor = await Doctor.findOne({ _id: id, isDelete: false }).lean();
     if (!doctor) {
       return res.status(200).send({ status: false, message: "Doctor not found" });
     }
@@ -80,7 +80,7 @@ exports.getDetailsOfPaymentMethods = async (req, res) => {
       });
     }
 
-    const doctorWithdrawMethod = await DoctorWithdrawMethod.findOne({ doctor: id });
+    const doctorWithdrawMethod = await DoctorWithdrawMethod.findOne({ doctor: id }).lean();
 
     return res.status(200).send({ status: true, message: "Success", data: doctorWithdrawMethod });
   } catch (error) {

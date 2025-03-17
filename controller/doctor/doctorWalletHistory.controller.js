@@ -22,7 +22,7 @@ exports.get = async (req, res) => {
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).sort({ date: 1 });
+    }).sort({ date: 1 })
 
     if (!doctor) {
       return res
