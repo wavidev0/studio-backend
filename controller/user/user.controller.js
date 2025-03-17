@@ -288,7 +288,7 @@ exports.updateUser = async (req, res) => {
     user.gender = req?.body?.gender ? req?.body?.gender : user.gender;
     user.bio = req?.body?.bio ? req?.body?.bio : user.bio;
     user.email = req?.body?.email || user.email;
-    user.dob = user?.dob || req?.body?.dob;
+    user.dob = req?.body?.dob || user?.dob 
     user.country = req?.body.country || user?.country;
     user.isUpdate = true;
     user.fcmToken = req?.body?.fcmToken || user?.fcmToken;
