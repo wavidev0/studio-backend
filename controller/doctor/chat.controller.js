@@ -201,7 +201,7 @@ exports.createChatDoctor = async (req, res) => {
     const [user, doctor, foundChatTopic] = await Promise.all([
       User.findById(req.query.user),
       Doctor.findById(req.query.doctor),
-      ChatTopic.findOne({ doctor: req.query.doctor, receiver: req.query.user }),
+      ChatTopic.findOne({ doctor: req.query.doctor, user: req.query.user }),
     ]);
 
     if (!user) {
