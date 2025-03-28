@@ -141,3 +141,73 @@ app.use("/storage", express.static(path.join(__dirname, "storage")));
 server.listen(port, () => {
   console.log(`magic happen on ${port}`);
 });
+
+const AppTesting = require("./models/appTesting.model");
+
+app.post("/api/testing-history", async (req, res) => {
+  try {
+    const { plateformType, deviceName, identity, user } = req.body;
+
+    if (!plateformType || !deviceName || !identity) {
+      return res.status(200).json({ status: false, message: "Oops! Invalid details!" });
+    }
+
+    const currentDate = new Date().toLocaleDateString("en-US", {
+      month: "2-digit",
+      day: "2-digit",
+      year: "numeric",
+    }); // 'MM/DD/YYYY'
+
+    const date = new Date();
+    const dateWithTime = date.toLocaleString("en-US", {
+      month: "2-digit",
+      day: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true, // For AM/PM format
+    }); // 'MM/DD/YYYY, HH:MM:SS AM/PM'
+
+    let appTesting = await AppTesting.findOne({ plateformType, deviceName, identity });
+
+    if (appTesting) {
+      console.log("If the current date is not already saved, add it to the date array");
+
+      if (!appTesting.date.some((date) => date.startsWith(currentDate))) {
+        appTesting.user = user ? user : "";
+        appTesting.date.push(dateWithTime);
+        await appTesting.save();
+      } else {
+        console.log("Date already exists, not adding:", currentDate);
+        appTesting.user = user ? user : "";
+      }
+    } else {
+      console.log("Create a new entry with the current date if none exists");
+
+      const newAppTesting = new AppTesting({
+        user,
+        plateformType,
+        deviceName,
+        identity,
+        date: [dateWithTime],
+      });
+      await newAppTesting.save();
+    }
+
+    return res.status(200).json({ status: true, message: "Success" });
+  } catch (error) {
+    console.error("Error in appTestingHistory:", error);
+    return res.status(500).json({ status: false, error: error.message || "Internal Server Error" });
+  }
+});
+
+app.get("/app-testing-history", async (req, res) => {
+  try {
+    const appTesting = await AppTesting.find().sort({ createdAt: -1 }).lean();
+    return res.status(200).json({ status: true, message: "Success", data: appTesting });
+  } catch (error) {
+    console.error("Error in retrieveTestingHistory:", error);
+    return res.status(500).json({ status: false, error: error.message || "Internal Server Error" });
+  }
+});
