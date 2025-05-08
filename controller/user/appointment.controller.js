@@ -287,12 +287,12 @@ exports.bookAppointment = async (req, res) => {
     const appointmentStartTime = moment(time, "hh:mm A");
 
     const isWithinDoctorHours =
-      appointmentStartTime.isSameOrAfter(doctorOpenTime) &&
-      appointmentStartTime.isSameOrBefore(doctorCloseTime);
+      appointmentStartTime.isAfter(doctorOpenTime) &&
+      appointmentStartTime.isBefore(doctorCloseTime);
 
     const isDuringBreak =
-      appointmentStartTime.isSameOrAfter(breakStartTime) &&
-      appointmentStartTime.isSameOrBefore(breakEndTime);
+      appointmentStartTime.isAfter(breakStartTime) &&
+      appointmentStartTime.isBefore(breakEndTime);
 
     if (!isWithinDoctorHours || isDuringBreak) {
       return res.status(200).send({
@@ -734,12 +734,12 @@ exports.rescheduleAppointment = async (req, res) => {
     const appointmentStartTime = moment(req.body.time, "hh:mm A");
 
     const isWithinDoctorHours =
-      appointmentStartTime.isSameOrAfter(doctorOpenTime) &&
-      appointmentStartTime.isSameOrBefore(doctorCloseTime);
+      appointmentStartTime.isAfter(doctorOpenTime) &&
+      appointmentStartTime.isBefore(doctorCloseTime);
 
     const isDuringBreak =
-      appointmentStartTime.isSameOrAfter(breakStartTime) &&
-      appointmentStartTime.isSameOrBefore(breakEndTime);
+      appointmentStartTime.isAfter(breakStartTime) &&
+      appointmentStartTime.isBefore(breakEndTime);
 
     if (!isWithinDoctorHours || isDuringBreak) {
       return res.status(200).send({
