@@ -3,6 +3,7 @@ const User = require("../../models/user.model");
 const Complain = require("../../models/complain.model");
 const { deleteFile } = require("../../middleware/deleteFile");
 const admin = require('../../firebase')
+
 exports.raiseComplain = async (req, res) => {
   try {
     if (!req.body.details || !req.body.userId || !req.body.isComplain) {
@@ -132,9 +133,9 @@ exports.pendingSolvedComplains = async (req, res) => {
     }
 
     if (type == 3) {
-      total = await Complain.countDocuments({ person: 2 });
+      total = await Complain.countDocuments({ person: 2 , user: user._id});
     } else {
-      total = await Complain.countDocuments({ person: 2, type });
+      total = await Complain.countDocuments({ person: 2, type, user: user._id });
     }
 
     return res

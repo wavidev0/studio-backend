@@ -74,9 +74,9 @@ exports.pendingSolvedComplains = async (req, res) => {
       .send({ status: false, message: "Invalid Details!!" });
 
     }
-    const user = await Doctor.findById(doctorId)
+    const doctor = await Doctor.findById(doctorId)
     
-   if(!user){
+   if(!doctor){
     return res
     .status(200)
     .send({ status: false, message: "Doctor Not Found!!" });
@@ -94,7 +94,7 @@ exports.pendingSolvedComplains = async (req, res) => {
     let total
 
     if (type == 3) {
-      result = await Complain.find({ person: 1 })
+      result = await Complain.find({ person: 1 ,doctor:doctor._id  })
         .populate({
           path: "appointment",
           select: "appointmentId",
@@ -104,7 +104,7 @@ exports.pendingSolvedComplains = async (req, res) => {
         .limit(limit)
         .lean();
     } else {
-      result = await Complain.find({ person: 1, type })
+      result = await Complain.find({ person: 1 ,doctor:doctor._id , type })
         .populate({
           path: "appointment",
           select: "appointmentId",
@@ -118,9 +118,9 @@ exports.pendingSolvedComplains = async (req, res) => {
 
     
     if (type == 3) {
-      total = await Complain.countDocuments({ person: 1});
+      total = await Complain.countDocuments({ person: 1 ,doctor:doctor._id });
     } else {
-      total = await Complain.countDocuments({person: 1, type });
+      total = await Complain.countDocuments({person: 1 ,doctor:doctor._id , type });
     }
 
 
