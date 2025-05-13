@@ -109,7 +109,7 @@ exports.suggestions = async (req, res) => {
             .skip(skipAmount)
             .limit(limit)
             .exec(),
-            Complain.countDocuments(query)
+            Complain.countDocuments({query, isComplain: false})
 
     ])
 
