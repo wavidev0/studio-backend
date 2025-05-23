@@ -1,6 +1,6 @@
-const Doctor = require("../../models/doctor.model");
+const Doctor = require('../../models/doctor.model');
 
-const { deleteFile } = require("../../middleware/deleteFile");
+const { deleteFile } = require('../../middleware/deleteFile');
 
 exports.getAllDoctors = async (req, res) => {
   try {
@@ -9,19 +9,19 @@ exports.getAllDoctors = async (req, res) => {
     const skipAmount = start * limit;
 
     let matchQuery;
-    const searchString = req.query.search || "";
-    if (req.query.search !== "ALL" && req.query.search !== "") {
-      const searchRegex = new RegExp(searchString, "i");
+    const searchString = req.query.search || '';
+    if (req.query.search !== 'ALL' && req.query.search !== '') {
+      const searchRegex = new RegExp(searchString, 'i');
       matchQuery = {
         $or: [
-          { name: { $regex: searchString, $options: "i" } },
-          { designation: { $regex: searchString, $options: "i" } },
-          { email: { $regex: searchString, $options: "i" } },
-          { clinicName: { $regex: searchString, $options: "i" } },
+          { name: { $regex: searchRegex } },
+          { designation: { $regex: searchRegex } },
+          { email: { $regex: searchRegex } },
+          { clinicName: { $regex: searchRegex } },
           {
             $expr: {
               $regexMatch: {
-                input: { $toString: "$mobile" },
+                input: { $toString: '$mobile' },
                 regex: searchRegex,
               },
             },
@@ -29,7 +29,7 @@ exports.getAllDoctors = async (req, res) => {
           {
             $expr: {
               $regexMatch: {
-                input: { $toString: "$uniqueId" },
+                input: { $toString: '$uniqueId' },
                 regex: searchRegex,
               },
             },
@@ -45,10 +45,10 @@ exports.getAllDoctors = async (req, res) => {
         },
         {
           $lookup: {
-            from: "services",
-            localField: "service",
-            foreignField: "_id",
-            as: "service",
+            from: 'services',
+            localField: 'service',
+            foreignField: '_id',
+            as: 'service',
           },
         },
         {
@@ -69,7 +69,7 @@ exports.getAllDoctors = async (req, res) => {
 
     return res.status(200).json({
       status: true,
-      message: "Data found",
+      message: 'Data found',
       total,
       data,
     });
@@ -77,20 +77,22 @@ exports.getAllDoctors = async (req, res) => {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error",
+      error: error.message || 'Internal Server Error',
     });
   }
 };
 
 exports.getDoctorDropDown = async (req, res) => {
   try {
-    const data = await Doctor.find({ isDelete: false }).select("_id name").lean();
-    return res.status(200).json({ status: true, message: "Success", data });
+    const data = await Doctor.find({ isDelete: false })
+      .select('_id name')
+      .lean();
+    return res.status(200).json({ status: true, message: 'Success', data });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error",
+      error: error.message || 'Internal Server Error',
     });
   }
 };
@@ -98,26 +100,32 @@ exports.getDoctorDropDown = async (req, res) => {
 exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId) {
-      return res.status(200).send({ status: false, message: "DoctorId is required" });
+      return res
+        .status(200)
+        .send({ status: false, message: 'DoctorId is required' });
     }
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate("service").lean();
+    })
+      .populate('service')
+      .lean();
     if (!doctor) {
-      return res.status(200).send({ status: false, message: "Doctor not found" });
+      return res
+        .status(200)
+        .send({ status: false, message: 'Doctor not found' });
     }
 
     return res.status(200).send({
       status: true,
-      message: "Doctor found successfully",
+      message: 'Doctor found successfully',
       data: doctor,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error",
+      error: error.message || 'Internal Server Error',
     });
   }
 };
@@ -125,28 +133,32 @@ exports.getDoctorDetails = async (req, res) => {
 exports.blockUnblock = async (req, res) => {
   try {
     if (!req.query.doctorId) {
-      return res.status(200).send({ status: false, message: "DoctorId is required" });
+      return res
+        .status(200)
+        .send({ status: false, message: 'DoctorId is required' });
     }
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate("service");
+    }).populate('service');
     if (!doctor) {
-      return res.status(200).send({ status: false, message: "Doctor not found" });
+      return res
+        .status(200)
+        .send({ status: false, message: 'Doctor not found' });
     }
 
     doctor.isBlock = !doctor.isBlock;
     await doctor.save();
     return res.status(200).send({
       status: true,
-      message: "Doctor update successfully",
+      message: 'Doctor update successfully',
       data: doctor,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error",
+      error: error.message || 'Internal Server Error',
     });
   }
 };
@@ -154,27 +166,31 @@ exports.blockUnblock = async (req, res) => {
 exports.delete = async (req, res) => {
   try {
     if (!req.query.doctorId) {
-      return res.status(200).send({ status: false, message: "DoctorId is required" });
+      return res
+        .status(200)
+        .send({ status: false, message: 'DoctorId is required' });
     }
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate("service");
+    }).populate('service');
     if (!doctor) {
-      return res.status(200).send({ status: false, message: "Doctor not found" });
+      return res
+        .status(200)
+        .send({ status: false, message: 'Doctor not found' });
     }
 
     doctor.isDelete = true;
     await doctor.save();
     return res.status(200).send({
       status: true,
-      message: "Doctor delete successfully",
+      message: 'Doctor delete successfully',
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error",
+      error: error.message || 'Internal Server Error',
     });
   }
 };
@@ -183,24 +199,28 @@ exports.updateProfile = async (req, res) => {
   try {
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
-      return res.status(200).send({ status: false, message: "DoctorId is required" });
+      return res
+        .status(200)
+        .send({ status: false, message: 'DoctorId is required' });
     }
 
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate("service");
+    }).populate('service');
 
     if (!doctor) {
       if (req.file) deleteFile(req.file);
-      return res.status(200).send({ status: false, message: "Doctor not found" });
+      return res
+        .status(200)
+        .send({ status: false, message: 'Doctor not found' });
     }
 
     if (doctor.isBlock) {
       if (req.file) deleteFile(req.file);
       return res.status(200).send({
         status: false,
-        message: "Your are blocked by admin,contact admin for further details",
+        message: 'Your are blocked by admin,contact admin for further details',
       });
     }
 
@@ -210,35 +230,57 @@ exports.updateProfile = async (req, res) => {
     doctor.gender = req.body.gender ? req.body.gender : doctor.gender;
     doctor.dob = req.body.dob ? req.body.dob : doctor.dob;
     doctor.country = req.body.country ? req.body.country : doctor.country;
-    doctor.designation = req.body.designation ? req.body.designation : doctor.designation;
-    doctor.service = req.body.service ? req.body.service.split(",") : doctor.service;
-    doctor.degree = req.body.degree ? req.body.degree.split(",") : doctor.degree;
-    doctor.language = req.body.language ? req.body.language.split(",") : doctor.language;
-    doctor.experience = req.body.experience ? req.body.experience : doctor.experience;
+    doctor.designation = req.body.designation
+      ? req.body.designation
+      : doctor.designation;
+    doctor.service = req.body.service
+      ? req.body.service.split(',')
+      : doctor.service;
+    doctor.degree = req.body.degree
+      ? req.body.degree.split(',')
+      : doctor.degree;
+    doctor.language = req.body.language
+      ? req.body.language.split(',')
+      : doctor.language;
+    doctor.experience = req.body.experience
+      ? req.body.experience
+      : doctor.experience;
     doctor.charge = req.body.charge ? req.body.charge : doctor.charge;
     doctor.type = req.body.type ? req.body.type : doctor.type;
-    doctor.clinicName = req.body.clinicName ? req.body.clinicName : doctor.clinicName;
+    doctor.clinicName = req.body.clinicName
+      ? req.body.clinicName
+      : doctor.clinicName;
     doctor.address = req.body.address ? req.body.address : doctor.address;
-    doctor.awards = req.body.awards ? req.body.awards.split(",") : doctor.awards;
+    doctor.awards = req.body.awards
+      ? req.body.awards.split(',')
+      : doctor.awards;
     doctor.yourSelf = req.body.yourSelf ? req.body.yourSelf : doctor.yourSelf;
-    doctor.education = req.body.education ? req.body.education : doctor.education;
-    doctor.experienceDetails = req.body.experienceDetails ? req.body.experienceDetails.split(",") : doctor.experienceDetails;
-    doctor.image = req.file ? process.env.baseURL + req.file.path : doctor.image;
-    doctor.commission = req.body.commission ? req.body.commission : doctor.commission;
+    doctor.education = req.body.education
+      ? req.body.education
+      : doctor.education;
+    doctor.experienceDetails = req.body.experienceDetails
+      ? req.body.experienceDetails.split(',')
+      : doctor.experienceDetails;
+    doctor.image = req.file
+      ? process.env.baseURL + req.file.path
+      : doctor.image;
+    doctor.commission = req.body.commission
+      ? req.body.commission
+      : doctor.commission;
     doctor.email = req.body.email ? req.body.email.trim() : doctor.email;
- 
+
     await doctor.save();
 
     return res.status(200).send({
       status: true,
-      message: "Doctor update successfully",
+      message: 'Doctor update successfully',
       data: doctor,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error",
+      error: error.message || 'Internal Server Error',
     });
   }
 };

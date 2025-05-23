@@ -1,21 +1,17 @@
-const Doctor = require("../../models/doctor.model");
-const DoctorBusy = require("../../models/doctorBusy.model");
-const Holiday = require("../../models/doctorHoliday.model");
-const moment = require("moment");
-
-
+const Doctor = require('../../models/doctor.model');
+const DoctorBusy = require('../../models/doctorBusy.model');
+const Holiday = require('../../models/doctorHoliday.model');
+const moment = require('moment');
 
 exports.busyDoctor = async (req, res, next) => {
   try {
     const doctorId = req.query.doctorId;
     const { date, time } = req.body;
 
-    console.log("req.body",req.body);
-
     if (!doctorId || !date || !time) {
       return res
         .status(200)
-        .json({ status: false, message: "Invalid details" });
+        .json({ status: false, message: 'Invalid details' });
     }
 
     let [doctor, existingBusyDoctor] = await Promise.all([
@@ -26,13 +22,11 @@ exports.busyDoctor = async (req, res, next) => {
     if (!doctor) {
       return res
         .status(200)
-        .json({ status: false, message: "doctor not found" });
+        .json({ status: false, message: 'doctor not found' });
     }
 
-    const timeArray = time.split(",").map((trimmedTime) => trimmedTime.trim());
+    const timeArray = time.split(',').map((trimmedTime) => trimmedTime.trim());
 
-
-    
     if (!existingBusyDoctor) {
       existingBusyDoctor = new DoctorBusy({
         doctor: doctor._id,
@@ -40,7 +34,6 @@ exports.busyDoctor = async (req, res, next) => {
         time: [],
       });
     }
-
 
     timeArray.forEach((slot) => {
       if (!existingBusyDoctor.time.includes(slot)) {
@@ -52,32 +45,31 @@ exports.busyDoctor = async (req, res, next) => {
 
     return res.status(200).json({
       status: true,
-      message: "Busy schedule updated successfully",
-      data: existingBusyDoctor
+      message: 'Busy schedule updated successfully',
+      data: existingBusyDoctor,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error",
+      error: error.message || 'Internal Server Error',
     });
   }
 };
-
 
 exports.addHoliday = async (req, res) => {
   try {
     if (!req.body.startDate || !req.query.doctorId || !req.body.endDate) {
       return res
         .status(200)
-        .send({ status: false, message: "Oops! Invalid details!" });
+        .send({ status: false, message: 'Oops! Invalid details!' });
     }
 
     const doctor = await Doctor.findById(req.query.doctorId);
     if (!doctor) {
       return res
         .status(200)
-        .json({ status: false, message: "Oops! doctor not found!" });
+        .json({ status: false, message: 'Oops! doctor not found!' });
     }
 
     const startDate = moment(req.body.startDate).format('YYYY-MM-DD');
@@ -116,14 +108,69 @@ exports.addHoliday = async (req, res) => {
 
     return res.status(200).send({
       status: true,
-      message: "Holiday added successfully!!",
-      data:addedHolidays,
+      message: 'Holiday added successfully!!',
+      data: addedHolidays,
     });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error!",
+      error: error.message || 'Internal Server Error!',
+    });
+  }
+};
+
+exports.removeHoliday = async (req, res) => {
+  try {
+    if (!req.query.date || !req.query.doctorId) {
+      return res
+        .status(200)
+        .send({ status: false, message: 'Invalid Details' });
+    }
+
+    const holidayDate = moment(req.query.date).format('YYYY-MM-DD');
+
+    const today = moment().format('YYYY-MM-DD');
+    if (holidayDate < today || holidayDate == today) {
+      return res.status(200).send({
+        status: false,
+        message: `Date ${holidayDate} is already passed.`,
+      });
+    }
+
+    const [doctor, holiday] = await Promise.all([
+      Doctor.findById(req.query.doctorId),
+      Holiday.findOne({
+        date: holidayDate,
+        doctor: req.query.doctorId,
+      }),
+    ]);
+
+    if (!doctor) {
+      return res
+        .status(200)
+        .json({ status: false, message: 'Doctor not found' });
+    }
+
+    if (!holiday) {
+      return res.status(200).send({
+        status: false,
+        message: `Date ${holidayDate} is not a holiday`,
+      });
+    }
+
+    res.status(200).send({
+      status: true,
+      message: 'Holiday deleted successfully!!',
+      isOpen: true,
+    });
+
+    await holiday.deleteOne();
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      status: false,
+      error: error.message || 'Internal server error',
     });
   }
 };

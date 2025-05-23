@@ -1,16 +1,15 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 const { NOTIFICATION_TYPE } = require('../types/constant');
 const notificationSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
     },
     doctor: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Doctor",
+      ref: 'Doctor',
     },
-
     notificationType: {
       type: Number,
       enum: NOTIFICATION_TYPE, // 01 for 'User' ' and 2 for 'Doctor'
@@ -20,7 +19,8 @@ const notificationSchema = new mongoose.Schema(
     title: String,
     image: { type: String },
     date: String,
-    // expiration_date: { type: Date, required: true, expires: 2592000000 },
+    stateType: Number, // 1 for new appointment, 2 for admin, 3 for withdraw request accept, 4 for withdraw request reject, 5 cancel appointment
+    //expiration_date: { type: Date, required: true, expires: 2592000000 },
   },
   {
     timestamps: true,
@@ -31,4 +31,4 @@ const notificationSchema = new mongoose.Schema(
 notificationSchema.index({ user: 1 });
 notificationSchema.index({ doctor: 1 });
 
-module.exports = mongoose.model("Notification", notificationSchema);
+module.exports = mongoose.model('Notification', notificationSchema);

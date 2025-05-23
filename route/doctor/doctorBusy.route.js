@@ -7,5 +7,7 @@ const doctorBusyController = require("../../controller/doctor/doctorBusy.control
 
 route.post("/", checkAccess(), doctorBusyController.busyDoctor);
 route.post("/addHoliday", checkAccess(), doctorBusyController.addHoliday);
+// delete holiday by doctor
+route.delete("/removeHoliday", checkAccess(), doctorBusyController.removeHoliday);
 
 module.exports = route;

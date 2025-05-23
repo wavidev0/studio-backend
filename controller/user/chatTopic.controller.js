@@ -1,21 +1,23 @@
-const ChatTopic = require("../../models/chatTopic.model");
+const ChatTopic = require('../../models/chatTopic.model');
 
 //import model
-const Doctor = require("../../models/doctor.model");
-const User = require("../../models/user.model");
-const ChatBoat = require("../../models/chatBoat.model");
+const Doctor = require('../../models/doctor.model');
+const User = require('../../models/user.model');
+const ChatBoat = require('../../models/chatBoat.model');
 
 //day.js
-const dayjs = require("dayjs");
+const dayjs = require('dayjs');
 
 //mongoose
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
 //get thumb list of chat between the users
 exports.getChatList = async (req, res) => {
   try {
     if (!req.query.userId) {
-      return res.status(200).json({ status: false, message: "UserId must be required." });
+      return res
+        .status(200)
+        .json({ status: false, message: 'UserId must be required.' });
     }
 
     let now = dayjs();
@@ -24,6 +26,19 @@ exports.getChatList = async (req, res) => {
 
     const start = req.query.start ? parseInt(req.query.start) : 0;
     const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+    const searchString = req.query.search || '';
+
+    let matchQuery = {};
+
+    if (searchString !== 'All' && searchString !== '') {
+      const searchRegex = new RegExp(searchString, 'i');
+      matchQuery.$or = [
+        { 'doctor.name': { $regex: searchRegex } },
+        { 'doctor.designation': { $regex: searchRegex } },
+        { 'doctor.clinicName': { $regex: searchRegex } },
+        { 'doctor.email': { $regex: searchRegex } },
+      ];
+    }
 
     const [user, chatList, chatBoat] = await Promise.all([
       User.findById(userId),
@@ -33,77 +48,74 @@ exports.getChatList = async (req, res) => {
         },
         {
           $lookup: {
-            from: "users",
-            localField: "user",
-            foreignField: "_id",
-            as: "user",
+            from: 'users',
+            localField: 'user',
+            foreignField: '_id',
+            as: 'user',
+          },
+        },
+        {
+          $unwind: '$user',
+        },
+        {
+          $lookup: {
+            from: 'doctors',
+            localField: 'doctor',
+            foreignField: '_id',
+            as: 'doctor',
+          },
+        },
+        {
+          $unwind: '$doctor',
+        },
+        {
+          $match: matchQuery,
+        },
+        {
+          $lookup: {
+            from: 'chats',
+            localField: 'chat',
+            foreignField: '_id',
+            as: 'chat',
           },
         },
         {
           $unwind: {
-            path: "$user",
-            preserveNullAndEmptyArrays: false,
+            path: '$chat',
+            preserveNullAndEmptyArrays: true,
           },
         },
         {
           $lookup: {
-            from: "doctors",
-            localField: "doctor",
-            foreignField: "_id",
-            as: "doctor",
-          },
-        },
-        {
-          $unwind: {
-            path: "$doctor",
-            preserveNullAndEmptyArrays: false,
-          },
-        },
-        {
-          $lookup: {
-            from: "chats",
-            localField: "chat",
-            foreignField: "_id",
-            as: "chat",
-          },
-        },
-        {
-          $unwind: {
-            path: "$chat",
-            preserveNullAndEmptyArrays: false,
-          },
-        },
-        {
-          $lookup: {
-            from: "services",
-            localField: "doctor.service",
-            foreignField: "_id",
-            as: "services",
+            from: 'services',
+            localField: 'doctor.service',
+            foreignField: '_id',
+            as: 'services',
           },
         },
         {
           $project: {
-            chatTopic: "$chat.chatTopic",
-            sender: "$doctor._id",
-            senderName: "$doctor.name",
-            senderImage: "$doctor.image",
+            chatTopic: '$chat.chatTopic',
+            sender: '$doctor._id',
+            senderName: '$doctor.name',
+            senderImage: '$doctor.image',
             services: {
               $map: {
-                input: "$services",
-                as: "service",
-                in: "$$service.name",
+                input: '$services',
+                as: 'service',
+                in: '$$service.name',
               },
             },
-            message: "$chat.message",
-            role: "$chat.role",
-            name: "$user.name",
-            image: "$user.image",
-            user: "$user._id",
-
+            message: '$chat.message',
+            role: '$chat.role',
+            name: '$user.name',
+            image: '$user.image',
+            user: '$user._id',
+            gender: '$doctor.gender',
             time: {
               $let: {
                 vars: {
-                  timeDiff: { $subtract: [now.toDate(), "$chat.createdAt"] },
+                  timeDiff: { $subtract: [now.toDate(), '$chat.createdAt'] },
                 },
                 in: {
                   $concat: [
@@ -111,34 +123,107 @@ exports.getChatList = async (req, res) => {
                       $switch: {
                         branches: [
                           {
-                            case: { $gte: ["$$timeDiff", 31536000000] },
-                            then: { $concat: [{ $toString: { $floor: { $divide: ["$$timeDiff", 31536000000] } } }, " years ago"] },
+                            case: { $gte: ['$$timeDiff', 31536000000] },
+                            then: {
+                              $concat: [
+                                {
+                                  $toString: {
+                                    $floor: {
+                                      $divide: ['$$timeDiff', 31536000000],
+                                    },
+                                  },
+                                },
+                                ' years ago',
+                              ],
+                            },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 2592000000] },
-                            then: { $concat: [{ $toString: { $floor: { $divide: ["$$timeDiff", 2592000000] } } }, " months ago"] },
+                            case: { $gte: ['$$timeDiff', 2592000000] },
+                            then: {
+                              $concat: [
+                                {
+                                  $toString: {
+                                    $floor: {
+                                      $divide: ['$$timeDiff', 2592000000],
+                                    },
+                                  },
+                                },
+                                ' months ago',
+                              ],
+                            },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 604800000] },
-                            then: { $concat: [{ $toString: { $floor: { $divide: ["$$timeDiff", 604800000] } } }, " weeks ago"] },
+                            case: { $gte: ['$$timeDiff', 604800000] },
+                            then: {
+                              $concat: [
+                                {
+                                  $toString: {
+                                    $floor: {
+                                      $divide: ['$$timeDiff', 604800000],
+                                    },
+                                  },
+                                },
+                                ' weeks ago',
+                              ],
+                            },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 86400000] },
-                            then: { $concat: [{ $toString: { $floor: { $divide: ["$$timeDiff", 86400000] } } }, " days ago"] },
+                            case: { $gte: ['$$timeDiff', 86400000] },
+                            then: {
+                              $concat: [
+                                {
+                                  $toString: {
+                                    $floor: {
+                                      $divide: ['$$timeDiff', 86400000],
+                                    },
+                                  },
+                                },
+                                ' days ago',
+                              ],
+                            },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 3600000] },
-                            then: { $concat: [{ $toString: { $floor: { $divide: ["$$timeDiff", 3600000] } } }, " hours ago"] },
+                            case: { $gte: ['$$timeDiff', 3600000] },
+                            then: {
+                              $concat: [
+                                {
+                                  $toString: {
+                                    $floor: {
+                                      $divide: ['$$timeDiff', 3600000],
+                                    },
+                                  },
+                                },
+                                ' hours ago',
+                              ],
+                            },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 60000] },
-                            then: { $concat: [{ $toString: { $floor: { $divide: ["$$timeDiff", 60000] } } }, " minutes ago"] },
+                            case: { $gte: ['$$timeDiff', 60000] },
+                            then: {
+                              $concat: [
+                                {
+                                  $toString: {
+                                    $floor: { $divide: ['$$timeDiff', 60000] },
+                                  },
+                                },
+                                ' minutes ago',
+                              ],
+                            },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 1000] },
-                            then: { $concat: [{ $toString: { $floor: { $divide: ["$$timeDiff", 1000] } } }, " seconds ago"] },
+                            case: { $gte: ['$$timeDiff', 1000] },
+                            then: {
+                              $concat: [
+                                {
+                                  $toString: {
+                                    $floor: { $divide: ['$$timeDiff', 1000] },
+                                  },
+                                },
+                                ' seconds ago',
+                              ],
+                            },
                           },
-                          { case: true, then: "Just now" },
+                          { case: true, then: 'Just now' },
                         ],
                       },
                     },
@@ -149,8 +234,8 @@ exports.getChatList = async (req, res) => {
           },
         },
         { $sort: { time: 1 } },
-        { $skip: start * limit },
-        { $limit: limit },
+        // { $skip: start * limit },
+        // { $limit: limit },
       ]),
       ChatBoat.aggregate([
         {
@@ -158,43 +243,119 @@ exports.getChatList = async (req, res) => {
         },
         {
           $project: {
-            chatTopic: "",
-            sender: "",
-            senderName: "",
-            senderImage: "",
+            chatTopic: '',
+            sender: '',
+            senderName: '',
+            senderImage: '',
             services: [],
-            message: "",
-            role: "",
-            name: "",
-            image: "",
-            user: "",
-            time: "",
+            message: '',
+            role: '',
+            name: '',
+            image: '',
+            user: '',
+            time: '',
           },
         },
       ]),
     ]);
 
     if (!user) {
-      return res.status(200).json({ status: false, message: "user does not found." });
+      return res
+        .status(200)
+        .json({ status: false, message: 'user does not found.' });
     }
 
     if (user.isBlock) {
-      return res.status(200).json({ status: false, message: "you are blocked by the admin." });
+      return res
+        .status(200)
+        .json({ status: false, message: 'you are blocked by the admin.' });
     }
 
-    if(!chatBoat.length){
+    if (!chatBoat.length) {
       const newChatBoat = new ChatBoat({ user: user._id });
-       await newChatBoat.save();
-       chatBoat.push(newChatBoat)
-   }
+      await newChatBoat.save();
+      chatBoat.push(newChatBoat);
+    }
 
+    let topChatTopic = null;
 
-    const responseList = chatBoat.concat(chatList);
+    if (req.query.doctor) {
+      const doctorId = new mongoose.Types.ObjectId(req.query.doctor);
 
-    return res.status(200).json({ status: true, message: "Success", data: responseList });
+      let found = await ChatTopic.findOne({ doctor: doctorId, user: userId })
+        .populate('doctor')
+        .populate('user');
+
+      if (!found) {
+        found = new ChatTopic({ doctor: doctorId, user: userId });
+        await found.save();
+        found = await ChatTopic.findById(found._id)
+          .populate('doctor')
+          .populate('user');
+      }
+
+      const latestChat = await Chat.findOne({ chatTopic: found.chat })
+        .sort({ createdAt: -1 })
+        .lean();
+
+      const timeDiff = dayjs().diff(latestChat?.createdAt || found.createdAt);
+      let formattedTime = 'Just now';
+
+      if (timeDiff >= 31536000000)
+        formattedTime = `${Math.floor(timeDiff / 31536000000)} years ago`;
+      else if (timeDiff >= 2592000000)
+        formattedTime = `${Math.floor(timeDiff / 2592000000)} months ago`;
+      else if (timeDiff >= 604800000)
+        formattedTime = `${Math.floor(timeDiff / 604800000)} weeks ago`;
+      else if (timeDiff >= 86400000)
+        formattedTime = `${Math.floor(timeDiff / 86400000)} days ago`;
+      else if (timeDiff >= 3600000)
+        formattedTime = `${Math.floor(timeDiff / 3600000)} hours ago`;
+      else if (timeDiff >= 60000)
+        formattedTime = `${Math.floor(timeDiff / 60000)} minutes ago`;
+      else if (timeDiff >= 1000)
+        formattedTime = `${Math.floor(timeDiff / 1000)} seconds ago`;
+
+      topChatTopic = {
+        chatTopic: latestChat?.chatTopic || null,
+        sender: found.doctor._id,
+        senderName: found.doctor.name,
+        senderImage: found.doctor.image,
+        services: [],
+        message: latestChat?.message || '',
+        role: latestChat?.role || '',
+        name: found.user.name,
+        image: found.user.image,
+        user: found.user._id,
+        gender: found.doctor.gender,
+        time: formattedTime,
+      };
+    }
+
+    // const responseList = chatBoat.concat(chatList);
+
+    let responseList = [...chatBoat];
+    if (topChatTopic) {
+      responseList.push(topChatTopic);
+    }
+
+    const filteredChatList = chatList.filter((c) => {
+      return (
+        !topChatTopic || String(c.chatTopic) !== String(topChatTopic.chatTopic)
+      );
+    });
+
+    responseList = responseList.concat(filteredChatList);
+
+    return res
+      .status(200)
+      .json({ status: true, message: 'Success', data: responseList });
   } catch (error) {
     console.log(error);
-    return res.status(500).json({ status: false, message: error.errorMessage || "Internal Server Error" });
+    return res.status(500).json({
+      status: false,
+      message: error.errorMessage || 'Internal Server Error',
+    });
   }
 };
 
@@ -204,7 +365,7 @@ exports.chatWithUserSearch = async (req, res) => {
     if (!req.query.userId || !req.query.searchString) {
       return res.status(200).json({
         status: false,
-        message: "Oops ! Invalid details.",
+        message: 'Oops ! Invalid details.',
       });
     }
 
@@ -212,21 +373,28 @@ exports.chatWithUserSearch = async (req, res) => {
 
     const user = await User.findOne({ _id: userId });
     if (!user) {
-      return res.status(200).json({ status: false, message: "User does not found." });
+      return res
+        .status(200)
+        .json({ status: false, message: 'User does not found.' });
     }
 
     if (user.isBlock) {
-      return res.status(200).json({ status: false, message: "You are blocked by the admin." });
+      return res
+        .status(200)
+        .json({ status: false, message: 'You are blocked by the admin.' });
     }
 
     const response = await User.find({
-      name: { $regex: req.query.searchString, $options: "i" },
+      name: { $regex: req.query.searchString, $options: 'i' },
       isBlock: false,
     });
 
     const searchDataPromises = response.map(async (user) => {
       const chatTopic = await ChatTopic.findOne({
-        $or: [{ $and: [{ sender: user._id }, { receiverUserId: userId }] }, { $and: [{ senderUser: userId }, { receiverUserId: user._id }] }],
+        $or: [
+          { $and: [{ sender: user._id }, { receiverUserId: userId }] },
+          { $and: [{ senderUser: userId }, { receiverUserId: user._id }] },
+        ],
       });
 
       if (chatTopic) {
@@ -248,13 +416,13 @@ exports.chatWithUserSearch = async (req, res) => {
     if (filteredSearchData.length > 0) {
       return res.status(200).json({
         status: true,
-        message: "Success",
+        message: 'Success',
         data: filteredSearchData,
       });
     } else {
       return res.status(200).json({
         status: true,
-        message: "No data found.",
+        message: 'No data found.',
         data: [],
       });
     }
@@ -262,7 +430,7 @@ exports.chatWithUserSearch = async (req, res) => {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || "Internal Server Error",
+      error: error.message || 'Internal Server Error',
     });
   }
 };
@@ -271,7 +439,9 @@ exports.chatWithUserSearch = async (req, res) => {
 exports.recentChatWithUsers = async (req, res, next) => {
   try {
     if (!req.query.userId) {
-      return res.status(400).json({ status: false, message: "userId is required." });
+      return res
+        .status(400)
+        .json({ status: false, message: 'userId is required.' });
     }
 
     const userId = new mongoose.Types.ObjectId(req.query.userId);
@@ -287,54 +457,54 @@ exports.recentChatWithUsers = async (req, res, next) => {
         },
         {
           $lookup: {
-            from: "users",
+            from: 'users',
             let: {
-              senderUserId: "$senderUserId",
-              receiverUserId: "$receiverUserId",
+              senderUserId: '$senderUserId',
+              receiverUserId: '$receiverUserId',
             },
             pipeline: [
               {
                 $match: {
                   $expr: {
                     $cond: {
-                      if: { $eq: ["$$senderUserId", userId] },
-                      then: { $eq: ["$$receiverUserId", "$_id"] },
-                      else: { $eq: ["$$senderUserId", "$_id"] },
+                      if: { $eq: ['$$senderUserId', userId] },
+                      then: { $eq: ['$$receiverUserId', '$_id'] },
+                      else: { $eq: ['$$senderUserId', '$_id'] },
                     },
                   },
                 },
               },
             ],
-            as: "user",
+            as: 'user',
           },
         },
         {
           $unwind: {
-            path: "$user",
+            path: '$user',
             preserveNullAndEmptyArrays: false,
           },
         },
         {
           $lookup: {
-            from: "chats",
-            localField: "chatId",
-            foreignField: "_id",
-            as: "chat",
+            from: 'chats',
+            localField: 'chatId',
+            foreignField: '_id',
+            as: 'chat',
           },
         },
         {
           $unwind: {
-            path: "$chat",
+            path: '$chat',
             preserveNullAndEmptyArrays: false,
           },
         },
         {
           $project: {
-            name: "$user.name",
-            userName: "$user.userName",
-            image: "$user.image",
-            isOnline: "$user.isOnline",
-            userId: "$user._id",
+            name: '$user.name',
+            userName: '$user.userName',
+            image: '$user.image',
+            isOnline: '$user.isOnline',
+            userId: '$user._id',
           },
         },
         { $sort: { createdAt: 1 } },
@@ -343,16 +513,26 @@ exports.recentChatWithUsers = async (req, res, next) => {
     ]);
 
     if (!user) {
-      return res.status(200).json({ status: false, message: "user does not found." });
+      return res
+        .status(200)
+        .json({ status: false, message: 'user does not found.' });
     }
 
     if (user.isBlock) {
-      return res.status(200).json({ status: false, message: "you are blocked by the admin." });
+      return res
+        .status(200)
+        .json({ status: false, message: 'you are blocked by the admin.' });
     }
 
-    return res.status(200).json({ status: true, message: "Recent chats retrieved successfully.", data: recentChats });
+    return res.status(200).json({
+      status: true,
+      message: 'Recent chats retrieved successfully.',
+      data: recentChats,
+    });
   } catch (error) {
     console.log(error);
-    return res.status(500).json({ status: false, message: "Internal Server Error" });
+    return res
+      .status(500)
+      .json({ status: false, message: 'Internal Server Error' });
   }
 };

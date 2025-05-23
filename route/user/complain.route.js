@@ -12,6 +12,8 @@ route.post('/raiseComplain', checkAccessWithSecretKey(),upload.single('image'), 
 
 route.get('/get', checkAccessWithSecretKey(), complainController.pendingSolvedComplains);
 
+route.get('/suggestion', checkAccessWithSecretKey(), complainController.getSuggestions);
+
 
 
 module.exports = route;

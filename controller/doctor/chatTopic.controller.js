@@ -1,13 +1,13 @@
-const ChatTopic = require("../../models/chatTopic.model");
+const ChatTopic = require('../../models/chatTopic.model');
 
 //import model
-const Doctor = require("../../models/doctor.model");
+const Doctor = require('../../models/doctor.model');
 
 //day.js
-const dayjs = require("dayjs");
+const dayjs = require('dayjs');
 
 //mongoose
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
 //get thumb list of chat between the users
 exports.getChatList = async (req, res) => {
@@ -15,7 +15,7 @@ exports.getChatList = async (req, res) => {
     if (!req.query.doctorId) {
       return res
         .status(200)
-        .json({ status: false, message: "doctorId must be required." });
+        .json({ status: false, message: 'doctorId must be required.' });
     }
 
     let now = dayjs();
@@ -25,9 +25,28 @@ exports.getChatList = async (req, res) => {
     const start = req.query.start ? parseInt(req.query.start) : 0;
     const limit = req.query.limit ? parseInt(req.query.limit) : 10;
 
+    let matchQuery = {};
+    const searchString = req.query.search || '';
+
+    if (req.query.search !== 'All' && req.query.search !== '') {
+      const searchRegex = new RegExp(searchString, 'i');
+
+      matchQuery.$or = [
+        { 'user.name': { $regex: searchRegex } },
+        { 'user.email': { $regex: searchRegex } },
+        {
+          $expr: {
+            $regexMatch: {
+              input: { $toString: '$user.uniqueId' },
+              regex: searchRegex,
+            },
+          },
+        },
+      ];
+    }
+
     const [doctor, chatList] = await Promise.all([
       Doctor.findById(doctorId),
-
       ChatTopic.aggregate([
         {
           $match: {
@@ -36,62 +55,64 @@ exports.getChatList = async (req, res) => {
         },
         {
           $lookup: {
-            from: "users",
-            localField: "user",
-            foreignField: "_id",
-            as: "user",
+            from: 'users',
+            localField: 'user',
+            foreignField: '_id',
+            as: 'user',
           },
         },
         {
           $unwind: {
-            path: "$user",
+            path: '$user',
+            preserveNullAndEmptyArrays: false,
+          },
+        },
+        { $match: matchQuery },
+        {
+          $lookup: {
+            from: 'doctors',
+            localField: 'doctor',
+            foreignField: '_id',
+            as: 'doctor',
+          },
+        },
+        {
+          $unwind: {
+            path: '$doctor',
             preserveNullAndEmptyArrays: false,
           },
         },
         {
           $lookup: {
-            from: "doctors",
-            localField: "doctor",
-            foreignField: "_id",
-            as: "doctor",
+            from: 'chats',
+            localField: 'chat',
+            foreignField: '_id',
+            as: 'chat',
           },
         },
         {
           $unwind: {
-            path: "$doctor",
-            preserveNullAndEmptyArrays: false,
-          },
-        },
-        {
-          $lookup: {
-            from: "chats",
-            localField: "chat",
-            foreignField: "_id",
-            as: "chat",
-          },
-        },
-        {
-          $unwind: {
-            path: "$chat",
+            path: '$chat',
             preserveNullAndEmptyArrays: false,
           },
         },
         {
           $project: {
-            chatTopic: "$chat.chatTopic",
-            sender: "$doctor._id",
-            senderName: "$doctor.name",
-            senderImage: "$doctor.image",
-            message: "$chat.message",
-            role: "$chat.role",
-            name: "$user.name",
-            image: "$user.image",
-            user: "$user._id",
+            chatTopic: '$chat.chatTopic',
+            sender: '$doctor._id',
+            senderName: '$doctor.name',
+            senderImage: '$doctor.image',
+            message: '$chat.message',
+            role: '$chat.role',
+            name: '$user.name',
+            image: '$user.image',
+            user: '$user._id',
+            gender: '$user.gender',
 
             time: {
               $let: {
                 vars: {
-                  timeDiff: { $subtract: [now.toDate(), "$chat.createdAt"] },
+                  timeDiff: { $subtract: [now.toDate(), '$chat.createdAt'] },
                 },
                 in: {
                   $concat: [
@@ -99,107 +120,107 @@ exports.getChatList = async (req, res) => {
                       $switch: {
                         branches: [
                           {
-                            case: { $gte: ["$$timeDiff", 31536000000] },
+                            case: { $gte: ['$$timeDiff', 31536000000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ["$$timeDiff", 31536000000],
+                                      $divide: ['$$timeDiff', 31536000000],
                                     },
                                   },
                                 },
-                                " years ago",
+                                ' years ago',
                               ],
                             },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 2592000000] },
+                            case: { $gte: ['$$timeDiff', 2592000000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ["$$timeDiff", 2592000000],
+                                      $divide: ['$$timeDiff', 2592000000],
                                     },
                                   },
                                 },
-                                " months ago",
+                                ' months ago',
                               ],
                             },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 604800000] },
+                            case: { $gte: ['$$timeDiff', 604800000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ["$$timeDiff", 604800000],
+                                      $divide: ['$$timeDiff', 604800000],
                                     },
                                   },
                                 },
-                                " weeks ago",
+                                ' weeks ago',
                               ],
                             },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 86400000] },
+                            case: { $gte: ['$$timeDiff', 86400000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ["$$timeDiff", 86400000],
+                                      $divide: ['$$timeDiff', 86400000],
                                     },
                                   },
                                 },
-                                " days ago",
+                                ' days ago',
                               ],
                             },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 3600000] },
+                            case: { $gte: ['$$timeDiff', 3600000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ["$$timeDiff", 3600000],
+                                      $divide: ['$$timeDiff', 3600000],
                                     },
                                   },
                                 },
-                                " hours ago",
+                                ' hours ago',
                               ],
                             },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 60000] },
+                            case: { $gte: ['$$timeDiff', 60000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
-                                    $floor: { $divide: ["$$timeDiff", 60000] },
+                                    $floor: { $divide: ['$$timeDiff', 60000] },
                                   },
                                 },
-                                " minutes ago",
+                                ' minutes ago',
                               ],
                             },
                           },
                           {
-                            case: { $gte: ["$$timeDiff", 1000] },
+                            case: { $gte: ['$$timeDiff', 1000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
-                                    $floor: { $divide: ["$$timeDiff", 1000] },
+                                    $floor: { $divide: ['$$timeDiff', 1000] },
                                   },
                                 },
-                                " seconds ago",
+                                ' seconds ago',
                               ],
                             },
                           },
-                          { case: true, then: "Just now" },
+                          { case: true, then: 'Just now' },
                         ],
                       },
                     },
@@ -218,25 +239,25 @@ exports.getChatList = async (req, res) => {
     if (!doctor) {
       return res
         .status(200)
-        .json({ status: false, message: "doctor does not found." });
+        .json({ status: false, message: 'doctor does not found.' });
     }
 
     if (doctor.isBlock) {
       return res
         .status(200)
-        .json({ status: false, message: "you are blocked by the admin." });
+        .json({ status: false, message: 'you are blocked by the admin.' });
     }
 
-    return res
-      .status(200)
-      .json({ status: true, message: "Success", data: chatList });
+    return res.status(200).json({
+      status: true,
+      message: 'Success',
+      data: chatList,
+    });
   } catch (error) {
     console.log(error);
-    return res
-      .status(500)
-      .json({
-        status: false,
-        message: error.errorMessage || "Internal Server Error",
-      });
+    return res.status(500).json({
+      status: false,
+      message: error.errorMessage || 'Internal Server Error',
+    });
   }
 };

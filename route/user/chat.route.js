@@ -32,4 +32,6 @@ route.post(
     ChatController.createChatUser
 );
 
+route.post("/createZegotoken", checkAccessWithSecretKey(), ChatController.createZegotoken);
+
 module.exports = route;
