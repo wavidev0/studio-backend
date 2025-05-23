@@ -117,17 +117,12 @@ exports.pendingSolvedComplains = async (req, res) => {
     }
 
     if (type == 3) {
-      total = await Complain.countDocuments({
-        doctor: doctor._id,
-        person: 1,
-        isComplain: true,
-      });
+      total = await Complain.countDocuments({ person: 1, doctor: doctor._id });
     } else {
       total = await Complain.countDocuments({
         person: 1,
-        type,
-        isComplain: true,
         doctor: doctor._id,
+        type,
       });
     }
 
