@@ -1,9 +1,11 @@
-const fs = require('fs');
-const path = require('path');
-const ContentPage = require('../../models/contentPage.model');
+const fs = require("fs");
+const path = require("path");
+const ContentPage = require("../../models/contentPage.model");
+
+const { deleteFile } = require("../../middleware/deleteFile");
 
 const getImageUrl = (file) => {
-  return file ? process.env.baseURL + file.path.replace(/\\/g, '/') : '';
+  return file ? process.env.baseURL + file.path.replace(/\\/g, "/") : "";
 };
 
 // CREATE
@@ -12,32 +14,32 @@ exports.create = async (req, res) => {
     const { title, description, name } = req.body;
 
     if (!name || !title || !description) {
+      if (req.file) deleteFile(req.file);
       return res.status(400).json({
         status: false,
-        message: 'name, title, description, are required.',
+        message: "name, title, description, are required.",
       });
     }
 
     const nameRegex = /^[a-zA-Z0-9_-]+$/;
     if (!nameRegex.test(name)) {
+      if (req.file) deleteFile(req.file);
       return res.status(400).json({
         status: false,
-        message:
-          "The 'name' field must not contain spaces or special characters.",
+        message: "The 'name' field must not contain spaces or special characters.",
       });
     }
 
     const existingContentPage = await ContentPage.findOne({ name });
     if (existingContentPage) {
+      if (req.file) deleteFile(req.file);
       return res.status(400).json({
         status: false,
-        message: 'Content Page with the same name already exists.',
+        message: "Content Page with the same name already exists.",
       });
     }
 
-    const iconUrl = req.file
-      ? process.env.baseURL + req.file.path.replace(/\\/g, '/')
-      : '';
+    const iconUrl = req.file ? process.env.baseURL + req.file.path.replace(/\\/g, "/") : "";
 
     const contentPage = new ContentPage({
       name,
@@ -50,10 +52,11 @@ exports.create = async (req, res) => {
 
     return res.status(200).json({
       status: true,
-      message: 'ContentPage created successfully.',
+      message: "ContentPage created successfully.",
       data: contentPage,
     });
   } catch (error) {
+    if (req.file) deleteFile(req.file);
     console.error(error);
     return res.status(500).json({ status: false, message: error.message });
   }
@@ -77,15 +80,13 @@ exports.getByName = async (req, res) => {
     if (!name || !/^[a-zA-Z0-9_-]+$/.test(name)) {
       return res.status(400).json({
         status: false,
-        message: 'Invalid name parameter.',
+        message: "Invalid name parameter.",
       });
     }
 
     const contentPage = await ContentPage.findOne({ name });
     if (!contentPage) {
-      return res
-        .status(404)
-        .json({ status: false, message: 'ContentPage not found.' });
+      return res.status(404).json({ status: false, message: "ContentPage not found." });
     }
 
     return res.status(200).json({ status: true, data: contentPage });
@@ -100,18 +101,17 @@ exports.edit = async (req, res) => {
     const { title, description } = req.body;
 
     if (!contentId) {
+      if (req.file) deleteFile(req.file);
       return res.status(400).json({
         status: false,
-        message: 'Content Id is required.',
+        message: "Content Id is required.",
       });
     }
 
     const contentPage = await ContentPage.findById(contentId);
-    console.log('contentPage: ', contentPage);
     if (!contentPage) {
-      return res
-        .status(404)
-        .json({ status: false, message: 'ContentPage not found.' });
+      if (req.file) deleteFile(req.file);
+      return res.status(404).json({ status: false, message: "ContentPage not found." });
     }
 
     // Update localized fields
@@ -120,11 +120,11 @@ exports.edit = async (req, res) => {
 
     // Update icon if new one uploaded
     if (req.file) {
-      const oldIcon = contentPage.icon?.split('storage')[1];
-      if (oldIcon && oldIcon !== '/noImage.png') {
-        const fs = require('fs');
-        const path = require('path');
-        const fullPath = path.join('storage', oldIcon);
+      const oldIcon = contentPage.icon?.split("storage")[1];
+      if (oldIcon && oldIcon !== "/noImage.png") {
+        const fs = require("fs");
+        const path = require("path");
+        const fullPath = path.join("storage", oldIcon);
         if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
       }
       contentPage.icon = process.env.baseURL + req.file.path;
@@ -134,10 +134,11 @@ exports.edit = async (req, res) => {
 
     return res.status(200).json({
       status: true,
-      message: 'Content Page updated successfully.',
+      message: "Content Page updated successfully.",
       data: contentPage,
     });
   } catch (error) {
+    if (req.file) deleteFile(req.file);
     return res.status(500).json({ status: false, message: error.message });
   }
 };
@@ -149,20 +150,18 @@ exports.delete = async (req, res) => {
     const contentPage = await ContentPage.findByIdAndDelete(contentId);
 
     if (!contentPage) {
-      return res
-        .status(404)
-        .json({ status: false, message: 'ContentPage not found.' });
+      return res.status(404).json({ status: false, message: "ContentPage not found." });
     }
 
-    const iconPath = contentPage.icon?.split('storage')[1];
-    if (iconPath && iconPath !== '/noImage.png') {
-      const fullPath = path.join('storage', iconPath);
+    const iconPath = contentPage.icon?.split("storage")[1];
+    if (iconPath && iconPath !== "/noImage.png") {
+      const fullPath = path.join("storage", iconPath);
       if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
     }
 
     return res.status(200).json({
       status: true,
-      message: 'ContentPage deleted successfully.',
+      message: "ContentPage deleted successfully.",
     });
   } catch (error) {
     return res.status(500).json({ status: false, message: error.message });
