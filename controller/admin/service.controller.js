@@ -31,7 +31,6 @@ exports.create = async (req, res) => {
 
     service.name = capitalizeFirstLetter(req.body.name);
     service.image = req.file ? process.env.baseURL + req.file.path : "";
-    service.subService = req.body.subService ? req.body.subService.trim().split(',') : []
 
     await service.save();
     return res.status(200).send({
@@ -108,7 +107,6 @@ exports.update = async (req, res) => {
         .send({ status: false, message: "service not exist" });
     }
     service.name = req.body.name ? req.body.name : service.name;
-    service.subService = req.body.subService ? req.body.subService.trim().split(',') : service.subService;
     if (req.file) {
       var image_ = service.image.split("storage");
       if (image_[1] !== "/noImage.png") {

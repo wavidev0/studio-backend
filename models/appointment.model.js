@@ -46,7 +46,7 @@ const appointmentSchema = new mongoose.Schema(
 
     isReviewed: { type: Boolean, default: false },
 
-    type: { type: Number, enum: APPOINTMENT_TYPE }, // 0 for pending 1 for paid
+    type: { type: Number, enum: APPOINTMENT_TYPE },
 
     paymentGateway: { type: Number, enum: PAYMENT_GATEWAY },
 

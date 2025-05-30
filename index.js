@@ -201,8 +201,17 @@ const createBooking = async () => {
 
     const detailsOptions = ["Follow-up visit", "Initial consultation", "Routine checkup", "Urgent care", "Therapy session", "Prescription renewal"];
 
-    for (let i = 0; i < 3; i++) {
-      const serviceIds = ["66f68f348ab7dad086ecdc99", "65dc119d7523d4dbb9a51f34", "65dc11b27523d4dbb9a51f39"];
+    for (let i = 0; i < 6; i++) {
+      const serviceIds = [
+        "66f68f348ab7dad086ecdc99",
+        "66f68f478ab7dad086ecdc9d",
+        "66f68f578ab7dad086ecdcbc",
+        "66f68f8d8ab7dad086ecdcd8",
+        "66f68fb28ab7dad086ecdce6",
+        "66f68fbd8ab7dad086ecdcea",
+        "66f68fc98ab7dad086ecdcee",
+        "66f692688ab7dad086ecdd90",
+      ];
 
       let randomServiceIndex;
       do {
@@ -214,7 +223,7 @@ const createBooking = async () => {
         _id: new mongoose.Types.ObjectId(serviceIds[randomServiceIndex]),
       });
 
-      const timeArray = ["04:15 PM", "04:30 PM", "04:45 PM", "05:00 PM", "05:15 PM", "05:30 PM"];
+      const timeArray = ["04:15 PM", "04:30 PM", "04:45 PM", "05:00 PM", "05:15 PM", "05:30 PM", "06:00 PM", "06:30 PM"];
 
       let randomTimeIndex;
       do {
@@ -239,6 +248,7 @@ const createBooking = async () => {
         date: moment().format("YYYY-MM-DD"),
         time: timeArray[randomTimeIndex],
         details: randomDetail,
+        type: 2,
         duration: 15,
         amount: totalAmount,
         tax: tax,
@@ -260,9 +270,9 @@ const createBooking = async () => {
 };
 
 //schedule session for create demo user's booking with status "pending"
-cron.schedule("* * * * *", async () => {
+cron.schedule("0 * * * *", async () => {
   await createBooking();
-  console.log("Batch of bookings created at every 5 hours:", new Date());
+  console.log("Batch of bookings created at every 1 hours:", new Date());
 });
 
 //schedule a task to run at 12 AM every day
@@ -283,17 +293,24 @@ cron.schedule("0 0 * * *", async () => {
     };
 
     async function deleteUser() {
-      const users = await User.find({});
+      const users = await User.find({
+        _id: { $ne: "68393db4e5317554125832a1" },
+      });
 
       for (const user of users) {
         deleteFileIfExists(user?.image);
 
-        const [chats, notifications, subPatients, complains] = await Promise.all([
+        const [appointments, chats, notifications, subPatients, complains] = await Promise.all([
+          Appointment.find({ user: user._id }),
           Chat.find({ user: user._id }),
           Notification.find({ user: user._id }),
           SubPatient.find({ user: user._id }),
           Complain.find({ user: user._id }),
         ]);
+
+        for (const appointment of appointments) {
+          deleteFileIfExists(appointment?.image);
+        }
 
         for (const chat of chats) {
           await Promise.all([deleteFileIfExists(chat?.image), deleteFileIfExists(chat?.video), deleteFileIfExists(chat?.thumbnail)]);
@@ -335,17 +352,24 @@ cron.schedule("0 0 * * *", async () => {
     }
 
     async function deleteDoctor() {
-      const doctors = await Doctor.find({});
+      const doctors = await Doctor.find({
+        _id: { $ne: "683942f2e531755412583500" },
+      });
 
       for (const doctor of doctors) {
         deleteFileIfExists(doctor?.image);
 
-        const [chats, notifications, complains, videos] = await Promise.all([
+        const [appointments, chats, notifications, complains, videos] = await Promise.all([
+          Appointment.find({ doctor: doctor._id }),
           Chat.find({ doctor: doctor._id }),
           Notification.find({ doctor: doctor._id }),
           Complain.find({ doctor: doctor._id }),
           Video.find({ doctor: doctor._id }),
         ]);
+
+        for (const appointment of appointments) {
+          deleteFileIfExists(appointment?.image);
+        }
 
         for (const chat of chats) {
           await Promise.all([deleteFileIfExists(chat?.image), deleteFileIfExists(chat?.video), deleteFileIfExists(chat?.thumbnail)]);

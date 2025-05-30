@@ -32,7 +32,6 @@ exports.getFilteredDoctors = async (req, res) => {
       $or: [
         { name: { $regex: search, $options: 'i' } },
         { 'service.name': { $regex: search, $options: 'i' } },
-        { 'service.subService': { $regex: search, $options: 'i' } },
       ],
     };
 
@@ -156,7 +155,6 @@ exports.getFilteredDoctorsForWeb = async (req, res) => {
         $or: [
           { name: { $regex: search, $options: 'i' } },
           { 'service.name': { $regex: search, $options: 'i' } },
-          { 'service.subService': { $regex: search, $options: 'i' } },
         ],
       };
     }
