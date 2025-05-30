@@ -250,15 +250,15 @@ const createBooking = async () => {
 };
 
 //schedule session for create demo user's booking with status "pending"
-cron.schedule("0 */5 * * *", async () => {
+cron.schedule("* * * * *", async () => {
   await createBooking();
   console.log("Batch of bookings created at every 5 hours:", new Date());
 });
 
 //schedule a task to run at 12 AM every day
-cron.schedule("* * * * *", async () => {
+cron.schedule("0 0 * * *", async () => {
   try {
-    console.log("Running cron job every 1 minute...");
+    console.log("Running cron job every night at 12:00 AM (midnight)...");
 
     const deleteFileIfExists = (fullPath) => {
       try {
