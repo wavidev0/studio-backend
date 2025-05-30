@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
-const { DOCTOR_PAYMENT_TYPE, DOCTOR_TYPE } = require("../types/constant");
+
+const { DOCTOR_TYPE } = require("../types/constant");
 
 const doctorSchema = new mongoose.Schema(
   {
@@ -68,7 +69,7 @@ const doctorSchema = new mongoose.Schema(
         breakStartTime: { type: String, default: "" },
         breakEndTime: { type: String, default: "" },
         timeSlot: { type: Number, default: 30 },
-        isBreak:{type: Boolean, default: true}
+        isBreak: { type: Boolean, default: true },
       },
     ],
 

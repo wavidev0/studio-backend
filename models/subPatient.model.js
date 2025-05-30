@@ -7,7 +7,7 @@ const subPatientSchema = new mongoose.Schema(
     gender: { type: String, default: "" },
     relation: { type: String, default: "" },
     age: { type: Number, default: null },
-    image:String
+    image: String,
   },
   {
     timestamps: true,

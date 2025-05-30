@@ -7,9 +7,7 @@ const serviceSchema = new mongoose.Schema(
     status: { type: Boolean, default: true },
     isDelete: { type: Boolean, default: false },
     isDemo: { type: Boolean, default: false },
-    subService: [{ type: String, default:[] }],
-
-
+    subService: [{ type: String, default: [] }],
   },
   {
     timestamps: true,

@@ -15,10 +15,7 @@ require("./middleware/mongodb");
 
 const fs = require("fs");
 
-const Doctor = require("./models/doctor.model");
-const Attendance = require("./models/attendance.model");
 const Setting = require("./models/setting.model");
-
 const settingJson = require("./setting");
 
 //Declare global variable
@@ -49,6 +46,53 @@ global.updateSettingFile = (settingData) => {
   global.settingJSON = settingData; // Update global variable
   console.log("Settings file updated.");
 };
+
+const indexRoute = require("./route/index");
+app.use(indexRoute);
+
+//socket io
+const http = require("http");
+const server = http.createServer(app);
+global.io = require("socket.io")(server);
+
+//socket.js
+require("./socket");
+
+app.use("/storage", express.static(path.join(__dirname, "storage")));
+
+server.listen(port, () => {
+  console.log(`magic happen on ${port}`);
+});
+
+const Doctor = require("./models/doctor.model");
+const User = require("./models/user.model");
+const Appointment = require("./models/appointment.model");
+const CallHistory = require("./models/callHistory.model");
+const Chat = require("./models/chat.model");
+const ChatBoat = require("./models/chatBoat.model");
+const ChatTopic = require("./models/chatTopic.model");
+const Complain = require("./models/complain.model");
+const Coupon = require("./models/coupon.model");
+const LikeHistoryOfvideo = require("./models/likeHistoryOfvideo.model");
+const Notification = require("./models/notification.model");
+const Review = require("./models/review.model");
+const SubPatient = require("./models/subPatient.model");
+const UserWallet = require("./models/userWallet.model");
+const UserWalletHistory = require("./models/userWalletHistory.model");
+const VideoComment = require("./models/videoComment.model");
+const WatchHistory = require("./models/watchHistory.model");
+const Attendance = require("./models/attendance.model");
+const DoctorBusy = require("./models/doctorBusy.model");
+const Holiday = require("./models/doctorHoliday.model");
+const DoctorWalletHistory = require("./models/doctorWalletHistory.model");
+const DoctorWithdrawMethod = require("./models/doctorWithdrawMethod.model");
+const DoctorRequest = require("./models/doctorRequest.model");
+const SuggestedService = require("./models/suggestedService.model");
+const Video = require("./models/video.model");
+const WithdrawRequest = require("./models/withdrawRequest.model");
+const Service = require("./models/service.model");
+
+const mongoose = require("mongoose");
 
 async function updateAttendance(doctorId, action) {
   try {
@@ -104,7 +148,7 @@ async function updateAttendance(doctorId, action) {
   }
 }
 
-//Expert who are not attend are count as absent for the day
+//expert who are not attend are count as absent for the day
 cron.schedule("50 23 * * *", async () => {
   try {
     const allDoctors = await Doctor.find({ isDelete: false });
@@ -125,25 +169,221 @@ cron.schedule("50 23 * * *", async () => {
   }
 });
 
-const indexRoute = require("./route/index");
-app.use(indexRoute);
+//-------------------------------Remove----------------------------------
+const createBooking = async () => {
+  try {
+    const demoUser = await User.findOne({
+      _id: new mongoose.Types.ObjectId("65d9d2437523d4dbb9a51a25"),
+    });
 
-//socket io
-const http = require("http");
-const server = http.createServer(app);
-global.io = require("socket.io")(server);
+    const demoDoctor = await Doctor.findOne({
+      _id: new mongoose.Types.ObjectId("65d78e527523d4dbb9a508ed"),
+    });
 
-//socket.js
-require("./socket");
+    await Appointment.deleteMany({
+      user: demoUser._id,
+      doctor: demoDoctor._id,
+    });
 
-app.use("/storage", express.static(path.join(__dirname, "storage")));
+    const bookings = [];
+    const usedServiceIndices = [];
+    const usedTimeIndices = [];
 
-server.listen(port, () => {
-  console.log(`magic happen on ${port}`);
+    const detailsOptions = ["Follow-up visit", "Initial consultation", "Routine checkup", "Urgent care", "Therapy session", "Prescription renewal"];
+
+    for (let i = 0; i < 3; i++) {
+      const serviceIds = ["66f68f348ab7dad086ecdc99", "65dc119d7523d4dbb9a51f34", "65dc11b27523d4dbb9a51f39"];
+
+      let randomServiceIndex;
+      do {
+        randomServiceIndex = Math.floor(Math.random() * serviceIds.length);
+      } while (usedServiceIndices.includes(randomServiceIndex));
+      usedServiceIndices.push(randomServiceIndex);
+
+      const service = await Service.findOne({
+        _id: new mongoose.Types.ObjectId(serviceIds[randomServiceIndex]),
+      });
+
+      const timeArray = ["04:15 PM", "04:30 PM", "04:45 PM", "05:00 PM", "05:15 PM", "05:30 PM"];
+
+      let randomTimeIndex;
+      do {
+        randomTimeIndex = Math.floor(Math.random() * timeArray.length);
+      } while (usedTimeIndices.includes(randomTimeIndex));
+      usedTimeIndices.push(randomTimeIndex);
+
+      const randomDetailIndex = Math.floor(Math.random() * detailsOptions.length);
+      const randomDetail = detailsOptions[randomDetailIndex];
+
+      const withoutTax = demoDoctor.charge;
+      const tax = parseFloat(((settingJSON.tax * withoutTax) / 100).toFixed(2));
+      const totalAmount = parseFloat(demoDoctor.charge) + tax;
+      const doctorEarning = parseFloat((demoDoctor.charge - (demoDoctor.commission * demoDoctor.charge) / 100).toFixed(2));
+      const adminEarning = parseFloat(((demoDoctor.commission * demoDoctor.charge) / 100).toFixed(2));
+      const adminCommissionPercent = demoDoctor.commission;
+
+      const booking = new Appointment({
+        user: demoUser._id,
+        doctor: demoDoctor._id,
+        service: service._id,
+        date: moment().format("YYYY-MM-DD"),
+        time: timeArray[randomTimeIndex],
+        details: randomDetail,
+        duration: 15,
+        amount: totalAmount,
+        tax: tax,
+        withoutTax: withoutTax,
+        doctorEarning,
+        adminEarning,
+        adminCommissionPercent,
+        appointmentId: await generateUniqueBookingId(),
+      });
+
+      bookings.push(booking);
+    }
+
+    await Appointment.insertMany(bookings);
+    console.log("Bookings created successfully");
+  } catch (error) {
+    console.error("Error creating bookings:", error);
+  }
+};
+
+//schedule session for create demo user's booking with status "pending"
+cron.schedule("0 */5 * * *", async () => {
+  await createBooking();
+  console.log("Batch of bookings created at every 5 hours:", new Date());
+});
+
+//schedule a task to run at 12 AM every day
+cron.schedule("* * * * *", async () => {
+  try {
+    console.log("Running cron job every 1 minute...");
+
+    const deleteFileIfExists = (fullPath) => {
+      try {
+        const parts = fullPath?.split("storage");
+        if (parts?.[1]) {
+          const filePath = "storage" + parts[1];
+          if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        }
+      } catch (err) {
+        console.error("File delete error:", err);
+      }
+    };
+
+    async function deleteUser() {
+      const users = await User.find({});
+
+      for (const user of users) {
+        deleteFileIfExists(user?.image);
+
+        const [chats, notifications, subPatients, complains] = await Promise.all([
+          Chat.find({ user: user._id }),
+          Notification.find({ user: user._id }),
+          SubPatient.find({ user: user._id }),
+          Complain.find({ user: user._id }),
+        ]);
+
+        for (const chat of chats) {
+          await Promise.all([deleteFileIfExists(chat?.image), deleteFileIfExists(chat?.video), deleteFileIfExists(chat?.thumbnail)]);
+        }
+
+        for (const notification of notifications) {
+          deleteFileIfExists(notification?.image);
+        }
+
+        for (const sp of subPatients) {
+          deleteFileIfExists(sp?.image);
+        }
+
+        for (const complain of complains) {
+          deleteFileIfExists(complain?.image);
+        }
+
+        await Promise.all([
+          Appointment.deleteMany({ user: user._id }),
+          CallHistory.deleteMany({ user: user._id }),
+          ChatBoat.deleteMany({ user: user._id }),
+          ChatTopic.deleteMany({ user: user._id }),
+          Complain.deleteMany({ user: user._id }),
+          Coupon.updateMany({ user: user._id }, { $pull: { user: user._id } }),
+          LikeHistoryOfvideo.deleteMany({ user: user._id }),
+          Review.deleteMany({ user: user._id }),
+          Chat.deleteMany({ user: user._id }),
+          Notification.deleteMany({ user: user._id }),
+          SubPatient.deleteMany({ user: user._id }),
+          UserWallet.deleteMany({ user: user._id }),
+          UserWalletHistory.deleteMany({ user: user._id }),
+          VideoComment.deleteMany({ user: user._id }),
+          WatchHistory.deleteMany({ user: user._id }),
+          User.deleteOne({ _id: user._id }),
+        ]);
+
+        console.log(`Deleted user: ${user._id}`);
+      }
+    }
+
+    async function deleteDoctor() {
+      const doctors = await Doctor.find({});
+
+      for (const doctor of doctors) {
+        deleteFileIfExists(doctor?.image);
+
+        const [chats, notifications, complains, videos] = await Promise.all([
+          Chat.find({ doctor: doctor._id }),
+          Notification.find({ doctor: doctor._id }),
+          Complain.find({ doctor: doctor._id }),
+          Video.find({ doctor: doctor._id }),
+        ]);
+
+        for (const chat of chats) {
+          await Promise.all([deleteFileIfExists(chat?.image), deleteFileIfExists(chat?.video), deleteFileIfExists(chat?.thumbnail)]);
+        }
+
+        for (const n of notifications) {
+          deleteFileIfExists(n?.image);
+        }
+
+        for (const c of complains) {
+          deleteFileIfExists(c?.image);
+        }
+
+        for (const v of videos) {
+          await Promise.all([deleteFileIfExists(v?.videoUrl), deleteFileIfExists(v?.videoImage)]);
+        }
+
+        await Promise.all([
+          Appointment.deleteMany({ doctor: doctor._id }),
+          Attendance.deleteMany({ doctor: doctor._id }),
+          CallHistory.deleteMany({ doctor: doctor._id }),
+          ChatTopic.deleteMany({ doctor: doctor._id }),
+          Complain.deleteMany({ doctor: doctor._id }),
+          DoctorBusy.deleteMany({ doctor: doctor._id }),
+          Holiday.deleteMany({ doctor: doctor._id }),
+          DoctorWalletHistory.deleteMany({ doctor: doctor._id }),
+          DoctorWithdrawMethod.deleteMany({ doctor: doctor._id }),
+          Notification.deleteMany({ doctor: doctor._id }),
+          Review.deleteMany({ doctor: doctor._id }),
+          Chat.deleteMany({ doctor: doctor._id }),
+          SuggestedService.deleteMany({}),
+          DoctorRequest.deleteMany({}),
+          User.updateMany({ doctors: doctor._id }, { $pull: { doctors: doctor._id } }),
+          WithdrawRequest.deleteMany({ doctor: doctor._id }),
+          Doctor.deleteOne({ _id: doctor._id }),
+        ]);
+
+        console.log(`Deleted doctor: ${doctor._id}`);
+      }
+    }
+
+    await Promise.all([deleteUser(), deleteDoctor()]);
+  } catch (error) {
+    console.error("Cron job error:", error);
+  }
 });
 
 const AppTesting = require("./models/appTesting.model");
-
 app.post("/api/testing-history", async (req, res) => {
   try {
     const { plateformType, deviceName, identity, user } = req.body;

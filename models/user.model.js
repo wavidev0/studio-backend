@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { LOGIN_TYPE } = require("../types/constant");
+
 const userSchema = new mongoose.Schema(
   {
     uniqueId: {
@@ -28,7 +29,7 @@ const userSchema = new mongoose.Schema(
     latitude: { type: String, default: "" },
     longitude: { type: String, default: "" },
     country: { type: String, default: "" },
-    
+
     subPatient: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -44,7 +45,6 @@ const userSchema = new mongoose.Schema(
 
     isBusy: { type: Boolean, default: false },
     isOnline: { type: Boolean, default: false },
-
 
     callId: { type: String, default: "" }, //for videoCall
   },
