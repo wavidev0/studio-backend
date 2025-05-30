@@ -170,6 +170,16 @@ cron.schedule("50 23 * * *", async () => {
 });
 
 //-------------------------------Remove----------------------------------
+async function generateUniqueBookingId() {
+  let newAppointmentId;
+
+  do {
+    newAppointmentId = Math.floor(Math.random() * 1000000 + 999999);
+  } while (await Appointment.exists({ appointmentId: newAppointmentId }));
+
+  return newAppointmentId;
+}
+
 const createBooking = async () => {
   try {
     const demoUser = await User.findOne({
