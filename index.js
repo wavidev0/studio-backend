@@ -173,11 +173,11 @@ cron.schedule("50 23 * * *", async () => {
 const createBooking = async () => {
   try {
     const demoUser = await User.findOne({
-      _id: new mongoose.Types.ObjectId("65d9d2437523d4dbb9a51a25"),
+      _id: new mongoose.Types.ObjectId("68393db4e5317554125832a1"),
     });
 
     const demoDoctor = await Doctor.findOne({
-      _id: new mongoose.Types.ObjectId("65d78e527523d4dbb9a508ed"),
+      _id: new mongoose.Types.ObjectId("683942f2e531755412583500"),
     });
 
     await Appointment.deleteMany({
