@@ -270,10 +270,10 @@ const createBooking = async () => {
 };
 
 //schedule session for create demo user's booking with status "pending"
-cron.schedule("0 * * * *", async () => {
-  await createBooking();
-  console.log("Batch of bookings created at every 1 hours:", new Date());
-});
+// cron.schedule("0 * * * *", async () => {
+//   await createBooking();
+//   console.log("Batch of bookings created at every 1 hours:", new Date());
+// });
 
 //schedule a task to run at 12 AM every day
 cron.schedule("0 0 * * *", async () => {
@@ -282,10 +282,21 @@ cron.schedule("0 0 * * *", async () => {
 
     const deleteFileIfExists = (fullPath) => {
       try {
-        const parts = fullPath?.split("storage");
-        if (parts?.[1]) {
-          const filePath = "storage" + parts[1];
-          if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        if (!fullPath || typeof fullPath !== "string") return;
+
+        const resolvedPath = path.resolve(fullPath);
+
+        const fileName = path.basename(resolvedPath).toLowerCase();
+        if (fileName === "male.png" || fileName === "female.png") {
+          console.warn(`Skipped deletion for protected file: ${fileName}`);
+          return;
+        }
+
+        if (fs.existsSync(resolvedPath)) {
+          fs.unlinkSync(resolvedPath);
+          console.log(`Deleted file: ${resolvedPath}`);
+        } else {
+          console.warn(`File not found: ${resolvedPath}`);
         }
       } catch (err) {
         console.error("File delete error:", err);
