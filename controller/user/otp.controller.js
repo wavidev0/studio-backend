@@ -1,34 +1,26 @@
-const OTP = require('../../models/otp.model');
-const EmailVerify = require('../../models/emailVerify.model');
-
-//nodemailer
-const nodemailer = require('nodemailer');
+const OTP = require("../../models/otp.model");
+const EmailVerify = require("../../models/emailVerify.model");
 
 //import model
-const User = require('../../models/user.model');
-const { Resend } = require('resend');
+const User = require("../../models/user.model");
+const { Resend } = require("resend");
 
 //create OTP and send the email for password security
 exports.store = async (req, res) => {
   try {
     const trimmedEmail = req.query.email.trim();
     if (!req.query.email) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Email must be requried!!' });
+      return res.status(200).json({ status: false, message: "Email must be requried!!" });
     }
 
     var newOtp = Math.floor(Math.random() * 8999) + 1000;
 
-    const [userEmail, existOTP] = await Promise.all([
-      User.findOne({ email: req.query.email }),
-      OTP.findOne({ email: req.query.email }),
-    ]);
+    const [userEmail, existOTP] = await Promise.all([User.findOne({ email: req.query.email }), OTP.findOne({ email: req.query.email })]);
 
     if (!userEmail) {
       return res.status(200).json({
         status: false,
-        message: 'User does not found with that email.',
+        message: "User does not found with that email.",
       });
     }
 
@@ -68,22 +60,20 @@ exports.store = async (req, res) => {
     });
 
     if (response.error) {
-      console.error('Error sending email via Resend:', response.error);
+      console.error("Error sending email via Resend:", response.error);
       return res.status(500).json({
         status: false,
-        message: 'Failed to send OTP email',
+        message: "Failed to send OTP email",
         error: response.error.message,
       });
     }
 
-    return res
-      .status(200)
-      .json({ status: true, message: 'OTP sent successfully' });
+    return res.status(200).json({ status: true, message: "OTP sent successfully" });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -92,9 +82,7 @@ exports.store = async (req, res) => {
 exports.otplogin = async (req, res) => {
   try {
     if (!req.query.email) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Email must be requried.' });
+      return res.status(200).json({ status: false, message: "Email must be requried." });
     }
 
     var newOtp = Math.floor(Math.random() * 8999) + 1000;
@@ -112,7 +100,7 @@ exports.otplogin = async (req, res) => {
 
     let tab;
 
-    if (req.query.type === 'emailVerify') {
+    if (req.query.type === "emailVerify") {
       tab = `<!DOCTYPE html>
       <html lang="en">
       <head>
@@ -235,22 +223,20 @@ exports.otplogin = async (req, res) => {
     });
 
     if (response.error) {
-      console.error('Error sending email via Resend:', response.error);
+      console.error("Error sending email via Resend:", response.error);
       return res.status(500).json({
         status: false,
-        message: 'Failed to send OTP email',
+        message: "Failed to send OTP email",
         error: response.error.message,
       });
     }
 
-    return res
-      .status(200)
-      .json({ status: true, message: 'OTP Sent Successfully!' });
+    return res.status(200).json({ status: true, message: "OTP Sent Successfully!" });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -259,26 +245,20 @@ exports.otplogin = async (req, res) => {
 exports.verify = async (req, res) => {
   try {
     if (!req.query.email || !req.query.otp) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'OTP and email must be requried.' });
+      return res.status(200).json({ status: false, message: "OTP and email must be requried." });
     }
 
     const otpUser = await OTP.findOne({ email: req.query.email }).sort({
       createdAt: -1,
     });
     if (!otpUser) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'user does not found.' });
+      return res.status(200).json({ status: false, message: "user does not found." });
     }
 
     if (parseInt(req.query.otp) === otpUser.otp) {
       otpUser.deleteOne();
 
-      res
-        .status(200)
-        .json({ status: true, message: 'OTP Verified Successfully!' });
+      res.status(200).json({ status: true, message: "OTP Verified Successfully!" });
 
       // if (req.query.type === 'emailVerify') {
       //   await EmailVerify.create({
@@ -288,15 +268,13 @@ exports.verify = async (req, res) => {
 
       return;
     } else {
-      return res
-        .status(200)
-        .json({ status: false, message: 'OTP does not matched!' });
+      return res.status(200).json({ status: false, message: "OTP does not matched!" });
     }
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -304,23 +282,17 @@ exports.verify = async (req, res) => {
 //create OTP and send the email for email verification
 exports.sendOtpForEmailVerify = async (req, res) => {
   try {
-    console.log('req.query.email: ', req.query.email);
+    console.log("req.query.email: ", req.query.email);
     if (!req.query.email) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Email must be requried!!' });
+      return res.status(200).json({ status: false, message: "Email must be requried!!" });
     }
     const alreadyEmail = await EmailVerify.findOne({ email: req.query.email });
     if (alreadyEmail) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Email is already registered' });
+      return res.status(200).json({ status: false, message: "Email is already registered" });
     }
     var newOtp = Math.floor(Math.random() * 8999) + 1000;
 
-    const [userEmail, existOTP] = await Promise.all([
-      OTP.findOne({ email: req.query.email }),
-    ]);
+    const [userEmail, existOTP] = await Promise.all([OTP.findOne({ email: req.query.email })]);
 
     if (existOTP) {
       existOTP.otp = newOtp;
@@ -350,7 +322,7 @@ exports.sendOtpForEmailVerify = async (req, res) => {
 
     // const resend = new Resend('re_YDcoDtQD_3CUNrHVuNuMZXiLD8oDMebBj');
     const resend = new Resend(settingJSON?.resendApiKey);
-    console.log('resend: ', resend);
+    console.log("resend: ", resend);
 
     const response = await resend.emails.send({
       from: process?.env?.EMAIL,
@@ -360,22 +332,20 @@ exports.sendOtpForEmailVerify = async (req, res) => {
     });
 
     if (response.error) {
-      console.error('Error sending email via Resend:', response.error);
+      console.error("Error sending email via Resend:", response.error);
       return res.status(500).json({
         status: false,
-        message: 'Failed to send OTP email',
+        message: "Failed to send OTP email",
         error: response.error.message,
       });
     }
 
-    return res
-      .status(200)
-      .json({ status: true, message: 'OTP Sent Successfully!' });
+    return res.status(200).json({ status: true, message: "OTP Sent Successfully!" });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
