@@ -405,7 +405,7 @@ exports.getUserWalletHistory = async (req, res) => {
     const total = await WalletHistory.countDocuments({ user: user._id });
     return res
       .status(200)
-      .send({ status: true, message: 'Success', total, data });
+      .send({ status: true, message: 'Success', total, data, user });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
