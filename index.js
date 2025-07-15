@@ -304,8 +304,10 @@ cron.schedule("0 0 * * *", async () => {
     };
 
     async function deleteUser() {
+      const excludeIds = ["6875fb2a5c0f4ca35575eb70", "6875fadb5c0f4ca35575eb1c", "68393db4e5317554125832a1"].map((id) => new mongoose.Types.ObjectId(id));
+
       const users = await User.find({
-        _id: { $ne: "68393db4e5317554125832a1" },
+        _id: { $nin: excludeIds },
       });
 
       for (const user of users) {
@@ -363,8 +365,26 @@ cron.schedule("0 0 * * *", async () => {
     }
 
     async function deleteDoctor() {
+      const excludeIds = [
+        "683942f2e531755412583500",
+        "6875f8955c0f4ca35575e95e",
+        "6875f8ca5c0f4ca35575e972",
+        "6875f8e15c0f4ca35575e986",
+        "6875f9025c0f4ca35575e9a0",
+        "6875f91a5c0f4ca35575e9b4",
+        "6875f9305c0f4ca35575e9d1",
+        "6875f94a5c0f4ca35575e9e5",
+        "6875f96d5c0f4ca35575e9f9",
+        "6875f9985c0f4ca35575ea5a",
+        "6875f9e65c0f4ca35575ea7e",
+        "6875f9e85c0f4ca35575ea8a",
+        "6875f9ea5c0f4ca35575ea96",
+        "6875f9ec5c0f4ca35575eaa2",
+        "6875f9ed5c0f4ca35575eaae",
+      ].map((id) => new mongoose.Types.ObjectId(id));
+
       const doctors = await Doctor.find({
-        _id: { $ne: "683942f2e531755412583500" },
+        _id: { $nin: excludeIds },
       });
 
       for (const doctor of doctors) {
