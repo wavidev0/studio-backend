@@ -1,17 +1,16 @@
-const Video = require('../../models/video.model');
-const User = require('../../models/user.model');
-const VideoComment = require('../../models/videoComment.model');
-const LikeHistoryOfVideo = require('../../models/likeHistoryOfvideo.model');
-const WatchHistory = require('../../models/watchHistory.model');
-const Doctor = require('../../models/doctor.model');
-const Notification = require('../../models/notification.model');
+const Video = require("../../models/video.model");
+const User = require("../../models/user.model");
+const VideoComment = require("../../models/videoComment.model");
+const LikeHistoryOfVideo = require("../../models/likeHistoryOfvideo.model");
+const WatchHistory = require("../../models/watchHistory.model");
+const Doctor = require("../../models/doctor.model");
+const Notification = require("../../models/notification.model");
 
-const admin = require('../../firebase');
-const mongoose = require('mongoose');
-const dayjs = require('dayjs');
+const admin = require("../../firebase");
+const mongoose = require("mongoose");
+const dayjs = require("dayjs");
 
 //get all videos of doctors
-
 exports.doctorVideos = async (req, res) => {
   try {
     const start = req.query.start ? parseInt(req.query.start) : 0;
@@ -25,15 +24,13 @@ exports.doctorVideos = async (req, res) => {
       const user = await User.findOne({ _id: userId }).lean();
 
       if (!user) {
-        return res
-          .status(200)
-          .json({ status: false, message: 'User does not found.', data: [] });
+        return res.status(200).json({ status: false, message: "User does not found.", data: [] });
       }
 
       if (user.isBlock) {
         return res.status(200).json({
           status: false,
-          message: 'You are blocked by the admin.',
+          message: "You are blocked by the admin.",
           data: [],
         });
       }
@@ -42,34 +39,39 @@ exports.doctorVideos = async (req, res) => {
     const videos = await Video.aggregate([
       {
         $lookup: {
-          from: 'doctors',
-          localField: 'doctor',
-          foreignField: '_id',
-          as: 'doctor',
+          from: "doctors",
+          localField: "doctor",
+          foreignField: "_id",
+          as: "doctor",
         },
       },
-      { $unwind: { path: '$doctor', preserveNullAndEmptyArrays: false } },
+      { $unwind: { path: "$doctor", preserveNullAndEmptyArrays: false } },
       {
-        $lookup: {
-          from: 'likehistoryofvideos',
-          localField: '_id',
-          foreignField: 'video',
-          as: 'likes',
+        $match: {
+          "doctor.isDelete": false,
         },
       },
       {
         $lookup: {
-          from: 'videocomments',
-          localField: '_id',
-          foreignField: 'video',
-          as: 'comments',
+          from: "likehistoryofvideos",
+          localField: "_id",
+          foreignField: "video",
+          as: "likes",
+        },
+      },
+      {
+        $lookup: {
+          from: "videocomments",
+          localField: "_id",
+          foreignField: "video",
+          as: "comments",
         },
       },
       {
         $addFields: {
-          isLike: userId ? { $in: [userId, '$likes.user'] } : false,
-          totalLikes: { $size: '$likes' },
-          totalComments: { $size: '$comments' },
+          isLike: userId ? { $in: [userId, "$likes.user"] } : false,
+          totalLikes: { $size: "$likes" },
+          totalComments: { $size: "$comments" },
         },
       },
       {
@@ -79,10 +81,10 @@ exports.doctorVideos = async (req, res) => {
           description: 1,
           shareCount: 1,
           isCommentAllowed: 1,
-          doctorId: '$doctor._id',
-          name: '$doctor.name',
-          image: '$doctor.image',
-          degree: '$doctor.degree',
+          doctorId: "$doctor._id",
+          name: "$doctor.name",
+          image: "$doctor.image",
+          degree: "$doctor.degree",
           isLike: 1,
           totalLikes: 1,
           totalComments: 1,
@@ -95,14 +97,14 @@ exports.doctorVideos = async (req, res) => {
 
     return res.status(200).json({
       status: true,
-      message: 'Videos of the particular user.',
+      message: "Videos of the particular user.",
       data: videos,
     });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal Server Error',
+      message: error.message || "Internal Server Error",
     });
   }
 };
@@ -111,9 +113,7 @@ exports.doctorVideos = async (req, res) => {
 exports.likeOrDislikeOfVideo = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.videoId) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Oops ! Invalid details.' });
+      return res.status(200).json({ status: false, message: "Oops ! Invalid details." });
     }
 
     const userId = new mongoose.Types.ObjectId(req.query.userId);
@@ -129,21 +129,15 @@ exports.likeOrDislikeOfVideo = async (req, res) => {
     ]);
 
     if (!user) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'User does not found.' });
+      return res.status(200).json({ status: false, message: "User does not found." });
     }
 
     if (user.isBlock) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'you are blocked by the admin.' });
+      return res.status(200).json({ status: false, message: "you are blocked by the admin." });
     }
 
     if (!video) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Video does not found.' });
+      return res.status(200).json({ status: false, message: "Video does not found." });
     }
 
     if (alreadylikedVideo) {
@@ -154,11 +148,11 @@ exports.likeOrDislikeOfVideo = async (req, res) => {
 
       return res.status(200).json({
         status: true,
-        message: 'The Video was marked with a dislike by the user.',
+        message: "The Video was marked with a dislike by the user.",
         isLike: false,
       });
     } else {
-      console.log('else');
+      console.log("else");
 
       const likeHistory = new LikeHistoryOfVideo();
       likeHistory.user = user._id;
@@ -167,7 +161,7 @@ exports.likeOrDislikeOfVideo = async (req, res) => {
 
       res.status(200).json({
         status: true,
-        message: 'The Video was marked with a like by the user.',
+        message: "The Video was marked with a like by the user.",
         isLike: true,
       });
 
@@ -180,8 +174,8 @@ exports.likeOrDislikeOfVideo = async (req, res) => {
         const payload = {
           token: doctor.fcmToken,
           notification: {
-            title: '🔔 Video Liked Alert! 🔔',
-            body: 'Hey there! A user has just liked your video. Check it out now!',
+            title: "🔔 Video Liked Alert! 🔔",
+            body: "Hey there! A user has just liked your video. Check it out now!",
           },
         };
 
@@ -189,18 +183,17 @@ exports.likeOrDislikeOfVideo = async (req, res) => {
           .messaging()
           .send(payload)
           .then(async (response) => {
-            console.log('Successfully sent with response: ', response);
+            console.log("Successfully sent with response: ", response);
 
             const notification = new Notification();
-            notification.title = '🔔 Video Liked Alert! 🔔';
-            notification.message =
-              'Hey there! A user has just liked your video. Check it out now!';
+            notification.title = "🔔 Video Liked Alert! 🔔";
+            notification.message = "Hey there! A user has just liked your video. Check it out now!";
             notification.user = user?._id;
             notification.image = video.videoImage;
             await notification.save();
           })
           .catch((error) => {
-            console.log('Error sending message: ', error);
+            console.log("Error sending message: ", error);
           });
       }
     }
@@ -208,7 +201,7 @@ exports.likeOrDislikeOfVideo = async (req, res) => {
     console.log(error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal Server Error',
+      message: error.message || "Internal Server Error",
     });
   }
 };
@@ -217,35 +210,24 @@ exports.likeOrDislikeOfVideo = async (req, res) => {
 exports.shareCountOfVideo = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.videoId) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Oops ! Invalid details.' });
+      return res.status(200).json({ status: false, message: "Oops ! Invalid details." });
     }
 
     const userId = new mongoose.Types.ObjectId(req.query.userId);
     const videoId = new mongoose.Types.ObjectId(req.query.videoId);
 
-    const [user, video] = await Promise.all([
-      User.findOne({ _id: userId }),
-      Video.findById(videoId),
-    ]);
+    const [user, video] = await Promise.all([User.findOne({ _id: userId }), Video.findById(videoId)]);
 
     if (!user) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'User does not found.' });
+      return res.status(200).json({ status: false, message: "User does not found." });
     }
 
     if (user.isBlock) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'you are blocked by the admin.' });
+      return res.status(200).json({ status: false, message: "you are blocked by the admin." });
     }
 
     if (!video) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Video does not found.' });
+      return res.status(200).json({ status: false, message: "Video does not found." });
     }
 
     video.shareCount += 1;
@@ -253,14 +235,11 @@ exports.shareCountOfVideo = async (req, res) => {
 
     return res.status(200).json({
       status: true,
-      message:
-        'video has been shared by the user then shareCount has been increased.',
+      message: "video has been shared by the user then shareCount has been increased.",
     });
   } catch (error) {
     console.log(error);
-    return res
-      .status(500)
-      .json({ status: false, error: error.message || 'Internal Server Error' });
+    return res.status(500).json({ status: false, error: error.message || "Internal Server Error" });
   }
 };
 
@@ -268,41 +247,30 @@ exports.shareCountOfVideo = async (req, res) => {
 exports.commentOfVideo = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.commentText || !req.query.videoId) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Oops ! Invalid details.' });
+      return res.status(200).json({ status: false, message: "Oops ! Invalid details." });
     }
 
     const userId = new mongoose.Types.ObjectId(req.query.userId);
     const videoId = new mongoose.Types.ObjectId(req.query.videoId);
 
-    const [user, video] = await Promise.all([
-      User.findOne({ _id: userId }),
-      Video.findOne({ _id: videoId }),
-    ]);
+    const [user, video] = await Promise.all([User.findOne({ _id: userId }), Video.findOne({ _id: videoId })]);
 
     if (!user) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'User does not found.' });
+      return res.status(200).json({ status: false, message: "User does not found." });
     }
 
     if (user.isBlock) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'you are blocked by the admin.' });
+      return res.status(200).json({ status: false, message: "you are blocked by the admin." });
     }
 
     if (!video) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'video does not found.' });
+      return res.status(200).json({ status: false, message: "video does not found." });
     }
 
     if (!video.isCommentAllowed) {
       return res.status(200).json({
         status: false,
-        message: 'You do not have permission to comment on this video.',
+        message: "You do not have permission to comment on this video.",
       });
     }
 
@@ -314,14 +282,14 @@ exports.commentOfVideo = async (req, res) => {
 
     return res.status(200).json({
       status: true,
-      message: 'Comment passed on video by that user.',
+      message: "Comment passed on video by that user.",
       data: videoComment,
     });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal Server Error',
+      message: error.message || "Internal Server Error",
     });
   }
 };
@@ -330,35 +298,24 @@ exports.commentOfVideo = async (req, res) => {
 exports.createWatchHistory = async (req, res) => {
   try {
     if (!req.query.userId || !req.query.videoId) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Oops ! Invalid details.' });
+      return res.status(200).json({ status: false, message: "Oops ! Invalid details." });
     }
 
     const userId = new mongoose.Types.ObjectId(req.query.userId);
     const videoId = new mongoose.Types.ObjectId(req.query.videoId);
 
-    const [user, video] = await Promise.all([
-      User.findOne({ _id: userId }),
-      Video.findOne({ _id: videoId }),
-    ]);
+    const [user, video] = await Promise.all([User.findOne({ _id: userId }), Video.findOne({ _id: videoId })]);
 
     if (!user) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'User does not found.' });
+      return res.status(200).json({ status: false, message: "User does not found." });
     }
 
     if (user.isBlock) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'you are blocked by the admin.' });
+      return res.status(200).json({ status: false, message: "you are blocked by the admin." });
     }
 
     if (!video) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'video does not found.' });
+      return res.status(200).json({ status: false, message: "video does not found." });
     }
 
     const watchHistory = new WatchHistory();
@@ -368,14 +325,13 @@ exports.createWatchHistory = async (req, res) => {
 
     return res.status(200).json({
       status: true,
-      message:
-        'When user view the video then created watchHistory for that video.',
+      message: "When user view the video then created watchHistory for that video.",
     });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal Server Error',
+      message: error.message || "Internal Server Error",
     });
   }
 };
@@ -384,9 +340,7 @@ exports.createWatchHistory = async (req, res) => {
 exports.getvideoComments = async (req, res) => {
   try {
     if (!req.query.videoId) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Oops ! Invalid details.' });
+      return res.status(200).json({ status: false, message: "Oops ! Invalid details." });
     }
 
     let now = dayjs();
@@ -400,30 +354,30 @@ exports.getvideoComments = async (req, res) => {
         },
         {
           $lookup: {
-            from: 'users',
-            localField: 'user',
-            foreignField: '_id',
-            as: 'user',
+            from: "users",
+            localField: "user",
+            foreignField: "_id",
+            as: "user",
           },
         },
         {
           $unwind: {
-            path: '$user',
+            path: "$user",
             preserveNullAndEmptyArrays: false,
           },
         },
         {
           $project: {
-            userId: '$user._id',
-            name: '$user.name',
-            userImage: '$user.image',
+            userId: "$user._id",
+            name: "$user.name",
+            userImage: "$user.image",
             commentText: 1,
             createdAt: 1,
 
             time: {
               $let: {
                 vars: {
-                  timeDiff: { $subtract: [now.toDate(), '$createdAt'] },
+                  timeDiff: { $subtract: [now.toDate(), "$createdAt"] },
                 },
                 in: {
                   $concat: [
@@ -431,107 +385,107 @@ exports.getvideoComments = async (req, res) => {
                       $switch: {
                         branches: [
                           {
-                            case: { $gte: ['$$timeDiff', 31536000000] },
+                            case: { $gte: ["$$timeDiff", 31536000000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ['$$timeDiff', 31536000000],
+                                      $divide: ["$$timeDiff", 31536000000],
                                     },
                                   },
                                 },
-                                ' years ago',
+                                " years ago",
                               ],
                             },
                           },
                           {
-                            case: { $gte: ['$$timeDiff', 2592000000] },
+                            case: { $gte: ["$$timeDiff", 2592000000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ['$$timeDiff', 2592000000],
+                                      $divide: ["$$timeDiff", 2592000000],
                                     },
                                   },
                                 },
-                                ' months ago',
+                                " months ago",
                               ],
                             },
                           },
                           {
-                            case: { $gte: ['$$timeDiff', 604800000] },
+                            case: { $gte: ["$$timeDiff", 604800000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ['$$timeDiff', 604800000],
+                                      $divide: ["$$timeDiff", 604800000],
                                     },
                                   },
                                 },
-                                ' weeks ago',
+                                " weeks ago",
                               ],
                             },
                           },
                           {
-                            case: { $gte: ['$$timeDiff', 86400000] },
+                            case: { $gte: ["$$timeDiff", 86400000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ['$$timeDiff', 86400000],
+                                      $divide: ["$$timeDiff", 86400000],
                                     },
                                   },
                                 },
-                                ' days ago',
+                                " days ago",
                               ],
                             },
                           },
                           {
-                            case: { $gte: ['$$timeDiff', 3600000] },
+                            case: { $gte: ["$$timeDiff", 3600000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
                                     $floor: {
-                                      $divide: ['$$timeDiff', 3600000],
+                                      $divide: ["$$timeDiff", 3600000],
                                     },
                                   },
                                 },
-                                ' hours ago',
+                                " hours ago",
                               ],
                             },
                           },
                           {
-                            case: { $gte: ['$$timeDiff', 60000] },
+                            case: { $gte: ["$$timeDiff", 60000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
-                                    $floor: { $divide: ['$$timeDiff', 60000] },
+                                    $floor: { $divide: ["$$timeDiff", 60000] },
                                   },
                                 },
-                                ' minutes ago',
+                                " minutes ago",
                               ],
                             },
                           },
                           {
-                            case: { $gte: ['$$timeDiff', 1000] },
+                            case: { $gte: ["$$timeDiff", 1000] },
                             then: {
                               $concat: [
                                 {
                                   $toString: {
-                                    $floor: { $divide: ['$$timeDiff', 1000] },
+                                    $floor: { $divide: ["$$timeDiff", 1000] },
                                   },
                                 },
-                                ' seconds ago',
+                                " seconds ago",
                               ],
                             },
                           },
-                          { case: true, then: 'Just now' },
+                          { case: true, then: "Just now" },
                         ],
                       },
                     },
@@ -546,21 +500,19 @@ exports.getvideoComments = async (req, res) => {
     ]);
 
     if (!video) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'Video does not found.' });
+      return res.status(200).json({ status: false, message: "Video does not found." });
     }
 
     return res.status(200).json({
       status: true,
-      message: 'Retrive Comments for particular video.',
+      message: "Retrive Comments for particular video.",
       data: videoComment,
     });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal Server Error',
+      message: error.message || "Internal Server Error",
     });
   }
 };
