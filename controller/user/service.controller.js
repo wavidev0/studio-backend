@@ -1,4 +1,5 @@
 const Service = require("../../models/service.model");
+const Doctor = require("../../models/doctor.model");
 
 // exports.getAll = async (req, res) => {
 //   try {
