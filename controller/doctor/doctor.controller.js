@@ -1,129 +1,159 @@
-const Doctor = require('../../models/doctor.model');
-const moment = require('moment');
-const { deleteFile } = require('../../middleware/deleteFile');
-const Appointment = require('../../models/appointment.model');
+const Doctor = require("../../models/doctor.model");
+const moment = require("moment");
+const { deleteFile } = require("../../middleware/deleteFile");
+const Appointment = require("../../models/appointment.model");
+const DoctorRequest = require("../../models/doctorRequest.model");
+
+exports.checkDoctorRequestStatus = async (req, res) => {
+  try {
+    const { email } = req.query;
+
+    if (!email) {
+      return res.status(200).json({
+        status: false,
+        message: "Email is required.",
+      });
+    }
+
+    const doctorRequest = await DoctorRequest.findOne({ email }).select("email status").lean();
+
+    if (!doctorRequest) {
+      return res.status(200).json({
+        status: false,
+        message: "No registration request found for this email.",
+      });
+    }
+
+    return res.status(200).json({
+      status: true,
+      message: "Doctor request found.",
+      data: {
+        email: doctorRequest.email,
+        status: doctorRequest.status,
+      },
+    });
+  } catch (error) {
+    console.error("Check Doctor Request Status error:", error);
+    return res.status(500).json({
+      status: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+};
 
 exports.login = async (req, res) => {
   try {
-    if (!req.body.email || !req.body.password) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Oops Invalid Details' });
+    const { email, password, fcmToken, latitude, longitude } = req.body;
+
+    if (!email || !password) {
+      return res.status(200).json({ status: false, message: "Oops Invalid Details" });
     }
 
-    const doctor = await Doctor.findOne({
-      email: req.body.email,
-      password: req.body.password,
-      isDelete: false,
-    });
-    if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'doctor not found' });
+    const [doctor, doctorRequest] = await Promise.all([Doctor.findOne({ email, password, isDelete: false }), DoctorRequest.findOne({ email, password })]);
+
+    if (doctorRequest) {
+      if (doctorRequest.status === 1) {
+        return res.status(200).json({
+          status: false,
+          message: "Your registration request is still pending approval.",
+        });
+      }
+
+      if (doctorRequest.status === 3) {
+        return res.status(200).json({
+          status: false,
+          message: "Your registration request was rejected.",
+        });
+      }
     }
 
-    if (doctor.isBlock) {
-      return res
-        .status(200)
-        .json({ status: false, message: 'You are blocked by admin!!' });
+    if (doctor) {
+      if (doctor.isBlock) {
+        return res.status(200).json({ status: false, message: "You are blocked by admin!!" });
+      }
+
+      doctor.fcmToken = fcmToken || doctor.fcmToken;
+      doctor.latitude = latitude || doctor.latitude;
+      doctor.longitude = longitude || doctor.longitude;
+      await doctor.save();
+
+      return res.status(200).json({
+        status: true,
+        message: "Finally, doctor login successfully!!",
+        data: doctor,
+      });
     }
 
-    doctor.fcmToken = req?.body?.fcmToken
-      ? req?.body?.fcmToken
-      : doctor?.fcmToken;
-
-    doctor.latitude = req.body.latitude || doctor.latitude;
-    doctor.longitude = req.body.longitude || doctor.longitude;
-    await doctor.save();
-    return res.status(200).json({
-      status: true,
-      message: 'finally, doctor login Successfully!!',
-      data: doctor,
-    });
+    return res.status(200).send({ status: false, message: "Doctor not found" });
   } catch (error) {
-    console.log(error);
-    return res.status(500).send({
-      status: false,
-      message: error.message || 'Internal Server error',
-    });
+    console.error("Login error:", error);
+    return res.status(500).send({ status: false, message: error.message || "Internal Server Error" });
   }
 };
 
 exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'DoctorId is required' });
+      return res.status(200).send({ status: false, message: "DoctorId is required" });
     }
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
     })
-      .populate('service')
+      .populate("service")
       .lean();
 
     if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Doctor not found' });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
       return res.status(200).send({
         status: false,
-        message: 'Your are blocked by admin,contact admin for further details',
+        message: "Your are blocked by admin,contact admin for further details",
       });
     }
 
     return res.status(200).send({
       status: true,
-      message: 'Doctor found successfully',
+      message: "Doctor found successfully",
       data: doctor,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
 
 exports.updateTime = async (req, res) => {
   try {
-    if (
-      !req.query.doctorId ||
-      !req.query.day ||
-      req.body.isBreak === undefined
-    ) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Invalid details' });
+    if (!req.query.doctorId || !req.query.day || req.body.isBreak === undefined) {
+      return res.status(200).send({ status: false, message: "Invalid details" });
     }
 
-    console.log('req,body', req.body);
+    console.log("req,body", req.body);
 
-    const day = moment(req.query.day, 'dddd').format('dddd');
+    const day = moment(req.query.day, "dddd").format("dddd");
 
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate('service');
+    }).populate("service");
 
     if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Doctor not found' });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
     if (doctor.isBlock) {
       return res.status(200).send({
         status: false,
-        message: 'You are blocked by admin, contact admin for further details',
+        message: "You are blocked by admin, contact admin for further details",
       });
     }
 
-    const today = moment().format('YYYY-MM-DD');
+    const today = moment().format("YYYY-MM-DD");
 
     const existingAppointments = await Appointment.find({
       doctor: req.query.doctorId,
@@ -133,28 +163,26 @@ exports.updateTime = async (req, res) => {
 
     const appointmentsWithDay = existingAppointments.map((appointment) => ({
       ...appointment.toObject(),
-      dayOfWeek: moment(appointment.date).format('dddd'),
+      dayOfWeek: moment(appointment.date).format("dddd"),
     }));
 
-    console.log('appointmentsWithDay', appointmentsWithDay);
+    console.log("appointmentsWithDay", appointmentsWithDay);
 
     const weekDay = doctor.schedule.find((time) => time.day === day);
 
     if (!weekDay) {
       return res.status(200).send({
         status: false,
-        message: 'Invalid day format or something went wrong',
+        message: "Invalid day format or something went wrong",
       });
     }
 
-    const matched = appointmentsWithDay.filter(
-      (appointment) => appointment.dayOfWeek === weekDay.day
-    );
+    const matched = appointmentsWithDay.filter((appointment) => appointment.dayOfWeek === weekDay.day);
 
     // Count the matched appointments
     const matchedAppointments = matched.length;
 
-    console.log('matchedAppointments', matchedAppointments);
+    console.log("matchedAppointments", matchedAppointments);
 
     if (matchedAppointments > 0) {
       return res.status(200).send({
@@ -163,72 +191,57 @@ exports.updateTime = async (req, res) => {
       });
     }
 
-    const convertTo24HourFormat = (time) =>
-      moment(time, ['hh:mm A']).format('HH:mm');
+    const convertTo24HourFormat = (time) => moment(time, ["hh:mm A"]).format("HH:mm");
 
-    const startTime = req.body.startTime
-      ? convertTo24HourFormat(req.body.startTime)
-      : convertTo24HourFormat(weekDay.startTime);
-    const endTime = req.body.endTime
-      ? convertTo24HourFormat(req.body.endTime)
-      : convertTo24HourFormat(weekDay.endTime);
-    const breakStartTime = req.body.breakStartTime
-      ? convertTo24HourFormat(req.body.breakStartTime)
-      : convertTo24HourFormat(weekDay.breakStartTime);
-    const breakEndTime = req.body.breakEndTime
-      ? convertTo24HourFormat(req.body.breakEndTime)
-      : convertTo24HourFormat(weekDay.breakEndTime);
+    const startTime = req.body.startTime ? convertTo24HourFormat(req.body.startTime) : convertTo24HourFormat(weekDay.startTime);
+    const endTime = req.body.endTime ? convertTo24HourFormat(req.body.endTime) : convertTo24HourFormat(weekDay.endTime);
+    const breakStartTime = req.body.breakStartTime ? convertTo24HourFormat(req.body.breakStartTime) : convertTo24HourFormat(weekDay.breakStartTime);
+    const breakEndTime = req.body.breakEndTime ? convertTo24HourFormat(req.body.breakEndTime) : convertTo24HourFormat(weekDay.breakEndTime);
 
-    weekDay.startTime = req.body.startTime
-      ? req.body.startTime
-      : weekDay.startTime;
+    weekDay.startTime = req.body.startTime ? req.body.startTime : weekDay.startTime;
     weekDay.endTime = req.body.endTime ? req.body.endTime : weekDay.endTime;
 
     if (req.body.isBreak === false) {
-      weekDay.breakStartTime = '';
-      weekDay.breakEndTime = '';
+      weekDay.breakStartTime = "";
+      weekDay.breakEndTime = "";
       weekDay.isBreak = false;
 
       if (endTime < startTime) {
         return res.status(200).send({
           status: false,
-          message: 'End time cannot be before start time.',
+          message: "End time cannot be before start time.",
         });
       }
     } else {
-      weekDay.breakStartTime = req.body.breakStartTime
-        ? req.body.breakStartTime
-        : weekDay.breakStartTime;
-      weekDay.breakEndTime = req.body.breakEndTime
-        ? req.body.breakEndTime
-        : weekDay.breakEndTime;
+      weekDay.breakStartTime = req.body.breakStartTime ? req.body.breakStartTime : weekDay.breakStartTime;
+      weekDay.breakEndTime = req.body.breakEndTime ? req.body.breakEndTime : weekDay.breakEndTime;
       weekDay.isBreak = true;
 
       if (breakStartTime < startTime) {
         return res.status(200).send({
           status: false,
-          message: 'Break start time cannot be before start time.',
+          message: "Break start time cannot be before start time.",
         });
       }
 
       if (breakEndTime < breakStartTime) {
         return res.status(200).send({
           status: false,
-          message: 'Break end time cannot be before break start time.',
+          message: "Break end time cannot be before break start time.",
         });
       }
 
       if (breakEndTime > endTime) {
         return res.status(200).send({
           status: false,
-          message: 'Break end time cannot be after end time.',
+          message: "Break end time cannot be after end time.",
         });
       }
 
       if (endTime < startTime) {
         return res.status(200).send({
           status: false,
-          message: 'End time cannot be before start time.',
+          message: "End time cannot be before start time.",
         });
       }
     }
@@ -238,14 +251,14 @@ exports.updateTime = async (req, res) => {
     await doctor.save();
     return res.status(200).send({
       status: true,
-      message: 'Your schedule updated successfully',
+      message: "Your schedule updated successfully",
       data: doctor.schedule,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -254,28 +267,24 @@ exports.updateProfile = async (req, res) => {
   try {
     if (!req.query.doctorId) {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(200)
-        .send({ status: false, message: 'DoctorId is required' });
+      return res.status(200).send({ status: false, message: "DoctorId is required" });
     }
 
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate('service');
+    }).populate("service");
 
     if (!doctor) {
       if (req.file) deleteFile(req.file);
-      return res
-        .status(200)
-        .send({ status: false, message: 'Doctor not found' });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
 
     if (doctor.isBlock) {
       if (req.file) deleteFile(req.file);
       return res.status(200).send({
         status: false,
-        message: 'Your are blocked by admin,contact admin for further details',
+        message: "Your are blocked by admin,contact admin for further details",
       });
     }
 
@@ -288,35 +297,21 @@ exports.updateProfile = async (req, res) => {
     doctor.designation = req.body.designation || doctor.designation;
     doctor.countryCode = req.body.countryCode || doctor.countryCode;
 
-    doctor.service = req.body.service
-      ? req.body.service.split(',')
-      : doctor.service;
-    doctor.degree = req.body.degree
-      ? req.body.degree.split(',')
-      : doctor.degree;
-    doctor.language = req.body.language
-      ? req.body.language.split(',')
-      : doctor.language;
+    doctor.service = req.body.service ? req.body.service.split(",") : doctor.service;
+    doctor.degree = req.body.degree ? req.body.degree.split(",") : doctor.degree;
+    doctor.language = req.body.language ? req.body.language.split(",") : doctor.language;
     doctor.experience = req.body.experience || doctor.experience;
     doctor.charge = req.body.charge || doctor.charge;
     doctor.type = req.body.type || doctor.type;
     doctor.clinicName = req.body.clinicName || doctor.clinicName;
     doctor.address = req.body.address || doctor.address;
-    doctor.awards = req.body.awards
-      ? req.body.awards.split(',')
-      : doctor.awards;
+    doctor.awards = req.body.awards ? req.body.awards.split(",") : doctor.awards;
     doctor.yourSelf = req.body.yourSelf || doctor.yourSelf;
     doctor.education = req.body.education || doctor.education;
 
-    doctor.expertise = req.body.expertise
-      ? req.body.expertise.split(',')
-      : doctor.expertise;
-    doctor.experienceDetails = req.body.experienceDetails
-      ? req.body.experienceDetails.split(',')
-      : doctor.experienceDetails;
-    doctor.image = req.file
-      ? process.env.baseURL + req.file.path
-      : doctor.image;
+    doctor.expertise = req.body.expertise ? req.body.expertise.split(",") : doctor.expertise;
+    doctor.experienceDetails = req.body.experienceDetails ? req.body.experienceDetails.split(",") : doctor.experienceDetails;
+    doctor.image = req.file ? process.env.baseURL + req.file.path : doctor.image;
     doctor.latitude = req.body.latitude || doctor.latitude;
     doctor.longitude = req.body.longitude || doctor.longitude;
 
@@ -324,7 +319,7 @@ exports.updateProfile = async (req, res) => {
 
     return res.status(200).send({
       status: true,
-      message: 'Doctor update successfully',
+      message: "Doctor update successfully",
       data: doctor,
     });
   } catch (error) {
@@ -332,7 +327,7 @@ exports.updateProfile = async (req, res) => {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -340,26 +335,22 @@ exports.updateProfile = async (req, res) => {
 exports.getSchedule = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.day) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Invalid details' });
+      return res.status(200).send({ status: false, message: "Invalid details" });
     }
 
-    const day = moment(req.query.day, 'dddd').format('dddd');
+    const day = moment(req.query.day, "dddd").format("dddd");
 
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
-    }).populate('service');
+    }).populate("service");
     if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Doctor not found' });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
     if (doctor.isBlock) {
       return res.status(200).send({
         status: false,
-        message: 'Your are blocked by admin,contact admin for further details',
+        message: "Your are blocked by admin,contact admin for further details",
       });
     }
 
@@ -368,20 +359,20 @@ exports.getSchedule = async (req, res) => {
     if (!weekDay) {
       return res.status(200).send({
         status: false,
-        message: 'Invalid day format or something went wrong',
+        message: "Invalid day format or something went wrong",
       });
     }
 
     return res.status(200).send({
       status: true,
-      message: 'Your schedule update successfully',
+      message: "Your schedule update successfully",
       data: weekDay,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -391,12 +382,10 @@ exports.statsByType = async (req, res) => {
     const { doctorId } = req.query;
 
     if (!doctorId) {
-      return res
-        .status(400)
-        .send({ status: false, message: 'DoctorId is required.' });
+      return res.status(400).send({ status: false, message: "DoctorId is required." });
     }
 
-    const formatDate = (date) => date.toISOString().split('T')[0];
+    const formatDate = (date) => date.toISOString().split("T")[0];
     const today = new Date();
 
     const yesterday = new Date(today);
@@ -405,32 +394,17 @@ exports.statsByType = async (req, res) => {
     const todayStr = formatDate(today);
     const yesterdayStr = formatDate(yesterday);
 
-    const currentMonthStart = formatDate(
-      new Date(today.getFullYear(), today.getMonth(), 1)
-    );
-    const currentMonthEnd = formatDate(
-      new Date(today.getFullYear(), today.getMonth() + 1, 0)
-    );
-    const previousMonthStart = formatDate(
-      new Date(today.getFullYear(), today.getMonth() - 1, 1)
-    );
-    const previousMonthEnd = formatDate(
-      new Date(today.getFullYear(), today.getMonth(), 0)
-    );
+    const currentMonthStart = formatDate(new Date(today.getFullYear(), today.getMonth(), 1));
+    const currentMonthEnd = formatDate(new Date(today.getFullYear(), today.getMonth() + 1, 0));
+    const previousMonthStart = formatDate(new Date(today.getFullYear(), today.getMonth() - 1, 1));
+    const previousMonthEnd = formatDate(new Date(today.getFullYear(), today.getMonth(), 0));
 
     const doctor = await Doctor.findById(doctorId);
     if (!doctor) {
-      return res
-        .status(404)
-        .json({ status: false, message: 'Doctor Not Found.' });
+      return res.status(404).json({ status: false, message: "Doctor Not Found." });
     }
 
-    const [
-      todayAppointments,
-      yesterdayAppointments,
-      currentMonthAppointments,
-      previousMonthAppointments,
-    ] = await Promise.all([
+    const [todayAppointments, yesterdayAppointments, currentMonthAppointments, previousMonthAppointments] = await Promise.all([
       Appointment.find({ doctor: doctorId, date: todayStr }),
       Appointment.find({ doctor: doctorId, date: yesterdayStr }),
       Appointment.find({
@@ -448,12 +422,12 @@ exports.statsByType = async (req, res) => {
         const percent = ((current - previous) / previous) * 100;
         return {
           percentage: parseFloat(percent.toFixed(2)),
-          type: percent >= 0 ? 'increase' : 'decrease',
+          type: percent >= 0 ? "increase" : "decrease",
         };
       } else if (current > 0) {
-        return { percentage: 100, type: 'increase' };
+        return { percentage: 100, type: "increase" };
       } else {
-        return { percentage: 0, type: 'noChange' };
+        return { percentage: 0, type: "noChange" };
       }
     };
 
@@ -466,15 +440,12 @@ exports.statsByType = async (req, res) => {
     const monthStats = {
       currentCount: currentMonthAppointments.length,
       previousCount: previousMonthAppointments.length,
-      ...getProgress(
-        currentMonthAppointments.length,
-        previousMonthAppointments.length
-      ),
+      ...getProgress(currentMonthAppointments.length, previousMonthAppointments.length),
     };
 
     return res.status(200).json({
       status: true,
-      message: 'Stats by day and month',
+      message: "Stats by day and month",
       data: {
         day: dayStats,
         month: monthStats,
@@ -484,7 +455,7 @@ exports.statsByType = async (req, res) => {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -494,9 +465,7 @@ exports.weeklyStats = async (req, res) => {
     const { doctorId } = req.query;
 
     if (!doctorId) {
-      return res
-        .status(400)
-        .json({ status: false, message: 'DoctorId is required.' });
+      return res.status(400).json({ status: false, message: "DoctorId is required." });
     }
 
     const today = new Date();
@@ -533,45 +502,38 @@ exports.weeklyStats = async (req, res) => {
       }),
     ]);
 
-    const currentRevenue = currentAppointments.reduce(
-      (sum, appt) => sum + (appt.doctorEarning || 0),
-      0
-    );
+    const currentRevenue = currentAppointments.reduce((sum, appt) => sum + (appt.doctorEarning || 0), 0);
 
-    const previousRevenue = previousAppointments.reduce(
-      (sum, appt) => sum + (appt.doctorEarning || 0),
-      0
-    );
+    const previousRevenue = previousAppointments.reduce((sum, appt) => sum + (appt.doctorEarning || 0), 0);
 
     const currentCount = currentAppointments.length;
     const previousCount = previousAppointments.length;
 
     // Calculate progress for revenue
     let revenueProgress = 0;
-    let revenueProgressType = 'noChange';
+    let revenueProgressType = "noChange";
     if (previousRevenue > 0) {
-      revenueProgress =
-        ((currentRevenue - previousRevenue) / previousRevenue) * 100;
-      revenueProgressType = revenueProgress >= 0 ? 'increase' : 'decrease';
+      revenueProgress = ((currentRevenue - previousRevenue) / previousRevenue) * 100;
+      revenueProgressType = revenueProgress >= 0 ? "increase" : "decrease";
     } else if (currentRevenue > 0) {
       revenueProgress = 100;
-      revenueProgressType = 'increase';
+      revenueProgressType = "increase";
     }
 
     // Calculate progress for appointment count
     let countProgress = 0;
-    let countProgressType = 'noChange';
+    let countProgressType = "noChange";
     if (previousCount > 0) {
       countProgress = ((currentCount - previousCount) / previousCount) * 100;
-      countProgressType = countProgress >= 0 ? 'increase' : 'decrease';
+      countProgressType = countProgress >= 0 ? "increase" : "decrease";
     } else if (currentCount > 0) {
       countProgress = 100;
-      countProgressType = 'increase';
+      countProgressType = "increase";
     }
 
     return res.status(200).json({
       status: true,
-      message: 'Weekly stats with revenue and count comparison',
+      message: "Weekly stats with revenue and count comparison",
       data: {
         currentWeek: {
           count: currentCount,
@@ -593,7 +555,7 @@ exports.weeklyStats = async (req, res) => {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -605,26 +567,22 @@ exports.recentAppointments = async (req, res) => {
     if (!doctorId) {
       return res.status(400).json({
         status: false,
-        message: 'DoctorId is required in query parameters.',
+        message: "DoctorId is required in query parameters.",
       });
     }
 
-    const appointments = await Appointment.find({ doctor: doctorId })
-      .sort({ createdAt: -1 })
-      .populate('user', 'name image mobile email uniqueId')
-      .limit(5)
-      .lean();
+    const appointments = await Appointment.find({ doctor: doctorId }).sort({ createdAt: -1 }).populate("user", "name image mobile email uniqueId").limit(5).lean();
 
     return res.status(200).json({
       status: true,
-      message: 'Success',
+      message: "Success",
       data: appointments,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -634,9 +592,7 @@ exports.weeklyDailyBreakdown = async (req, res) => {
     const { doctorId } = req.query;
 
     if (!doctorId) {
-      return res
-        .status(400)
-        .json({ status: false, message: 'DoctorId is required.' });
+      return res.status(400).json({ status: false, message: "DoctorId is required." });
     }
 
     const today = new Date();
@@ -655,13 +611,10 @@ exports.weeklyDailyBreakdown = async (req, res) => {
         createdAt: { $gte: dayStart.toISOString(), $lte: dayEnd.toISOString() },
       });
 
-      const revenue = appointments.reduce(
-        (sum, appt) => sum + (appt.doctorEarning || 0),
-        0
-      );
+      const revenue = appointments.reduce((sum, appt) => sum + (appt.doctorEarning || 0), 0);
 
       dailyStats.push({
-        date: dayStart.toISOString().split('T')[0],
+        date: dayStart.toISOString().split("T")[0],
         count: appointments.length,
         revenue: parseFloat(revenue.toFixed(2)),
       });
@@ -669,14 +622,14 @@ exports.weeklyDailyBreakdown = async (req, res) => {
 
     return res.status(200).json({
       status: true,
-      message: 'Daily stats for last 7 days',
+      message: "Daily stats for last 7 days",
       data: dailyStats,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      message: error.message || 'Internal Server Error',
+      message: error.message || "Internal Server Error",
     });
   }
 };

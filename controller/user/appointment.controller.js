@@ -365,6 +365,10 @@ exports.bookAppointment = async (req, res) => {
       adminEarning = ((doctor.commission * withoutTax) / 100).toFixed(2);
     }
 
+    console.log("withoutTax: ", withoutTax);
+    console.log("discountAmount: ", discountAmount);
+    console.log("totalAmount: ", totalAmount);
+
     const adminCommissionPercent = doctor.commission;
 
     const [appointment, updatedDoctor, updatedWallet, userNotification, doctorNotification] = await Promise.all([
@@ -406,7 +410,6 @@ exports.bookAppointment = async (req, res) => {
           },
         }
       ),
-
       Notification.create({
         user: user._id,
         type: 1,
@@ -453,12 +456,11 @@ exports.bookAppointment = async (req, res) => {
     };
 
     const walletHistory = new WalletHistory();
-
-    walletHistory.amount = amount;
+    //walletHistory.amount = amount;
+    walletHistory.amount = totalAmount;
     walletHistory.type = 2;
     walletHistory.appointment = appointment._id;
     walletHistory.date = moment().format("YYYY-MM-DD");
-    walletHistory.appointment = appointment._id;
     walletHistory.user = user._id;
     walletHistory.time = moment().format("HH:MM a");
     walletHistory.uniqueId = await generateId();
@@ -517,6 +519,7 @@ exports.cancelAppointment = async (req, res) => {
     if (!user) {
       return res.status(200).send({ status: false, message: "user not found!" });
     }
+
     const userWallet = await Wallet.findOne({ user: user._id });
 
     if (!userWallet) {
@@ -538,9 +541,23 @@ exports.cancelAppointment = async (req, res) => {
     appointment.cancel.time = moment().format("HH:mm:ss");
     appointment.cancel.date = moment().format("YYYY-MM-DD");
     appointment.cancel.reason = req.query.reason;
+
     userWallet.amount += appointment.amount;
 
-    const [walletHistory, uString] = await Promise.all([WalletHistory.findOneAndDelete({ appointment: appointment._id }), UString.findOneAndDelete({ appointment: appointment._id })]);
+    const walletHistory = new WalletHistory();
+    walletHistory.amount = appointment.amount;
+    walletHistory.type = 3;
+    walletHistory.appointment = appointment._id;
+    walletHistory.date = moment().format("YYYY-MM-DD");
+    walletHistory.user = appointment.user;
+    walletHistory.time = moment().format("HH:MM a");
+    walletHistory.uniqueId = await generateId();
+
+    await Promise.all([
+      walletHistory.save(),
+      //WalletHistory.findOneAndDelete({ appointment: appointment._id }),
+      UString.findOneAndDelete({ appointment: appointment._id }),
+    ]);
 
     await Promise.all([appointment.save(), userWallet.save(), UString.findOneAndDelete({ appointment: appointment._id })]);
 
@@ -576,7 +593,6 @@ exports.cancelAppointment = async (req, res) => {
       date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
     });
 
-    // await notification.save();
     await Promise.all([notification.save(), doctorNotification.save()]);
 
     const adminPromise = await admin;

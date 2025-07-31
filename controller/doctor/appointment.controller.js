@@ -347,12 +347,13 @@ exports.appointmentTypeStatusWise = async (req, res) => {
 exports.confirmAppointment = async (req, res) => {
   try {
     const { appointmentId } = req.query;
+
     const appointment = await Appointment.findById(appointmentId);
     if (!appointment) {
       return res.status(200).send({ status: false, message: "Appointment not found" });
     }
 
-    const [user, doctor] = await Promise.all([await User.findById(appointment.user), await Doctor.findById(appointment.doctor)]);
+    const [user, doctor] = await Promise.all([User.findById(appointment.user), Doctor.findById(appointment.doctor)]);
 
     if (!doctor) {
       return res.status(200).send({ status: false, message: "Doctor not found" });
@@ -362,17 +363,21 @@ exports.confirmAppointment = async (req, res) => {
       return res.status(200).send({ status: false, message: "user not found" });
     }
 
-    // if (appointment.paymentStatus == 1) {
-    //   return res
-    //     .status(200)
-    //     .send({
-    //       status: false,
-    //       message: "Payment of this service is not made by user yet",
-    //     });
-    // }
-
     if (appointment.status !== 1) {
       return res.status(200).send({ status: false, message: "This appointment is not pending" });
+    }
+
+    const existingActiveAppointment = await Appointment.findOne({
+      doctor: doctor._id,
+      status: 2, // Status 2 => Check-in or Active
+      _id: { $ne: appointment._id }, // exclude current appointment
+    });
+
+    if (existingActiveAppointment) {
+      return res.status(200).send({
+        status: false,
+        message: `Doctor already has an ongoing appointment (ID: ${existingActiveAppointment.appointmentId}). Please complete or check-out that appointment before checking in another.`,
+      });
     }
 
     appointment.status = 2;

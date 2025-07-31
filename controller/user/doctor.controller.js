@@ -1,8 +1,8 @@
-const Doctor = require('../../models/doctor.model');
-const Service = require('../../models/service.model');
-const User = require('../../models/user.model');
-const Appointment = require('../../models/appointment.model');
-const mongoose = require('mongoose');
+const Doctor = require("../../models/doctor.model");
+const Service = require("../../models/service.model");
+const User = require("../../models/user.model");
+const Appointment = require("../../models/appointment.model");
+const mongoose = require("mongoose");
 
 exports.getFilteredDoctors = async (req, res) => {
   try {
@@ -12,12 +12,12 @@ exports.getFilteredDoctors = async (req, res) => {
     if (!userId) {
       return res.status(200).json({
         status: false,
-        message: 'Oops ! Invalid details',
+        message: "Oops ! Invalid details",
       });
     }
 
     let genderQuery = {};
-    if ((gender && gender !== 'both') || gender !== '') {
+    if ((gender && gender !== "both") || gender !== "") {
       genderQuery = { gender: gender.toLowerCase() };
     }
 
@@ -29,25 +29,22 @@ exports.getFilteredDoctors = async (req, res) => {
     let searchQuery = {};
 
     searchQuery = {
-      $or: [
-        { name: { $regex: search, $options: 'i' } },
-        { 'service.name': { $regex: search, $options: 'i' } },
-      ],
+      $or: [{ name: { $regex: search, $options: "i" } }, { "service.name": { $regex: search, $options: "i" } }],
     };
 
-    const user = await User.findOne({ _id: userId }).select('_id doctors');
+    const user = await User.findOne({ _id: userId }).select("_id doctors");
 
     if (!user) {
       return res.status(200).send({
         status: false,
-        message: 'Cannot fetch user right now',
+        message: "Cannot fetch user right now",
       });
     }
 
-    if (search === '') {
+    if (search === "") {
       return res.status(200).send({
         status: true,
-        message: 'Success',
+        message: "Success",
         data: [],
       });
     }
@@ -63,10 +60,10 @@ exports.getFilteredDoctors = async (req, res) => {
       },
       {
         $lookup: {
-          from: 'services',
-          localField: 'service',
-          foreignField: '_id',
-          as: 'service',
+          from: "services",
+          localField: "service",
+          foreignField: "_id",
+          as: "service",
         },
       },
       {
@@ -85,13 +82,13 @@ exports.getFilteredDoctors = async (req, res) => {
 
       return res.status(200).send({
         status: true,
-        message: 'Success',
+        message: "Success",
         data: filteredDoctors,
       });
     } else {
       return res.status(200).send({
         status: true,
-        message: 'Success',
+        message: "Success",
         data: doctors,
       });
     }
@@ -99,22 +96,21 @@ exports.getFilteredDoctors = async (req, res) => {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
 
 exports.getFilteredDoctorsForWeb = async (req, res) => {
   try {
-    console.log('req.body', req.body);
-    const { rating, distance, gender, search, serviceId, serviceType, userId } =
-      req.body;
+    console.log("req.body", req.body);
+    const { rating, distance, gender, search, serviceId, serviceType, userId } = req.body;
     const type = parseInt(req.body.type);
 
-    const priceSort = req.body.priceSort || 'low';
+    const priceSort = req.body.priceSort || "low";
 
     let genderQuery = {};
-    if (gender && gender !== 'both' && gender !== '') {
+    if (gender && gender !== "both" && gender !== "") {
       genderQuery = { gender: gender.toLowerCase() };
     }
 
@@ -143,19 +139,16 @@ exports.getFilteredDoctorsForWeb = async (req, res) => {
 
     // Add this before you call aggregate
     if (priceSort) {
-      if (priceSort.toLowerCase() === 'high') {
+      if (priceSort.toLowerCase() === "high") {
         sortQuery = { charge: -1 };
-      } else if (priceSort.toLowerCase() === 'low') {
+      } else if (priceSort.toLowerCase() === "low") {
         sortQuery = { charge: 1 };
       }
     }
 
-    if (search !== '') {
+    if (search !== "") {
       searchQuery = {
-        $or: [
-          { name: { $regex: search, $options: 'i' } },
-          { 'service.name': { $regex: search, $options: 'i' } },
-        ],
+        $or: [{ name: { $regex: search, $options: "i" } }, { "service.name": { $regex: search, $options: "i" } }],
       };
     }
 
@@ -164,7 +157,7 @@ exports.getFilteredDoctorsForWeb = async (req, res) => {
     let savedDoctors = [];
 
     if (userId) {
-      user = await User.findOne({ _id: userId }).select('_id doctors').lean();
+      user = await User.findOne({ _id: userId }).select("_id doctors").lean();
       if (user && Array.isArray(user.doctors)) {
         savedDoctors = user.doctors;
       }
@@ -183,10 +176,10 @@ exports.getFilteredDoctorsForWeb = async (req, res) => {
       },
       {
         $lookup: {
-          from: 'services',
-          localField: 'service',
-          foreignField: '_id',
-          as: 'service',
+          from: "services",
+          localField: "service",
+          foreignField: "_id",
+          as: "service",
         },
       },
       {
@@ -214,7 +207,7 @@ exports.getFilteredDoctorsForWeb = async (req, res) => {
 
       return res.status(200).send({
         status: true,
-        message: 'Success',
+        message: "Success",
         data: filteredDoctors,
       });
     } else {
@@ -222,7 +215,7 @@ exports.getFilteredDoctorsForWeb = async (req, res) => {
 
       return res.status(200).send({
         status: true,
-        message: 'Success',
+        message: "Success",
         data: favoriteDoctors,
       });
     }
@@ -230,14 +223,14 @@ exports.getFilteredDoctorsForWeb = async (req, res) => {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
 
 exports.getDoctorsWithSavedStatus = async (req, res) => {
   try {
-    if (!req.query.userId || req.query.userId === '') {
+    if (!req.query.userId || req.query.userId === "") {
       const doctors = await Doctor.find({ isDelete: false, isBlock: false });
       return res.status(200).send({ status: true, data: doctors });
     } else {
@@ -252,9 +245,7 @@ exports.getDoctorsWithSavedStatus = async (req, res) => {
 
       const updatedDoctors = doctors.map((doc) => ({
         ...doc.toObject(),
-        isSaved:
-          user?.doctors?.some((savedDocId) => savedDocId.equals(doc._id)) ||
-          false,
+        isSaved: user?.doctors?.some((savedDocId) => savedDocId.equals(doc._id)) || false,
       }));
 
       return res.status(200).send({ status: true, data: updatedDoctors });
@@ -263,34 +254,31 @@ exports.getDoctorsWithSavedStatus = async (req, res) => {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
 
 exports.getDoctorsServiceWise = async (req, res) => {
   try {
-    console.log('req.body', req.body);
+    console.log("req.body", req.body);
 
     const { userId } = req.body;
-    const search = req.query.search || '';
+    const search = req.query.search || "";
 
     if (!userId) {
       return res.status(200).json({
         status: false,
-        message: 'Oops ! Invalid details',
+        message: "Oops ! Invalid details",
       });
     }
 
-    const [services, user] = await Promise.all([
-      Service.find({ status: true, isDelete: false }).select('_id name'),
-      User.findOne({ _id: userId }).select('_id doctors'),
-    ]);
+    const [services, user] = await Promise.all([Service.find({ status: true, isDelete: false }).select("_id name"), User.findOne({ _id: userId }).select("_id doctors")]);
 
     if (!user) {
       return res.status(200).send({
         status: false,
-        message: 'Cannot fetch user right now',
+        message: "Cannot fetch user right now",
       });
     }
 
@@ -320,29 +308,26 @@ exports.getDoctorsServiceWise = async (req, res) => {
 
       const updatedDoctors = data.map((doc) => ({
         ...doc.toObject(),
-        isSaved: user?.doctors?.some((savedDocId) =>
-          savedDocId.equals(doc._id)
-        ),
+        isSaved: user?.doctors?.some((savedDocId) => savedDocId.equals(doc._id)),
       }));
 
       updatedDoctorsByService.push({
         serviceId: serviceId,
-        serviceName: services.find((service) => service._id.equals(serviceId))
-          .name,
+        serviceName: services.find((service) => service._id.equals(serviceId)).name,
         doctors: updatedDoctors,
       });
     });
 
     return res.status(200).send({
       status: true,
-      message: 'Success',
+      message: "Success",
       data: updatedDoctorsByService,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -350,21 +335,17 @@ exports.getDoctorsServiceWise = async (req, res) => {
 exports.getDoctorDetails = async (req, res) => {
   try {
     if (!req.query.doctorId || !req.query.userId) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'DoctorId is required' });
+      return res.status(200).send({ status: false, message: "DoctorId is required" });
     }
 
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
       isBlock: false,
-    }).populate('service');
+    }).populate("service");
 
     if (!doctor) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Doctor not found' });
+      return res.status(200).send({ status: false, message: "Doctor not found" });
     }
 
     const [patients, user] = await Promise.all([
@@ -377,19 +358,19 @@ exports.getDoctorDetails = async (req, res) => {
         },
         {
           $group: {
-            _id: '$user',
+            _id: "$user",
             count: { $sum: 1 },
           },
         },
       ]),
-      User.findById(req.query.userId).select('doctors'),
+      User.findById(req.query.userId).select("doctors"),
     ]);
 
     const isSaved = user && user.doctors.includes(doctor._id);
 
     return res.status(200).send({
       status: true,
-      message: 'Doctor found successfully',
+      message: "Doctor found successfully",
       data: doctor,
       patients: patients[0] ? patients[0].count : 0,
       isSaved,
@@ -398,7 +379,7 @@ exports.getDoctorDetails = async (req, res) => {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -413,7 +394,7 @@ exports.getDoctors = async (req, res) => {
         isBlock: false,
         service: { $in: serviceId },
       }),
-      User.findOne({ _id: userId }).select('_id doctors'),
+      User.findOne({ _id: userId }).select("_id doctors"),
     ]);
 
     const updatedDoctors = doctors.map((doc) => ({
@@ -426,14 +407,14 @@ exports.getDoctors = async (req, res) => {
 
     return res.status(200).send({
       status: true,
-      message: 'Data found',
+      message: "Data found",
       data: savedDoctor,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -442,20 +423,17 @@ exports.saveDoctor = async (req, res) => {
   try {
     const { userId, doctorId } = req.query;
 
-    const [user, doctor] = await Promise.all([
-      User.findOne({ _id: userId, isDelete: false, isBlock: false }),
-      Doctor.findOne({ _id: doctorId, isDelete: false, isBlock: false }),
-    ]);
+    const [user, doctor] = await Promise.all([User.findOne({ _id: userId, isDelete: false, isBlock: false }), Doctor.findOne({ _id: doctorId, isDelete: false, isBlock: false })]);
     if (!user) {
       return res.status(200).json({
         status: false,
-        message: 'User not found',
+        message: "User not found",
       });
     }
     if (!doctor) {
       return res.status(200).json({
         status: false,
-        message: 'Doctor not found',
+        message: "Doctor not found",
       });
     }
 
@@ -464,21 +442,21 @@ exports.saveDoctor = async (req, res) => {
       await user.save();
       return res.status(200).json({
         status: true,
-        message: 'Doctor removed successfully',
+        message: "Doctor removed successfully",
       });
     } else {
       user.doctors.push(doctor._id);
       await user.save();
       return res.status(200).json({
         status: true,
-        message: 'Doctor saved successfully',
+        message: "Doctor saved successfully",
       });
     }
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -488,7 +466,7 @@ exports.searchDoctors = async (req, res) => {
     const search = req.query.search.trim();
 
     const doctors = await Doctor.find({
-      name: { $regex: search, $options: 'i' },
+      name: { $regex: search, $options: "i" },
       isDelete: false,
       isBlock: false,
     });
@@ -497,7 +475,7 @@ exports.searchDoctors = async (req, res) => {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -506,29 +484,28 @@ exports.allSavedDoctors = async (req, res) => {
   try {
     const { userId } = req.query;
     const user = await User.findOne({ _id: userId }).populate({
-      path: 'doctors',
+      path: "doctors",
       match: { isDelete: false, isBlock: false },
-      select:
-        'name image designation degree rating clinicName isDelete isBlock service schedule createdAt',
+      select: "name image designation degree rating clinicName isDelete isBlock service schedule createdAt",
     });
 
     if (!user) {
       return res.status(200).json({
         status: false,
-        message: 'User not found',
+        message: "User not found",
       });
     }
 
     return res.status(200).send({
       status: true,
-      message: 'success!!',
+      message: "success!!",
       data: user.doctors,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };
@@ -537,7 +514,7 @@ exports.allSavedDoctors = async (req, res) => {
 exports.serviceWiseDoctor = async (req, res) => {
   try {
     const [services, doctors] = await Promise.all([
-      Service.find({ status: true, isDelete: false }).select('_id name'),
+      Service.find({ status: true, isDelete: false }).select("_id name"),
       Doctor.find({ isBlock: false, isDelete: false }).sort({ charge: 1 }), // You can keep or remove this depending on priority
     ]);
 
@@ -567,22 +544,21 @@ exports.serviceWiseDoctor = async (req, res) => {
       }));
 
       updatedDoctorsByService.push({
-        serviceName: services.find((service) => service._id.equals(serviceId))
-          .name,
+        serviceName: services.find((service) => service._id.equals(serviceId)).name,
         doctors: updatedDoctors,
       });
     });
 
     return res.status(200).send({
       status: true,
-      message: 'Success',
+      message: "Success",
       data: updatedDoctorsByService,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error',
+      error: error.message || "Internal Server Error",
     });
   }
 };

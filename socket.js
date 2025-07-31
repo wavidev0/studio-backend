@@ -46,8 +46,7 @@ io.on("connection", async (socket) => {
 
     if (chatTopic && data?.messageType == 1) {
       chat = new Chat();
-      chat.date = new Date().toLocaleString("en-US", {
-        timeZone: "Asia/Kolkata",
+      chat.date = new Date().toLocaleString("en-US", {   timeZone: "Asia/Kolkata",
       });
       chat.doctor = chatTopic?.doctor;
       chat.user = chatTopic?.user;
@@ -62,7 +61,6 @@ io.on("connection", async (socket) => {
       await chatTopic.save();
 
       let receiver = {};
-
       let sender = {};
 
       if (data.role === "doctor") {
@@ -74,6 +72,7 @@ io.on("connection", async (socket) => {
       }
 
       console.log("data.role", data.role);
+
       if (!receiver?.isBlock) {
         const payload = {
           token: receiver?.fcmToken,
@@ -895,7 +894,7 @@ io.on("connection", async (socket) => {
           sockets?.length ? io.socketsLeave(doctor?.callId) : console.log("sockets not able to leave in disconnect");
 
           const doctorUpdate = await Doctor.findOneAndUpdate({ _id: Id }, { $set: { isOnline: false, isBusy: false, callId: "" } }, { new: true });
-          console.log("doctorUpdate in disconnect: ", doctorUpdate.isOnline, doctorUpdate.isBusy, doctorUpdate.callId);
+          console.log("doctorUpdate in disconnect: ", doctorUpdate?.isOnline, doctorUpdate?.isBusy, doctorUpdate?.callId);
 
           if (doctor.callId !== "") {
             const callId = new mongoose.Types.ObjectId(doctor.callId);

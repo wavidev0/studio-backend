@@ -65,7 +65,7 @@ exports.uploadvideo = async (req, res, next) => {
     video.uniqueId = uniqueVideoId;
     await video.save();
 
-    res.status(200).json({ status: true, message: "MedClips has been uploaded.", data: video });
+    res.status(200).json({ status: true, message: "Video Uploaded Successfully.", data: video });
 
     const users = await User.find({ fcmToken: { $ne: null } }).distinct("_id");
     console.log("users: ", users.length);
@@ -278,7 +278,7 @@ exports.deleteVideo = async (req, res) => {
       return res.status(200).json({ status: false, message: "Video does not found for that doctor." });
     }
 
-    res.status(200).json({ status: true, message: "Videos have been deleted." });
+    res.status(200).json({ status: true, message: "Videos Deleted Successfully." });
 
     const videoImage = video?.videoImage?.split("storage");
     if (videoImage) {

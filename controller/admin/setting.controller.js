@@ -57,9 +57,6 @@ exports.update = async (req, res) => {
     setting.durationOfvideo = req.body.durationOfvideo
       ? Number(req.body.durationOfvideo)
       : setting.durationOfvideo;
-
-    setting.geminiKey = req.body.geminiKey || setting.geminiKey;
-
     setting.firebaseKey = req.body.firebaseKey
       ? JSON.parse(req.body.firebaseKey.trim())
       : setting.firebaseKey;

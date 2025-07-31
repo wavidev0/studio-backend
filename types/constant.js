@@ -62,7 +62,6 @@ exports.PAYMENT_GATEWAY = {
   razorPay: 1,
   stripe: 2,
   flutter: 3,
- 
 };
 
 exports.CANCEL_BY = {
@@ -82,22 +81,23 @@ exports.DISCOUNT_TYPE = {
 };
 
 exports.DOCTOR_PAYMENT_REQUEST_TYPE = {
-  pending:1,
-  accepted:2,
-  declined:3
-}
+  pending: 1,
+  accepted: 2,
+  declined: 3,
+};
 
-exports.WALLET_HISTORY_TYPE ={
-  deposit:1,
-  withdraw:2
-}
+exports.WALLET_HISTORY_TYPE = {
+  deposit: 1,
+  withdraw: 2,
+  appointment_cancel: 3,
+};
 
 exports.MESSAGE_TYPE = {
   MESSAGE: "1",
   IMAGE: "2",
   VIDEO: "3",
   AUDIO: "4",
-  VIDEOCALL:"5"
+  VIDEOCALL: "5",
 };
 
 exports.CALL_TYPE = {

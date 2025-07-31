@@ -35,8 +35,6 @@ const settingSchema = new mongoose.Schema(
 
     durationOfvideo: { type: Number, default: 0 }, //always be in seconds
 
-    geminiKey: { type: String, default: '' },
-
     companyEmail: { type: String, default: 'Enter Your Company Email' },
     companyContact: { type: String, default: '+918859239955' },
     resendApiKey: { type: String, default: '' },

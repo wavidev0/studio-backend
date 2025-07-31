@@ -1,11 +1,5 @@
 const mongoose = require("mongoose");
-const {
-  CANCEL_BY,
-  PAYMENT_STATUS,
-  PAYMENT_GATEWAY,
-  APPOINTMENT_STATUS,
-  APPOINTMENT_TYPE,
-} = require("../types/constant");
+const { CANCEL_BY, PAYMENT_STATUS, PAYMENT_GATEWAY, APPOINTMENT_STATUS, APPOINTMENT_TYPE } = require("../types/constant");
 
 const appointmentSchema = new mongoose.Schema(
   {
@@ -76,11 +70,11 @@ const appointmentSchema = new mongoose.Schema(
       date: String,
     },
 
-    checkInTime: String,
-    checkOutTime: String,
+    checkInTime: { type: String, default: "" },
+    checkOutTime: { type: String, default: "" },
 
     details: String,
-    image: String
+    image: String,
   },
   {
     timestamps: true,

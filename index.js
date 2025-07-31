@@ -11,12 +11,10 @@ const cron = require("node-cron");
 app.use(express.json());
 app.use(cors());
 app.use(logger("dev"));
-require("./middleware/mongodb");
 
 const fs = require("fs");
 
 const Setting = require("./models/setting.model");
-const settingJson = require("./setting");
 
 //Declare global variable
 global.settingJSON = {};
@@ -27,9 +25,9 @@ async function initializeSettings() {
     const setting = await Setting.findOne().sort({ createdAt: -1 });
     if (setting) {
       console.log("In setting initialize Settings");
-      global.settingJSON = setting;
+      global.settingJSON = setting.toObject();
     } else {
-      global.settingJSON = settingJson;
+      global.settingJSON = require("./setting");
     }
   } catch (error) {
     console.error("Failed to initialize settings:", error);
@@ -47,22 +45,34 @@ global.updateSettingFile = (settingData) => {
   console.log("Settings file updated.");
 };
 
-const indexRoute = require("./route/index");
-app.use(indexRoute);
+async function startServer() {
+  try {
+    // Connect to MongoDB
+    require("./middleware/mongodb");
 
-//socket io
-const http = require("http");
-const server = http.createServer(app);
-global.io = require("socket.io")(server);
+    await initializeSettings(); // <-- wait until settings are loaded
 
-//socket.js
-require("./socket");
+    // Load routes
+    const indexRoute = require("./route/index");
+    app.use(indexRoute);
 
-app.use("/storage", express.static(path.join(__dirname, "storage")));
+    // Setup socket
+    const http = require("http");
+    const server = http.createServer(app);
+    global.io = require("socket.io")(server);
+    require("./socket");
 
-server.listen(port, () => {
-  console.log(`magic happen on ${port}`);
-});
+    app.use("/storage", express.static(path.join(__dirname, "storage")));
+
+    server.listen(port, () => {
+      console.log(`magic happen on ${port}`);
+    });
+  } catch (err) {
+    console.error("Failed to start server:", err);
+  }
+}
+
+startServer();
 
 const Doctor = require("./models/doctor.model");
 const User = require("./models/user.model");
