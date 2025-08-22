@@ -380,6 +380,8 @@ exports.confirmAppointment = async (req, res) => {
       });
     }
 
+    res.status(200).send({ status: true, message: "Patient successfully check In" });
+
     appointment.status = 2;
     appointment.checkInTime = moment().format("hh:mm A");
 
@@ -401,8 +403,24 @@ exports.confirmAppointment = async (req, res) => {
       }
     }
 
+    if (user && user.webFcmToken !== null) {
+      try {
+        const payload = {
+          token: user.webFcmToken,
+          notification: {
+            body: `Your appointment is Starting soon by doctor with appointmentId ${appointment.appointmentId}.`,
+            title: "Appointment time is starting",
+          },
+        };
+
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
+
     await appointment.save();
-    return res.status(200).send({ status: true, message: "Patient successfully check In " });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -448,6 +466,8 @@ exports.completeAppointment = async (req, res) => {
 
     await Promise.all([appointment.save(), doctor.save(), doctorWallet.save(), UString.findOneAndDelete({ appointment: appointment._id })]);
 
+    res.status(200).send({ status: true, message: "Patient successfully check out" });
+
     const payload = {
       token: user.fcmToken,
       notification: {
@@ -466,7 +486,22 @@ exports.completeAppointment = async (req, res) => {
       }
     }
 
-    return res.status(200).send({ status: true, message: "Patient successfully check out" });
+    if (user && user.webFcmToken !== null) {
+      try {
+        const payload = {
+          token: user.webFcmToken,
+          notification: {
+            body: `Your appointment is completed by doctor with appointmentId ${appointment.appointmentId}.`,
+            title: "Appointment completed",
+          },
+        };
+
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully webFcmToken sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -514,7 +549,15 @@ exports.cancelAppointment = async (req, res) => {
     appointment.cancel.reason = req.query.reason;
     userWallet.amount += appointment.amount;
 
-    const [walletHistory, uString] = await Promise.all([WalletHistory.findOneAndDelete({ appointment: appointment._id }), UString.findOneAndDelete({ appointment: appointment._id })]);
+    await Promise.all([WalletHistory.findOneAndDelete({ appointment: appointment._id }), UString.findOneAndDelete({ appointment: appointment._id })]);
+
+    await Promise.all([appointment.save(), userWallet.save(), UString.findOneAndDelete({ appointment: appointment._id })]);
+
+    res.status(200).send({
+      status: true,
+      message: "Appointment cancel successfully",
+      data: appointment,
+    });
 
     const payload = {
       token: user.fcmToken,
@@ -524,7 +567,6 @@ exports.cancelAppointment = async (req, res) => {
       },
     };
 
-    console.log("payload", payload);
     const notification = new Notification({
       user: user._id,
       title: "Appointment cancelled",
@@ -532,6 +574,8 @@ exports.cancelAppointment = async (req, res) => {
       notificationType: 1,
       date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
     });
+
+    await notification.save();
 
     const adminPromise = await admin;
     if (user && user.fcmToken !== null) {
@@ -542,12 +586,23 @@ exports.cancelAppointment = async (req, res) => {
         console.log("Error sending message:", error);
       }
     }
-    await Promise.all([appointment.save(), userWallet.save(), UString.findOneAndDelete({ appointment: appointment._id }), notification.save()]);
-    return res.status(200).send({
-      status: true,
-      message: "Appointment cancel successfully",
-      data: appointment,
-    });
+
+    if (user && user.webFcmToken !== null) {
+      try {
+        const payload = {
+          token: user.webFcmToken,
+          notification: {
+            body: `Your appointment has been cancelled by admin with appointmentId ${appointment.appointmentId}.`,
+            title: "Appointment cancelled",
+          },
+        };
+
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully webFcmToken sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
   } catch (error) {
     console.log(error);
     return res.status(500).send({

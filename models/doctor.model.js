@@ -21,6 +21,8 @@ const doctorSchema = new mongoose.Schema(
 
     isBlock: { type: Boolean, default: false },
     fcmToken: { type: String, default: "" },
+    webFcmToken: { type: String, default: null },
+
     isDelete: { type: Boolean, default: false },
 
     bookingCount: { type: Number, default: 0 },

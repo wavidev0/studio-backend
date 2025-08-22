@@ -43,7 +43,7 @@ exports.checkDoctorRequestStatus = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    const { email, password, fcmToken, latitude, longitude } = req.body;
+    const { email, password, fcmToken, webFcmToken, latitude, longitude } = req.body;
 
     if (!email || !password) {
       return res.status(200).json({ status: false, message: "Oops Invalid Details" });
@@ -73,6 +73,7 @@ exports.login = async (req, res) => {
       }
 
       doctor.fcmToken = fcmToken || doctor.fcmToken;
+      doctor.webFcmToken = webFcmToken || doctor.fcmToken;
       doctor.latitude = latitude || doctor.latitude;
       doctor.longitude = longitude || doctor.longitude;
       await doctor.save();
@@ -314,6 +315,8 @@ exports.updateProfile = async (req, res) => {
     doctor.image = req.file ? process.env.baseURL + req.file.path : doctor.image;
     doctor.latitude = req.body.latitude || doctor.latitude;
     doctor.longitude = req.body.longitude || doctor.longitude;
+    doctor.webFcmToken = req.body.webFcmToken || doctor.webFcmToken;
+    doctor.fcmToken = req.body.fcmToken || doctor.fcmToken;
 
     await doctor.save();
 

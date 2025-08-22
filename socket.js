@@ -1,10 +1,11 @@
 const { generateId } = require("./middleware/generateId");
 const admin = require("./firebase");
-//moment
+
 const moment = require("moment");
-const Doctor = require("./models/doctor.model"); //import doctor
-//mongoose
+
 const mongoose = require("mongoose");
+
+const Doctor = require("./models/doctor.model");
 const ChatTopic = require("./models/chatTopic.model");
 const CallHistory = require("./models/callHistory.model");
 const Chat = require("./models/chat.model");
@@ -17,8 +18,6 @@ io.on("connection", async (socket) => {
   console.log("socket.handshake.query", socket.handshake.query);
 
   const { globalRoom } = socket.handshake.query;
-  console.log("globalRoom", globalRoom);
-
   const id = globalRoom && globalRoom.split(":")[1];
   console.log("socket connected with userId:   ", id);
 
@@ -46,8 +45,7 @@ io.on("connection", async (socket) => {
 
     if (chatTopic && data?.messageType == 1) {
       chat = new Chat();
-      chat.date = new Date().toLocaleString("en-US", {   timeZone: "Asia/Kolkata",
-      });
+      chat.date = new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
       chat.doctor = chatTopic?.doctor;
       chat.user = chatTopic?.user;
       chat.messageType = 1;
@@ -100,6 +98,28 @@ io.on("connection", async (socket) => {
             console.log("Successfully sent message:", response);
           } catch (error) {
             console.log("Error sending message:", error);
+          }
+        }
+
+        if (receiver.webFcmToken !== null) {
+          const webPayload = {
+            token: receiver.webFcmToken,
+            notification: {
+              title: sender?.name,
+              body: `${sender?.name} sent a message: ${data?.message}`,
+              image: sender.image,
+            },
+            data: {
+              senderId: sender._id.toString(),
+              chatTopicId: chatTopic._id.toString(),
+            },
+          };
+
+          try {
+            const webResponse = await adminPromise.messaging().send(webPayload);
+            console.log("Successfully sent web message:", webResponse);
+          } catch (error) {
+            console.error("Error sending web message:", error);
           }
         }
       }
@@ -896,7 +916,7 @@ io.on("connection", async (socket) => {
           const doctorUpdate = await Doctor.findOneAndUpdate({ _id: Id }, { $set: { isOnline: false, isBusy: false, callId: "" } }, { new: true });
           console.log("doctorUpdate in disconnect: ", doctorUpdate?.isOnline, doctorUpdate?.isBusy, doctorUpdate?.callId);
 
-          if (doctor.callId !== "") {
+          if (doctor?.callId !== "") {
             const callId = new mongoose.Types.ObjectId(doctor.callId);
             console.log("callId in disconnect:   ", callId);
 

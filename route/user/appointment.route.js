@@ -37,4 +37,6 @@ route.get("/getUserAppointment", checkAccess(), appointmentController.getParticu
 
 route.get("/getAppointmentCountsByStatus", checkAccess(), appointmentController.getAppointmentCountsByStatus);
 
+route.post("/createStripeAppointment", checkAccess(), appointmentController.createStripeAppointment);
+
 module.exports = route;

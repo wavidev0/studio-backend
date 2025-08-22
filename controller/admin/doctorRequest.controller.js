@@ -1,5 +1,5 @@
-const Request = require('../../models/doctorRequest.model');
-const Doctor = require('../../models/doctor.model');
+const Request = require("../../models/doctorRequest.model");
+const Doctor = require("../../models/doctor.model");
 
 exports.getAll = async (req, res) => {
   try {
@@ -9,20 +9,19 @@ exports.getAll = async (req, res) => {
 
     const type = parseInt(req.query.type);
     if (!type) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Type is requires' });
+      return res.status(200).send({ status: false, message: "Type is requires" });
     }
+
     const aggregationPipeline = [
       {
         $match: { status: type },
       },
       {
         $lookup: {
-          from: 'services',
-          localField: 'service',
-          foreignField: '_id',
-          as: 'Services',
+          from: "services",
+          localField: "service",
+          foreignField: "_id",
+          as: "Services",
         },
       },
       {
@@ -36,14 +35,11 @@ exports.getAll = async (req, res) => {
       },
     ];
 
-    const [total, result] = await Promise.all([
-      Request.countDocuments({ status: type }),
-      Request.aggregate(aggregationPipeline),
-    ]);
+    const [total, result] = await Promise.all([Request.countDocuments({ status: type }), Request.aggregate(aggregationPipeline)]);
 
     return res.status(200).json({
       status: true,
-      message: 'Services found',
+      message: "Services found",
       total: total ? total : 0,
       data: result,
     });
@@ -51,7 +47,7 @@ exports.getAll = async (req, res) => {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error!!',
+      error: error.message || "Internal Server Error!!",
     });
   }
 };
@@ -59,33 +55,30 @@ exports.getAll = async (req, res) => {
 exports.acceptRequest = async (req, res) => {
   try {
     if (!req.query.requestId) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Request id is required' });
+      return res.status(200).send({ status: false, message: "Request id is required" });
     }
 
     const request = await Request.findById(req.query.requestId);
     if (!request) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Request not found' });
+      return res.status(200).send({ status: false, message: "Request not found" });
     }
 
     if (request.status == 2) {
       return res.status(200).send({
         status: false,
-        message: 'Request is already accepted by admin',
+        message: "Request is already accepted by admin",
       });
     }
 
     if (request.status == 3) {
       return res.status(200).send({
         status: false,
-        message: 'Request is already rejected by admin',
+        message: "Request is already rejected by admin",
       });
     }
 
     const setting = global.settingJSON;
+
     const doctor = new Doctor({
       countryCode: request.countryCode,
       name: request.name,
@@ -111,41 +104,40 @@ exports.acceptRequest = async (req, res) => {
       experienceDetails: request.experienceDetails,
       expertise: request.expertise,
       image: request.image,
+      latitude: request?.latitude,
+      longitude: request?.longitude,
       commission: setting.commissionPercent || 10,
-
       uniqueId: Math.floor(Math.random() * 1000000 + 999999),
     });
 
     const defaultTime = {
-      startTime: '09:00 AM',
-      endTime: '09:00 PM',
-      breakStartTime: '01:30 PM ',
-      breakEndTime: '02:45 PM ',
+      startTime: "09:00 AM",
+      endTime: "09:00 PM",
+      breakStartTime: "01:30 PM ",
+      breakEndTime: "02:45 PM ",
       time: 30,
     };
 
     doctor.schedule = [
-      { day: 'Monday', ...defaultTime },
-      { day: 'Tuesday', ...defaultTime },
-      { day: 'Wednesday', ...defaultTime },
-      { day: 'Thursday', ...defaultTime },
-      { day: 'Friday', ...defaultTime },
-      { day: 'Saturday', ...defaultTime },
-      { day: 'Sunday', ...defaultTime },
+      { day: "Monday", ...defaultTime },
+      { day: "Tuesday", ...defaultTime },
+      { day: "Wednesday", ...defaultTime },
+      { day: "Thursday", ...defaultTime },
+      { day: "Friday", ...defaultTime },
+      { day: "Saturday", ...defaultTime },
+      { day: "Sunday", ...defaultTime },
     ];
 
     request.status = 2;
 
     await Promise.all([doctor.save(), request.save()]);
 
-    return res
-      .status(200)
-      .send({ status: true, message: 'Doctor added successfully', doctor });
+    return res.status(200).send({ status: true, message: "Doctor added successfully", doctor });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error!!',
+      error: error.message || "Internal Server Error!!",
     });
   }
 };
@@ -153,30 +145,24 @@ exports.acceptRequest = async (req, res) => {
 exports.rejectRequest = async (req, res) => {
   try {
     if (!req.query.requestId) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Request id is required' });
+      return res.status(200).send({ status: false, message: "Request id is required" });
     }
-    const request = await Request.findById(req.query.requestId).populate(
-      'service'
-    );
+    const request = await Request.findById(req.query.requestId).populate("service");
     if (!request) {
-      return res
-        .status(200)
-        .send({ status: false, message: 'Request not found' });
+      return res.status(200).send({ status: false, message: "Request not found" });
     }
 
     if (request.status == 2) {
       return res.status(200).send({
         status: false,
-        message: 'Request is already accepted by admin',
+        message: "Request is already accepted by admin",
       });
     }
 
     if (request.status == 3) {
       return res.status(200).send({
         status: false,
-        message: 'Request is already rejected by admin',
+        message: "Request is already rejected by admin",
       });
     }
 
@@ -184,14 +170,14 @@ exports.rejectRequest = async (req, res) => {
     await request.save();
     return res.status(200).send({
       status: true,
-      message: 'Request rejected successfully ',
+      message: "Request rejected successfully ",
       request,
     });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
       status: false,
-      error: error.message || 'Internal Server Error!!',
+      error: error.message || "Internal Server Error!!",
     });
   }
 };

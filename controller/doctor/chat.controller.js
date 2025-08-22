@@ -83,24 +83,6 @@ exports.createChat = async (req, res) => {
       message: "Success",
       data: chat,
     });
-
-    if (!receiver.isBlock) {
-      const payload = {
-        to: sender.fcmToken,
-        notification: {
-          body: `${sender.name} sent a message: ${chat.message}`,
-          image: sender.image,
-        },
-      };
-
-      await fcm.send(payload, function (err, response) {
-        if (err) {
-          console.log("Something has gone wrong: ", err);
-        } else {
-          console.log("Successfully sent with response: ", response);
-        }
-      });
-    }
   } catch (error) {
     if (req.file) deleteFile(req.file);
     console.log(error);
@@ -239,18 +221,36 @@ exports.createChatDoctor = async (req, res) => {
     });
 
     if (!doctor.isBlock) {
-      const payload = {
-        token: user.fcmToken,
-        notification: {
-          body: req.body.message,
-          title: req.body.title,
-          image: req.file ? process.env.baseURL + req.file.path : "",
-        },
-      };
-
       const adminPromise = await admin;
       if (user && user.fcmToken !== null) {
         try {
+          const payload = {
+            token: user.fcmToken,
+            notification: {
+              body: req.body.message,
+              title: req.body.title,
+              image: req.file ? process.env.baseURL + req.file.path : "",
+            },
+          };
+
+          const response = await adminPromise.messaging().send(payload);
+          console.log("Successfully sent message:", response);
+        } catch (error) {
+          console.log("Error sending message:", error);
+        }
+      }
+
+      if (user && user.webFcmToken !== null) {
+        try {
+          const payload = {
+            token: user.webFcmToken,
+            notification: {
+              body: req.body.message,
+              title: req.body.title,
+              image: req.file ? process.env.baseURL + req.file.path : "",
+            },
+          };
+
           const response = await adminPromise.messaging().send(payload);
           console.log("Successfully sent message:", response);
         } catch (error) {

@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const app = express();
-const port = process.env.PORT || 5047;
+const port = process.env.PORT;
 const moment = require("moment");
 var logger = require("morgan");
 const path = require("path");
@@ -47,16 +47,13 @@ global.updateSettingFile = (settingData) => {
 
 async function startServer() {
   try {
-    // Connect to MongoDB
     require("./middleware/mongodb");
 
-    await initializeSettings(); // <-- wait until settings are loaded
+    await initializeSettings();
 
-    // Load routes
     const indexRoute = require("./route/index");
     app.use(indexRoute);
 
-    // Setup socket
     const http = require("http");
     const server = http.createServer(app);
     global.io = require("socket.io")(server);
@@ -75,6 +72,7 @@ async function startServer() {
 startServer();
 
 const Doctor = require("./models/doctor.model");
+const Attendance = require("./models/attendance.model");
 const User = require("./models/user.model");
 const Appointment = require("./models/appointment.model");
 const CallHistory = require("./models/callHistory.model");
@@ -91,7 +89,6 @@ const UserWallet = require("./models/userWallet.model");
 const UserWalletHistory = require("./models/userWalletHistory.model");
 const VideoComment = require("./models/videoComment.model");
 const WatchHistory = require("./models/watchHistory.model");
-const Attendance = require("./models/attendance.model");
 const DoctorBusy = require("./models/doctorBusy.model");
 const Holiday = require("./models/doctorHoliday.model");
 const DoctorWalletHistory = require("./models/doctorWalletHistory.model");
@@ -148,11 +145,6 @@ async function updateAttendance(doctorId, action) {
     await doctor.save();
 
     savedAttendance = await attendanceRecord.save();
-
-    console.log(
-      `Absent
-       marked successfully for ${doctor.name}`
-    );
   } catch (error) {
     console.log("error", error);
   }
@@ -163,15 +155,17 @@ cron.schedule("50 23 * * *", async () => {
   try {
     const allDoctors = await Doctor.find({ isDelete: false });
 
-    // Iterate through each expertId and call the API with action 'absent'
     for (const doctor of allDoctors) {
-      const doctorId = doctor._id;
-
-      // Call the API for each expert with action 'absent'
-      await updateAttendance(doctorId, 2);
+      await updateAttendance(doctor._id, 2);
     }
 
-    const doctor = await Doctor.updateMany({ isAttend: false });
+    const result = await Doctor.updateMany({ isAttend: false });
+
+    if (result.matchedCount === 0) {
+      console.warn("No doctors needed attendance update.");
+    } else {
+      console.log(`${result.modifiedCount} doctors updated successfully.`);
+    }
 
     console.log("Cron job executed successfully.");
   } catch (error) {

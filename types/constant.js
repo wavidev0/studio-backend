@@ -56,6 +56,7 @@ exports.LOGIN_TYPE = {
   EMAIL_PASSWORD: 1,
   GOOGLE: 2,
   MOBILE: 3, // OTP LOGIN
+  APPLE: 4,
 };
 
 exports.PAYMENT_GATEWAY = {

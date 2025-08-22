@@ -11,6 +11,7 @@ const SubPatient = require("../../models/subPatient.model");
 const WalletHistory = require("../../models/userWalletHistory.model");
 const UString = require("../../models/uniqueString.model");
 const Notification = require("../../models/notification.model");
+
 const admin = require("../../firebase");
 const mongoose = require("mongoose");
 const moment = require("moment");
@@ -129,7 +130,7 @@ exports.checkDates = async (req, res) => {
 
 exports.bookAppointment = async (req, res) => {
   try {
-    const { serviceId, userId, doctorId, date, time, amount, withoutTax, duration, type, patient, details } = req.body;
+    const { paymentType, serviceId, userId, doctorId, date, time, amount, withoutTax, duration, type, patient, details } = req.body;
 
     if (
       !serviceId ||
@@ -141,10 +142,12 @@ exports.bookAppointment = async (req, res) => {
       !withoutTax ||
       // !duration ||
       !type ||
+      !paymentType ||
       !patient
     ) {
       return res.status(200).send({ status: false, message: "Invalid Details!!" });
     }
+
     const today = moment().format("YYYY-MM-DD");
 
     const [user, doctor, service, wallet] = await Promise.all([
@@ -157,21 +160,25 @@ exports.bookAppointment = async (req, res) => {
     if (!user) {
       return res.status(200).send({ status: false, message: "User not found" });
     }
+
     if (user.isBlock) {
       return res.status(200).send({
         status: false,
         message: "User is blocked. Please contact admin",
       });
     }
-    if (!wallet) {
-      return res.status(200).send({ status: false, message: "User wallet data not found" });
-    }
 
-    if (wallet.amount < amount) {
-      return res.status(200).send({
-        status: false,
-        message: "Insufficient fund to book this appointment",
-      });
+    if (paymentType.trim().toLowerCase() === "wallet") {
+      if (!wallet) {
+        return res.status(200).send({ status: false, message: "User wallet data not found" });
+      }
+
+      if (wallet.amount < amount) {
+        return res.status(200).send({
+          status: false,
+          message: "Insufficient fund to book this appointment",
+        });
+      }
     }
 
     if (!doctor || doctor.isBlock) {
@@ -248,14 +255,12 @@ exports.bookAppointment = async (req, res) => {
 
     const appointmentStartTime = moment(time, "hh:mm A");
 
-    const isWithinDoctorHours = appointmentStartTime.isAfter(doctorOpenTime) && appointmentStartTime.isBefore(doctorCloseTime);
-
-    const isDuringBreak = appointmentStartTime.isAfter(breakStartTime) && appointmentStartTime.isBefore(breakEndTime);
+    const isWithinDoctorHours = appointmentStartTime.isSameOrAfter(doctorOpenTime) && appointmentStartTime.isSameOrBefore(doctorCloseTime);
+    const isDuringBreak = appointmentStartTime.isSameOrAfter(breakStartTime) && appointmentStartTime.isBefore(breakEndTime);
 
     if (!isWithinDoctorHours || isDuringBreak) {
       return res.status(200).send({
         status: false,
-
         message: "Selected time slot is outside the doctor's working hours or during a break",
       });
     }
@@ -293,6 +298,7 @@ exports.bookAppointment = async (req, res) => {
     const todayDate = moment().format("YYYY-MM-DD");
     let coupon;
     let discountAmount;
+
     if (req.body.coupon) {
       coupon = await Coupon.findOne({
         type: 2,
@@ -402,14 +408,16 @@ exports.bookAppointment = async (req, res) => {
           },
         }
       ),
-      Wallet.updateOne(
-        { user: userId },
-        {
-          $inc: {
-            amount: -amount,
-          },
-        }
-      ),
+      paymentType.trim().toLowerCase() === "wallet"
+        ? Wallet.updateOne(
+            { user: userId },
+            {
+              $inc: {
+                amount: -amount,
+              },
+            }
+          )
+        : Promise.resolve(),
       Notification.create({
         user: user._id,
         type: 1,
@@ -456,9 +464,9 @@ exports.bookAppointment = async (req, res) => {
     };
 
     const walletHistory = new WalletHistory();
-    //walletHistory.amount = amount;
     walletHistory.amount = totalAmount;
     walletHistory.type = 2;
+    walletHistory.paymentType = paymentType;
     walletHistory.appointment = appointment._id;
     walletHistory.date = moment().format("YYYY-MM-DD");
     walletHistory.user = user._id;
@@ -479,6 +487,23 @@ exports.bookAppointment = async (req, res) => {
       }
     }
 
+    if (user && user.webFcmToken !== null) {
+      try {
+        const userPayload = {
+          token: user.webFcmToken,
+          notification: {
+            body: userNotification.message,
+            title: userNotification.title,
+          },
+        };
+
+        const response = await adminPromise.messaging().send(userPayload);
+        console.log("Successfully webFcmToken sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
+
     if (doctor && doctor.fcmToken !== null) {
       try {
         const response = await adminPromise.messaging().send(doctorPayload);
@@ -487,6 +512,24 @@ exports.bookAppointment = async (req, res) => {
         console.log("Error sending message:", error);
       }
     }
+
+    if (doctor && doctor.webFcmToken !== null) {
+      try {
+        const doctorPayload = {
+          token: doctor.webFcmToken,
+          notification: {
+            body: doctorNotification.message,
+            title: doctorNotification.title,
+          },
+        };
+
+        const response = await adminPromise.messaging().send(doctorPayload);
+        console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
+
     await Promise.all([walletHistory.save(), uniqueString.save()]);
 
     return res.status(200).send({
@@ -597,10 +640,28 @@ exports.cancelAppointment = async (req, res) => {
 
     const adminPromise = await admin;
     const userTokens = [];
+
     if (user && user.fcmToken !== null) {
       try {
         const response = await adminPromise.messaging().send(payload);
         console.log("Successfully sent message:", response);
+      } catch (error) {
+        console.log("Error sending message:", error);
+      }
+    }
+
+    if (user && user.webFcmToken !== null) {
+      try {
+        const payload = {
+          token: user.webFcmToken,
+          notification: {
+            body: `Your appointment has been cancelled successfully with appointmentId ${appointment.appointmentId}.`,
+            title: "Appointment Cancelled",
+          },
+        };
+
+        const response = await adminPromise.messaging().send(payload);
+        console.log("Successfully webFcmToken sent message:", response);
       } catch (error) {
         console.log("Error sending message:", error);
       }
@@ -960,6 +1021,7 @@ exports.getParticularUser = async (req, res) => {
             degree: 1,
             email: 1,
             mobile: 1,
+            isDelete: 1,
           },
           paymentStatus: 1,
           appointmentId: 1,
@@ -997,7 +1059,7 @@ exports.getAppointmentCountsByStatus = async (req, res) => {
     const { userId, startDate, endDate } = req.query;
 
     if (!userId || !startDate || !endDate) {
-      return res.status(400).json({
+      return res.status(200).json({
         status: false,
         message: "userId, startDate, and endDate are required.",
       });
@@ -1062,6 +1124,75 @@ exports.getAppointmentCountsByStatus = async (req, res) => {
       status: false,
       message: error.message || "Internal Server Error",
     });
+  }
+};
+
+exports.createStripeAppointment = async (req, res) => {
+  try {
+    const { billing_details, payment_method_id, amount } = req.body;
+
+    if (!billing_details || !payment_method_id) {
+      return res.status(200).json({ status: false, message: "Invalid billing or payment details provided." });
+    }
+
+    const stripeSecret = global.settingJSON.stripeSecretKey;
+    const stripe = require("stripe")(stripeSecret);
+
+    console.log("Stripe secret key:", stripeSecret);
+    console.log("Received payment_method_id:", payment_method_id);
+
+    const customer = await stripe.customers.create({
+      email: billing_details.email,
+      name: billing_details.name,
+      description: billing_details?.name || "No description provided",
+      address: billing_details.address,
+    });
+
+    console.log("Stripe customer created:", customer.id);
+
+    let intent = await stripe.paymentIntents.create({
+      amount: amount * 100, // Convert to smallest currency unit
+      currency: "inr",
+      customer: customer.id,
+      description: "Appointment Booking Payment",
+      payment_method: payment_method_id,
+      automatic_payment_methods: {
+        enabled: true,
+        allow_redirects: "never",
+      },
+      shipping: {
+        name: billing_details.name,
+        address: billing_details.address,
+      },
+    });
+
+    console.log("PaymentIntent created:", intent.id);
+
+    intent = await stripe.paymentIntents.confirm(intent.id);
+    console.log("PaymentIntent status after confirmation:", intent.status);
+
+    if (intent.status === "requires_action" && intent.next_action?.type === "use_stripe_sdk") {
+      return res.status(200).json({
+        status: true,
+        requires_action: true,
+        message: "Additional authentication is required to complete the payment.",
+        payment_intent_client_secret: intent.client_secret,
+      });
+    } else if (intent.status === "succeeded") {
+      return res.status(200).json({
+        status: true,
+        message: "Payment processed successfully.",
+        payment_intent_client_secret: intent.client_secret,
+      });
+    } else {
+      return res.status(200).json({
+        status: false,
+        message: `Unhandled PaymentIntent status: ${intent.status}`,
+      });
+    }
+  } catch (err) {
+    console.error("Stripe payment error:", err);
+    return res.status(500).json({ status: false, message: err?.message || "An error occurred while processing the payment." });
   }
 };
 

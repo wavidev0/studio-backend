@@ -67,14 +67,14 @@ exports.uploadvideo = async (req, res, next) => {
 
     res.status(200).json({ status: true, message: "Video Uploaded Successfully.", data: video });
 
-    const users = await User.find({ fcmToken: { $ne: null } }).distinct("_id");
-    console.log("users: ", users.length);
+    const users = await User.find({
+      $or: [{ fcmToken: { $nin: [null, ""] } }, { webFcmToken: { $nin: [null, ""] } }],
+    }).distinct("_id");
 
     await Promise.all(
       users.map(async (userId) => {
         const user = await User.findById(userId);
 
-        //checks if the user has an fcmToken
         if (user.fcmToken && user.fcmToken !== null) {
           const adminPromise = await admin;
 
@@ -101,6 +101,35 @@ exports.uploadvideo = async (req, res, next) => {
             })
             .catch((error) => {
               console.log("Error sending message:      ", error);
+            });
+        }
+
+        if (user.webFcmToken && user.webFcmToken !== null) {
+          const adminPromise = await admin;
+
+          const payload = {
+            token: user.webFcmToken,
+            notification: {
+              title: "🔔 New Video Alert! 🔔",
+              body: "Hey there! We're excited to share our latest video. Don't miss out Click here to watch the video now!",
+            },
+          };
+
+          adminPromise
+            .messaging()
+            .send(payload)
+            .then(async (response) => {
+              console.log("Successfully sent with response webFcmToken: ", response);
+
+              const notification = new Notification();
+              notification.title = "🔔 New Video Alert! 🔔";
+              notification.message = "Hey there! We're excited to share our latest video. Don't miss out Click here to watch the video now!";
+              notification.user = user?._id;
+              notification.image = video?.videoImage;
+              await notification.save();
+            })
+            .catch((error) => {
+              console.log("Error sending message :      ", error);
             });
         }
       })

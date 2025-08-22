@@ -12,8 +12,7 @@ const doctorRequestSchema = new mongoose.Schema(
     mobile: { type: String, default: "" },
     gender: { type: String, default: "" },
     dob: { type: String, default: "" },
-    countryCode:{type:String,default:""},
-
+    countryCode: { type: String, default: "" },
     country: { type: String, default: "" },
 
     service: [
@@ -40,8 +39,11 @@ const doctorRequestSchema = new mongoose.Schema(
     education: { type: String, default: "" },
     experienceDetails: [{ type: String, default: "" }],
 
-    requestId: { type: String ,default: "",unique: true},
+    requestId: { type: String, default: "", unique: true },
     status: { type: Number, default: 1, enum: DOCTOR_REQUEST_STATUS },
+
+    latitude: { type: String, default: "" },
+    longitude: { type: String, default: "" },
   },
   {
     timestamps: true,

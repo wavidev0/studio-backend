@@ -3,16 +3,13 @@ const { LOGIN_TYPE } = require("../types/constant");
 
 const userSchema = new mongoose.Schema(
   {
-    uniqueId: {
-      type: Number,
-      default: null,
-    },
+    uniqueId: { type: Number, default: null },
     name: { type: String, default: "" },
     image: { type: String, default: "" },
     email: { type: String, default: "" },
     password: String,
 
-    loginType: { type: Number, enum: LOGIN_TYPE }, //1.email-password 2.google 3.mobile No
+    loginType: { type: Number, enum: LOGIN_TYPE }, //1.email-password 2.google 3.mobile No 4.apple
 
     age: { type: Number },
     mobile: { type: String, default: "" },
@@ -23,6 +20,7 @@ const userSchema = new mongoose.Schema(
     analyticDate: { type: String, default: "" },
     isBlock: { type: Boolean, default: false },
     fcmToken: { type: String, default: null },
+    webFcmToken: { type: String, default: null },
     isDelete: { type: Boolean, default: false },
     isUpdate: { type: Boolean, default: false },
 

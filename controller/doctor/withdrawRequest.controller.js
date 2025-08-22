@@ -1,6 +1,9 @@
 const WithdrawRequest = require("../../models/withdrawRequest.model");
 const Doctor = require("../../models/doctor.model");
+const Notification = require("../../models/notification.model");
 const setting = require("../../setting");
+
+const admin = require("../../firebase");
 
 exports.createWithdrawRequest = async (req, res) => {
   try {
@@ -11,10 +14,7 @@ exports.createWithdrawRequest = async (req, res) => {
     }
 
     if (amount < setting.minWithdraw) {
-      return res.status(200).send({
-        status: false,
-        message: `Minimum withdraw amount is ${setting.minWithdraw}`,
-      });
+      return res.status(200).send({ status: false, message: `Minimum withdraw amount is ${setting.minWithdraw}` });
     }
 
     const doctor = await Doctor.findOne({ _id: doctorId, isDelete: false });
@@ -23,17 +23,11 @@ exports.createWithdrawRequest = async (req, res) => {
     }
 
     if (doctor.isBlock) {
-      return res.status(200).send({
-        status: false,
-        message: "Your are blocked by admin,contact admin for further details",
-      });
+      return res.status(200).send({ status: false, message: "Your are blocked by admin,contact admin for further details" });
     }
 
     if (amount > doctor.wallet) {
-      return res.status(200).send({
-        status: false,
-        message: "You can not withdraw more than your current wallet amount",
-      });
+      return res.status(200).send({ status: false, message: "You can not withdraw more than your current wallet amount" });
     }
 
     const existingRequest = await WithdrawRequest.findOne({ doctor: doctor._id, status: 1 });
@@ -54,13 +48,43 @@ exports.createWithdrawRequest = async (req, res) => {
 
     const newRequest = await WithdrawRequest.findById(request._id).populate("doctor");
 
-    await Promise.all([WithdrawRequest.findOneAndDelete({ doctor: doctor._id, status: 3 }), Doctor.updateOne({ _id: doctor._id }, { $inc: { wallet: -amount } })]);
+    await Promise.all([
+      WithdrawRequest.findOneAndDelete({ doctor: doctor._id, status: 3 }),
+      //Doctor.updateOne({ _id: doctor._id }, { $inc: { wallet: -amount } })
+    ]);
 
-    return res.status(200).send({
+    res.status(200).send({
       status: true,
       message: "Withdraw request send to admin successfully",
       data: newRequest,
     });
+
+    if (doctor && doctor.webFcmToken) {
+      try {
+        const payload = {
+          token: doctor.webFcmToken,
+          notification: {
+            title: "💸 Withdraw Request Created",
+            body: `Your withdraw request of ₹${request.amount} has been created successfully.`,
+          },
+        };
+
+        const adminPromise = await admin;
+        const response = await adminPromise.messaging().send(payload);
+        console.log("✅ Successfully sent message:", response);
+
+        await Notification.create({
+          doctor: doctor._id,
+          title: payload.notification.title,
+          image: "",
+          message: payload.notification.body,
+          notificationType: 2,
+          date: new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
+        });
+      } catch (error) {
+        console.log("❌ Error sending message:", error);
+      }
+    }
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -81,6 +105,7 @@ exports.get = async (req, res) => {
     if (!req.query.doctorId) {
       return res.status(200).send({ status: false, message: "DoctorId is required" });
     }
+
     const doctor = await Doctor.findOne({
       _id: req.query.doctorId,
       isDelete: false,
@@ -109,7 +134,7 @@ exports.get = async (req, res) => {
 
     const request = await WithdrawRequest.aggregate([
       {
-        $match: { status: 2, doctor: doctor._id, ...dateFilter },
+        $match: { doctor: doctor._id, ...dateFilter },
       },
       {
         $lookup: {

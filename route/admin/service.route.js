@@ -4,12 +4,10 @@ const route = express.Router();
 const serviceController = require("../../controller/admin/service.controller");
 const multer = require("multer");
 const storage = require("../../middleware/multer");
-const upload = multer({
-  storage,
-});
+const upload = multer({ storage });
 
-const checkAccess = require('../../middleware/checkAccess')
-const admin = require('../../middleware/admin');
+const checkAccess = require("../../middleware/checkAccess");
+const admin = require("../../middleware/admin");
 
 route.use(admin);
 route.use(checkAccess());
@@ -19,6 +17,6 @@ route.post("/create", upload.single("image"), serviceController.create);
 route.patch("/update", upload.single("image"), serviceController.update);
 route.patch("/delete", serviceController.delete);
 route.patch("/status", serviceController.handleStatus);
-route.get('/getAllForDropdown',  serviceController.getAllForDropdown);
+route.get("/getAllForDropdown", serviceController.getAllForDropdown);
 
 module.exports = route;

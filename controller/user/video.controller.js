@@ -88,6 +88,7 @@ exports.doctorVideos = async (req, res) => {
           isLike: 1,
           totalLikes: 1,
           totalComments: 1,
+          createdAt: 1,
         },
       },
       { $sort: { createdAt: -1 } },
@@ -173,6 +174,35 @@ exports.likeOrDislikeOfVideo = async (req, res) => {
 
         const payload = {
           token: doctor.fcmToken,
+          notification: {
+            title: "🔔 Video Liked Alert! 🔔",
+            body: "Hey there! A user has just liked your video. Check it out now!",
+          },
+        };
+
+        adminPromise
+          .messaging()
+          .send(payload)
+          .then(async (response) => {
+            console.log("Successfully sent with response: ", response);
+
+            const notification = new Notification();
+            notification.title = "🔔 Video Liked Alert! 🔔";
+            notification.message = "Hey there! A user has just liked your video. Check it out now!";
+            notification.user = user?._id;
+            notification.image = video.videoImage;
+            await notification.save();
+          })
+          .catch((error) => {
+            console.log("Error sending message: ", error);
+          });
+      }
+
+      if (doctor && doctor.webFcmToken && doctor.webFcmToken !== null) {
+        const adminPromise = await admin;
+
+        const payload = {
+          token: doctor.webFcmToken,
           notification: {
             title: "🔔 Video Liked Alert! 🔔",
             body: "Hey there! A user has just liked your video. Check it out now!",

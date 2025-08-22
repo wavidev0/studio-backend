@@ -5,7 +5,6 @@ const fs = require('fs')
 
 exports.create = async (req, res) => {
   try {
-    console.log('req.body', req.body)
     if (
       !req.body.name ||
       !req.file
@@ -49,8 +48,6 @@ exports.create = async (req, res) => {
 
 exports.getAll = async (req, res) => {
   try {
-
-
     const search = req.query.search || "";
     let query = {};
 
@@ -135,7 +132,6 @@ exports.update = async (req, res) => {
 };
 
 exports.delete = async (req, res) => {
-
   try {
     if (!req.query.serviceId) {
       return res
@@ -208,7 +204,6 @@ exports.handleStatus = async (req, res) => {
 
 exports.getAllForDropdown = async (req, res) => {
   try {
-
     const data = await Service.find({isDelete:false,status:true}).select("_id name").lean()
     return res.status(200).json({
       status: true,
