@@ -4,6 +4,43 @@ const { deleteFile } = require("../../middleware/deleteFile");
 const Appointment = require("../../models/appointment.model");
 const DoctorRequest = require("../../models/doctorRequest.model");
 
+const { AccessToken } = require("livekit-server-sdk");
+
+const LIVEKIT_API_KEY = "APImhXKFrPBRfZq";
+const LIVEKIT_API_SECRET = "DHtUt6lOzxUuYbqJR0CdU7ffnCgQtuB4EeMDS3lNqvBA";
+
+// Generate token
+exports.generateAuthToken = async (req, res) => {
+  try {
+    const { roomName, participantName } = req.query;
+
+    if (!roomName || !participantName) {
+      return res.status(200).json({
+        status: false,
+        message: "roomName and participantName are required",
+      });
+    }
+
+    const at = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
+      identity: participantName,
+    });
+
+    at.addGrant({ roomJoin: true, room: roomName });
+
+    const token = await at.toJwt();
+    console.log("token: ", token);
+
+    return res.status(200).json({
+      status: true,
+      message: "Token generated successfully",
+      token,
+    });
+  } catch (error) {
+    console.error("Token generation error:", error);
+    return res.status(500).json({ status: false, message: error.message || "Server Error" });
+  }
+};
+
 exports.checkDoctorRequestStatus = async (req, res) => {
   try {
     const { email } = req.query;

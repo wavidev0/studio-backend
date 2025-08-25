@@ -7,6 +7,7 @@ const multer = require("multer");
 const storage = require("../../middleware/multer");
 const upload = multer({ storage });
 
+route.get("/generateAuthToken", checkAccess(), doctorController.generateAuthToken);
 route.get("/checkDoctorRequestStatus", checkAccess(), doctorController.checkDoctorRequestStatus);
 route.post("/login", checkAccess(), doctorController.login);
 route.get("/profile", checkAccess(), doctorController.getDoctorDetails);
