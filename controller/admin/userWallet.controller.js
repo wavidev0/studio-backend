@@ -67,22 +67,30 @@ exports.allRechargeHistory = async (req, res) => {
   try {
     const startDate = req.query.startDate || "ALL";
     const endDate = req.query.endDate || "ALL";
+    const type = req.query.type || "ALL";
 
     let dateFilter = {};
-    if (startDate != "ALL" && endDate != "ALL") {
-      dateFilter = {
-        date: {
-          $gte: req.query.startDate,
-          $lte: req.query.endDate,
-        },
+    if (startDate !== "ALL" && endDate !== "ALL") {
+      dateFilter.date = {
+        $gte: new Date(startDate),
+        $lte: new Date(endDate),
       };
     }
+
+    let typeFilter = {};
+    if (type !== "ALL" && !isNaN(Number(type))) {
+      typeFilter.type = Number(type);
+    }
+
+    const finalFilter = { ...dateFilter, ...typeFilter };
+
     const [history, total] = await Promise.all([
-      History.find({ ...dateFilter, type: 1 })
+      History.find(finalFilter)
         .sort({ createdAt: -1 })
         .populate("user", "name email _id")
-        .populate("appointment", "_id appointmentId ").lean(),
-      History.countDocuments({ ...dateFilter, type: 1 }),
+        .populate("appointment", "_id appointmentId")
+        .lean(),
+      History.countDocuments(finalFilter),
     ]);
 
     return res.status(200).send({
@@ -92,10 +100,11 @@ exports.allRechargeHistory = async (req, res) => {
       data: history,
     });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return res.status(500).json({
       status: false,
       error: error.message || "Internal Server Error!!",
     });
   }
 };
+
