@@ -1,6 +1,5 @@
 const Appointment = require("../../models/appointment.model");
 const Doctor = require("../../models/doctor.model");
-const setting = require("../../setting");
 const User = require("../../models/user.model");
 const Service = require("../../models/service.model");
 const Holiday = require("../../models/doctorHoliday.model");
@@ -348,7 +347,7 @@ exports.bookAppointment = async (req, res) => {
 
     const doctorEarning = parseFloat(withoutTax) - ((doctor.commission * withoutTax) / 100).toFixed(2);
 
-    const tax = parseFloat((setting.tax * withoutTax) / 100);
+    const tax = parseFloat((settingJSON?.tax * withoutTax) / 100);
 
     if (coupon) {
       totalAmount = parseFloat(withoutTax) + parseFloat(tax) - discountAmount;
@@ -839,8 +838,8 @@ exports.getTax = async (req, res) => {
     const amount = req.query.amount;
     if (!amount) return res.status(200).send({ status: false, message: "amount is required" });
 
-    const tax = (amount * setting.tax) / 100;
-    const taxPercent = setting.tax;
+    const tax = (amount * settingJSON?.tax) / 100;
+    const taxPercent = settingJSON?.tax;
     const finalAmount = parseFloat(amount) + parseFloat(tax);
     const data = {
       tax,

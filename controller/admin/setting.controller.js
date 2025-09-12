@@ -128,8 +128,6 @@ exports.update = async (req, res) => {
 
     await setting.save();
 
-    console.log("setting.categories : ", setting.categories);
-
     res.status(200).send({ status: true, message: "Success!!", setting });
 
     updateSettingFile(setting);
