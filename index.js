@@ -308,7 +308,7 @@ cron.schedule("0 0 * * *", async () => {
     };
 
     async function deleteUser() {
-      const excludeIds = ["6875fb2a5c0f4ca35575eb70", "6875fadb5c0f4ca35575eb1c", "68393db4e5317554125832a1"].map((id) => new mongoose.Types.ObjectId(id));
+      const excludeIds = ["6875fb2a5c0f4ca35575eb70", "6875fadb5c0f4ca35575eb1c", "68393db4e5317554125832a1", "68d76d8048e7ea220afe7a52"].map((id) => new mongoose.Types.ObjectId(id));
 
       const users = await User.find({
         _id: { $nin: excludeIds },
@@ -385,6 +385,8 @@ cron.schedule("0 0 * * *", async () => {
         "6875f9ea5c0f4ca35575ea96",
         "6875f9ec5c0f4ca35575eaa2",
         "6875f9ed5c0f4ca35575eaae",
+        "68d771e948e7ea220afe8151",
+        "68d770e348e7ea220afe80a3"
       ].map((id) => new mongoose.Types.ObjectId(id));
 
       const doctors = await Doctor.find({

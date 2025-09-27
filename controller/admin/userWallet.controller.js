@@ -72,8 +72,8 @@ exports.allRechargeHistory = async (req, res) => {
     let dateFilter = {};
     if (startDate !== "ALL" && endDate !== "ALL") {
       dateFilter.date = {
-        $gte: new Date(startDate),
-        $lte: new Date(endDate),
+        $gte: startDate,
+        $lte: endDate,
       };
     }
 
