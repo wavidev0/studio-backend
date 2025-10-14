@@ -16,9 +16,15 @@ const settingSchema = new mongoose.Schema(
 
     maintenanceMode: { type: Boolean, default: false },
 
+    zegoEnabled: { type: Boolean, default: true },
     zegoAppId: { type: String, default: "ZEGO APP ID" },
     zegoAppSignIn: { type: String, default: "ZEGO APP SIGN IN" },
     zegoServerSecret: { type: String, default: "ZEGO SERVER SECRET" },
+
+    livekitEnabled: { type: Boolean, default: false },
+    livekitApiKey: { type: String, default: "" },
+    livekitApiSecret: { type: String, default: "" },
+    wsURL: { type: String, default: "" },
 
     currencySymbol: { type: String, default: "" },
     currencyName: { type: String, default: "" },

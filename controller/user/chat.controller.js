@@ -288,6 +288,7 @@ exports.createZegotoken = (req, res) => {
 
     const serverSecret = global.settingJSON.zegoServerSecret;
     console.log("serverSecret: ", serverSecret);
+
     const effectiveTimeInSeconds = 3600;
     const payloadObject = {
       room_id: roomId,

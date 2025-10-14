@@ -52,9 +52,17 @@ exports.update = async (req, res) => {
       setting.tax = req.body.tax;
     }
 
-    setting.minWithdraw = req.body.minWithdraw || setting.minWithdraw;
-    setting.commissionPercent = req.body.commissionPercent || setting.commissionPercent;
-    setting.durationOfvideo = req.body.durationOfvideo ? Number(req.body.durationOfvideo) : setting.durationOfvideo;
+    if (req.body.commissionPercent !== undefined && req.body.commissionPercent !== null) {
+      setting.commissionPercent = req.body.commissionPercent;
+    }
+
+    if (req.body.minWithdraw !== undefined && req.body.minWithdraw !== null) {
+      setting.minWithdraw = req.body.minWithdraw;
+    }
+
+    if (req.body.durationOfvideo !== undefined && req.body.durationOfvideo !== null) {
+      setting.durationOfvideo = Number(req.body.durationOfvideo);
+    }
 
     try {
       if (typeof req.body.firebaseKey === "string") {
@@ -126,6 +134,10 @@ exports.update = async (req, res) => {
     setting.resendApiKey = req.body.resendApiKey || setting.resendApiKey;
     setting.openAIkey = req.body.openAIkey || setting.openAIkey;
 
+    setting.livekitApiKey = req.body.livekitApiKey || setting.livekitApiKey;
+    setting.livekitApiSecret = req.body.livekitApiSecret || setting.livekitApiSecret;
+    setting.wsURL = req.body.wsURL || setting.wsURL;
+
     await setting.save();
 
     res.status(200).send({ status: true, message: "Success!!", setting });
@@ -164,6 +176,13 @@ exports.handleSwitch = async (req, res) => {
     if (type == 5) {
       setting.cashAfterService = !setting.cashAfterService;
     }
+    if (type == 6) {
+      setting.zegoEnabled = !setting.zegoEnabled;
+    }
+    if (type == 7) {
+      setting.livekitEnabled = !setting.livekitEnabled;
+    }
+
     await setting.save();
 
     updateSettingFile(setting);
