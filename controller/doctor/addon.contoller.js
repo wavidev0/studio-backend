@@ -17,18 +17,16 @@ exports.createAddon = async (req, res) => {
 
     if (existingAddon) {
       return res.status(400).json({
-        status:400,
+        status: 400,
         message: "Addon with this name already exists for the studio",
       });
     }
 
     // Ensure baseURL is properly defined
-    const baseURL = process.env.BASE_URL;
+    // const baseURL = process.env.BASE_URL;
 
     // Correctly format image URL
-    const addonImage = req.file
-      ? `${baseURL}/${req.file.path.replace(/\\/g, "/")}`
-      : null;
+    const addonImage = req.file ? process.env.baseURL + req.file.path : null;
 
     console.log("Parsed Addon Image URL:", addonImage);
 
@@ -46,10 +44,16 @@ exports.createAddon = async (req, res) => {
 
     res
       .status(201)
-      .json({status:201, message: "Addon created successfully", addon: newAddon });
+      .json({
+        status: 201,
+        message: "Addon created successfully",
+        addon: newAddon,
+      });
   } catch (error) {
     console.error("Error in createAddon:", error);
-    res.status(500).json({ status:500,message: "Server Error", error: error.message });
+    res
+      .status(500)
+      .json({ status: 500, message: "Server Error", error: error.message });
   }
 };
 
@@ -80,8 +84,6 @@ exports.getAllAddons = async (req, res) => {
   }
 };
 
-
-
 // Get Single Addon by ID
 exports.getAddonById = async (req, res) => {
   try {
@@ -106,22 +108,26 @@ exports.updateAddon = async (req, res) => {
 
     let addon = await Addon.findById(id);
     if (!addon) {
-      return res.status(404).json({ status:404,message: "Addon not found" });
+      return res.status(404).json({ status: 404, message: "Addon not found" });
     }
 
     const addonImage = req.file
       ? process.env.baseURL + req.file.path
       : addon.addonImage;
-
+console.log("addonimage",addonImage,process.env.baseURL + req.file.path)
     addon = await Addon.findByIdAndUpdate(
       id,
       { addonName, description, price, quantity, addonImage, doctorId },
       { new: true }
     );
 
-    res.status(200).json({status:200, message: "Addon updated successfully", addon });
+    res
+      .status(200)
+      .json({ status: 200, message: "Addon updated successfully", addon });
   } catch (error) {
-    res.status(500).json({ status:500,message: "Server Error", error: error.message });
+    res
+      .status(500)
+      .json({ status: 500, message: "Server Error", error: error.message });
   }
 };
 // Delete Addon
@@ -132,11 +138,15 @@ exports.deleteAddon = async (req, res) => {
     const deletedAddon = await Addon.findByIdAndDelete(id);
 
     if (!deletedAddon) {
-      return res.status(404).json({ status:404,message: "Addon not found" });
+      return res.status(404).json({ status: 404, message: "Addon not found" });
     }
 
-    res.status(200).json({ status:200,message: "Addon deleted successfully" });
+    res
+      .status(200)
+      .json({ status: 200, message: "Addon deleted successfully" });
   } catch (error) {
-    res.status(500).json({ status:500,message: "Server Error", error: error.message });
+    res
+      .status(500)
+      .json({ status: 500, message: "Server Error", error: error.message });
   }
 };

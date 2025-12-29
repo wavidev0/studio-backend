@@ -14,6 +14,8 @@ const Notification = require("../../models/notification.model");
 const admin = require("../../firebase");
 const mongoose = require("mongoose");
 const moment = require("moment");
+const appointmentAddonModel = require("../../models/appointmentAddon.model");
+const Addon = require("../../models/addon.model");
 
 exports.checkDates = async (req, res) => {
   try {
@@ -22,7 +24,7 @@ exports.checkDates = async (req, res) => {
     if (!date || !doctorId) {
       return res.status(200).send({
         status: false,
-        message: "Oops Invalid Details!!"
+        message: "Oops Invalid Details!!",
       });
     }
 
@@ -36,7 +38,7 @@ exports.checkDates = async (req, res) => {
     if (!doctor) {
       return res.status(200).send({
         status: false,
-        message: "Doctor Not Found!!!"
+        message: "Doctor Not Found!!!",
       });
     }
 
@@ -50,7 +52,7 @@ exports.checkDates = async (req, res) => {
         status: true,
         timeSlots: [],
         isOpen: false,
-        message: "Doctor is not available !!!"
+        message: "Doctor is not available !!!",
       });
     }
 
@@ -61,7 +63,7 @@ exports.checkDates = async (req, res) => {
     if (!appointmentDay) {
       return res.status(200).send({
         status: false,
-        message: "Doctor is not available this day!!!"
+        message: "Doctor is not available this day!!!",
       });
     }
 
@@ -77,7 +79,14 @@ exports.checkDates = async (req, res) => {
       return slots;
     };
 
-    const { startTime, endTime, breakStartTime, breakEndTime, timeSlot, isBreak } = appointmentDay;
+    const {
+      startTime,
+      endTime,
+      breakStartTime,
+      breakEndTime,
+      timeSlot,
+      isBreak,
+    } = appointmentDay;
 
     const morningSlots = isBreak
       ? generateTimeSlots(startTime, breakStartTime.trim(), timeSlot)
@@ -114,7 +123,9 @@ exports.checkDates = async (req, res) => {
       date: date,
     });
 
-    const mergedBusySlots = busyDoctor ? [...busySlots, ...busyDoctor.time] : busySlots;
+    const mergedBusySlots = busyDoctor
+      ? [...busySlots, ...busyDoctor.time]
+      : busySlots;
 
     return res.status(200).send({
       status: true,
@@ -124,7 +135,6 @@ exports.checkDates = async (req, res) => {
       isBreak,
       message: "Doctor is available",
     });
-
   } catch (error) {
     console.error(error);
     return res.status(500).send({
@@ -367,10 +377,6 @@ exports.bookAppointment = async (req, res) => {
         .send({ status: false, message: "Invalid Details!!" });
     }
     const today = moment().format("YYYY-MM-DD");
-
-
-
-
 
     const [user, doctor, service, wallet] = await Promise.all([
       User.findOne({ _id: userId }),
@@ -681,13 +687,26 @@ exports.bookAppointment = async (req, res) => {
         date: new Date().toLocaleString("en-US", {
           timeZone: "Asia/Kolkata",
         }),
-        title: "Hey doctor,New appointment ✅",
+        title: "Hey studio,New appointment ✅",
       }),
     ]);
+    if (req.body.addonIds && req.body.addonIds.length > 0) {
+      const addonIds = req.body.addonIds;
+      const addons = await Addon.find({ _id: { $in: addonIds } });
 
+      const appointmentAddonsData = addons.map((addon) => ({
+        appointmentId: appointment._id,
+        addonId: addon._id,
+        addonName: addon.addonName,
+        price: addon.price,
+        description: addon.description,
+      }));
+
+      await appointmentAddonModel.insertMany(appointmentAddonsData);
+    }
     const uniqueString = new UString({
       string: today + "-" + doctorId + "-" + time,
-      appointment: appointment._id
+      appointment: appointment._id,
     });
 
     const userPayload = {
@@ -716,11 +735,10 @@ exports.bookAppointment = async (req, res) => {
     walletHistory.user = user._id;
     walletHistory.time = moment().format("HH:MM a");
     walletHistory.uniqueId = await generateId();
-    if(coupon){
+    if (coupon) {
       walletHistory.couponId = coupon.code;
       walletHistory.couponAmount = discountAmount;
     }
-
 
     const adminPromise = await admin;
     if (user && user.fcmToken !== null) {
@@ -802,10 +820,10 @@ exports.cancelAppointment = async (req, res) => {
     appointment.cancel.reason = req.query.reason;
     userWallet.amount += appointment.amount;
 
-    const [walletHistory,uString] = await Promise.all([
-      WalletHistory.findOneAndDelete({appointment: appointment._id}),
-      UString.findOneAndDelete({ appointment: appointment._id })
-    ])
+    const [walletHistory, uString] = await Promise.all([
+      WalletHistory.findOneAndDelete({ appointment: appointment._id }),
+      UString.findOneAndDelete({ appointment: appointment._id }),
+    ]);
 
     await Promise.all([
       appointment.save(),
@@ -813,12 +831,11 @@ exports.cancelAppointment = async (req, res) => {
       UString.findOneAndDelete({ appointment: appointment._id }),
     ]);
 
-     res.status(200).send({
+    res.status(200).send({
       status: true,
       message: "Appointment cancel successfully",
       data: appointment,
     });
-
 
     const payload = {
       token: user.fcmToken,
@@ -827,7 +844,6 @@ exports.cancelAppointment = async (req, res) => {
         title: "Appointment Cancelled",
       },
     };
-
 
     const notification = new Notification({
       user: user._id,
@@ -848,8 +864,6 @@ exports.cancelAppointment = async (req, res) => {
         console.log("Error sending message:", error);
       }
     }
-
-
   } catch (error) {
     console.log(error);
     return res.status(500).send({
@@ -974,13 +988,11 @@ exports.rescheduleAppointment = async (req, res) => {
       : appointment.type;
     await appointment.save();
 
-    return res
-      .status(200)
-      .send({
-        status: true,
-        message: "Schedule updated successfully",
-        data: appointment,
-      });
+    return res.status(200).send({
+      status: true,
+      message: "Schedule updated successfully",
+      data: appointment,
+    });
   } catch (error) {
     console.log(error);
     return res.status(500).send({
@@ -1022,15 +1034,19 @@ exports.isCallEnableForUser = async (req, res) => {
       doctor: doctor._id,
       user: user._id,
       date: today,
-    }).sort({time:-1});
+    }).sort({ time: -1 });
 
-const timeArray = data.map((appointment) => appointment.time);
-
+    const timeArray = data.map((appointment) => appointment.time);
 
     if (data.length > 0) {
       return res
         .status(200)
-        .send({ status: true, message: "Success", callEnable: true, time: timeArray });
+        .send({
+          status: true,
+          message: "Success",
+          callEnable: true,
+          time: timeArray,
+        });
     }
     if (data.length == 0) {
       return res
@@ -1081,12 +1097,12 @@ exports.getAppointment = async (req, res) => {
       });
     }
 
-    const appointment = await Appointment.findById(
-      req.query.appointmentId
-    ).populate(
-      "doctor",
-      "name image name designation address clinicName degree latitude longitude"
-    ).populate('patient')
+    const appointment = await Appointment.findById(req.query.appointmentId)
+      .populate(
+        "doctor",
+        "name image name designation address clinicName degree latitude longitude"
+      )
+      .populate("patient");
     if (!appointment) {
       return res.status(200).send({
         status: false,
@@ -1242,11 +1258,10 @@ function getStatusFilter(status) {
   }
 }
 
-
-
 function generateId() {
-  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let result = '';
+  const characters =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let result = "";
   for (let i = 0; i < 10; i++) {
     result += characters.charAt(Math.floor(Math.random() * characters.length));
   }

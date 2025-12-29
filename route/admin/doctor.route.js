@@ -26,12 +26,26 @@ route.get("/profile",  doctorController.getDoctorDetails);
 route.patch("/blockUnblock",  doctorController.blockUnblock);
 
 route.patch("/delete",  doctorController.delete);
+route.post("/createProfile",  doctorController.createProfile);
+
 
 route.patch(
   "/updateProfile",
   
-  upload.single("image"),
+  // Handle a single profile image
+  upload.single("image"),// 'image' is the key for the profile image
+  
+  // Handle multiple additional images (up to 5 images)
+  // upload.array("additionalProfileImages", 5),  // 'additional_images' is the key for the additional images
+  
   doctorController.updateProfile
+);
+route.patch(
+  "/updateMultiImage",
+  
+  upload.array("additionalProfileImages",5),// 'image' is the key for the profile image
+
+  doctorController.updateMultiImage
 );
 
 module.exports = route;
