@@ -61,6 +61,11 @@ exports.update = async (req, res) => {
     setting.currencySymbol = req.body.currencySymbol || setting.currencySymbol;
     setting.currencyName = req.body.currencyName || setting.currencyName;
 
+    setting.androidAppVersion = req.body.androidAppVersion ? req.body.androidAppVersion.trim() : setting.androidAppVersion;
+    setting.iosAppVersion = req.body.iosAppVersion ? req.body.iosAppVersion.trim() : setting.iosAppVersion;
+    setting.androidAppLink = req.body.androidAppLink ? req.body.androidAppLink.trim() : setting.androidAppLink;
+    setting.iosAppLink = req.body.iosAppLink ? req.body.iosAppLink.trim() : setting.iosAppLink;
+
     if (req.body.tax !== undefined && req.body.tax !== null) {
       setting.tax = req.body.tax;
     }

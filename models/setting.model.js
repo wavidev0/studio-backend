@@ -38,6 +38,11 @@ const settingSchema = new mongoose.Schema(
     paypalClientId: { type: String, default: "PAYPAL CLIENT ID" },
     paypalSecretKey: { type: String, default: "PAYPAL SECRET KEY" },
 
+    androidAppVersion: { type: String, default: "" },
+    iosAppVersion: { type: String, default: "" },
+    androidAppLink: { type: String, default: "" },
+    iosAppLink: { type: String, default: "" },
+
     maintenanceMode: { type: Boolean, default: false },
 
     zegoEnabled: { type: Boolean, default: true },
