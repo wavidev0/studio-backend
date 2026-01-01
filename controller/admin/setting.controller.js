@@ -35,10 +35,23 @@ exports.update = async (req, res) => {
 
     setting.tnc = req.body.tnc || setting.tnc;
     setting.privacyPolicyLink = req.body.privacyPolicyLink || setting.privacyPolicyLink;
+
     setting.razorPayId = req.body.razorPayId || setting.razorPayId;
     setting.razorSecretKey = req.body.razorSecretKey || setting.razorSecretKey;
     setting.stripePublishableKey = req.body.stripePublishableKey || setting.stripePublishableKey;
     setting.stripeSecretKey = req.body.stripeSecretKey || setting.stripeSecretKey;
+
+    // ====== PAYSTACK ======
+    setting.paystackPublicKey = req.body.paystackPublicKey?.trim() ?? setting.paystackPublicKey;
+    setting.paystackSecretKey = req.body.paystackSecretKey?.trim() ?? setting.paystackSecretKey;
+
+    // ====== PAYPAL ======
+    setting.paypalClientId = req.body.paypalClientId?.trim() ?? setting.paypalClientId;
+    setting.paypalSecretKey = req.body.paypalSecretKey?.trim() ?? setting.paypalSecretKey;
+
+    // ====== CASHFREE ======
+    setting.cashfreeClientId = req.body.cashfreeClientId?.trim() ?? setting.cashfreeClientId;
+    setting.cashfreeClientSecret = req.body.cashfreeClientSecret?.trim() ?? setting.cashfreeClientSecret;
 
     setting.zegoAppId = req.body.zegoAppId || setting.zegoAppId;
     setting.zegoAppSignIn = req.body.zegoAppSignIn || setting.zegoAppSignIn;
@@ -181,6 +194,42 @@ exports.handleSwitch = async (req, res) => {
     }
     if (type == 7) {
       setting.livekitEnabled = !setting.livekitEnabled;
+    }
+    if (type == 8) {
+      setting.googlePlayEnabled = !setting.googlePlayEnabled;
+    }
+    if (type == 9) {
+      setting.googlePayIosEnabled = !setting.googlePayIosEnabled;
+    }
+    if (type == 10) {
+      setting.razorpayIosEnabled = !setting.razorpayIosEnabled;
+    }
+    if (type == 11) {
+      setting.stripeIosEnabled = !setting.stripeIosEnabled;
+    }
+    if (type == 12) {
+      setting.isFlutterWave = !setting.isFlutterWave;
+    }
+    if (type == 13) {
+      setting.flutterwaveIosEnabled = !setting.flutterwaveIosEnabled;
+    }
+    if (type == 14) {
+      setting.paystackAndroidEnabled = !setting.paystackAndroidEnabled;
+    }
+    if (type == 15) {
+      setting.paystackIosEnabled = !setting.paystackIosEnabled;
+    }
+    if (type == 16) {
+      setting.cashfreeAndroidEnabled = !setting.cashfreeAndroidEnabled;
+    }
+    if (type == 17) {
+      setting.cashfreeIosEnabled = !setting.cashfreeIosEnabled;
+    }
+    if (type == 18) {
+      setting.paypalAndroidEnabled = !setting.paypalAndroidEnabled;
+    }
+    if (type == 19) {
+      setting.paypalIosEnabled = !setting.paypalIosEnabled;
     }
 
     await setting.save();
