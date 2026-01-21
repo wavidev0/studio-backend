@@ -28,18 +28,23 @@ route.patch("/blockUnblock",  doctorController.blockUnblock);
 route.patch("/delete",  doctorController.delete);
 route.post("/createProfile",  doctorController.createProfile);
 
+route.patch("/updateProfile", checkAccess(),upload.fields([
+    { name: "image", maxCount: 1 }, // Main profile image
+    { name: "additionalProfileImages", maxCount: 5 }, // Supports up to 5 additional images
+  ]), doctorController.updateProfile);
 
-route.patch(
-  "/updateProfile",
+
+// route.patch(
+//   "/updateProfile",
   
-  // Handle a single profile image
-  upload.single("image"),// 'image' is the key for the profile image
+//   // Handle a single profile image
+//   upload.single("image"),// 'image' is the key for the profile image
   
-  // Handle multiple additional images (up to 5 images)
-  // upload.array("additionalProfileImages", 5),  // 'additional_images' is the key for the additional images
+//   // Handle multiple additional images (up to 5 images)
+//   // upload.array("additionalProfileImages", 5),  // 'additional_images' is the key for the additional images
   
-  doctorController.updateProfile
-);
+//   doctorController.updateProfile
+// );
 route.patch(
   "/updateMultiImage",
   

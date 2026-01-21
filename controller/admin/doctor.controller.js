@@ -221,6 +221,8 @@ exports.updateProfile = async (req, res) => {
     }
 
     doctor.name = req.body.name ? req.body.name : doctor.name;
+    doctor.email = req.body.email ? req.body.email : doctor.email;
+    doctor.password = req.body.password ? req.body.password : doctor.password;
     doctor.age = req.body.age ? req.body.age : doctor.age;
     doctor.mobile = req.body.mobile ? req.body.mobile : doctor.mobile;
     doctor.gender = req.body.gender ? req.body.gender : doctor.gender;

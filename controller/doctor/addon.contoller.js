@@ -26,7 +26,7 @@ exports.createAddon = async (req, res) => {
     // const baseURL = process.env.BASE_URL;
 
     // Correctly format image URL
-    const addonImage = req.file ? process.env.baseURL + req.file.path : null;
+    const addonImage = req.file ? process.env.baseURL + req.file.filename : null;
 
     console.log("Parsed Addon Image URL:", addonImage);
 
@@ -61,16 +61,35 @@ exports.createAddon = async (req, res) => {
 // Get All Addons with Pagination
 exports.getAllAddons = async (req, res) => {
   try {
-    const start = Math.max(parseInt(req?.query?.start) || 0, 0); // Ensure start is never negative
-    const limit = Math.max(parseInt(req?.query?.limit) || 25, 1); // Ensure limit is at least 1
+    // Query Parameters (Optional):
+    // - start: Starting page index (default: 0)
+    // - limit: Number of records per page (default: 25)
+    const hasStartParam = req?.query?.start !== undefined;
+    const hasLimitParam = req?.query?.limit !== undefined;
+    const start = Math.max(parseInt(req?.query?.start) || 0, 0);
+    const limit = Math.max(parseInt(req?.query?.limit) || 25, 1);
 
     // Get total count before pagination
     const total = await Addon.countDocuments();
 
-    // Get paginated results
-    const addons = await Addon.find()
-      .populate("doctorId", "name email") // Populate doctor details if needed
-      .skip(start) // Fixed: Now it won’t be negative
+    // Get paginated or all results
+    let query = Addon.find()
+      .populate("doctorId", "name email"); // Populate doctor details if needed
+
+    // If neither start nor limit are provided, return all data
+    if (!hasStartParam && !hasLimitParam) {
+      const addons = await query;
+      return res.status(200).json({
+        addons,
+        total,
+        currentPage: 1,
+        totalPages: 1,
+      });
+    }
+
+    // Otherwise apply pagination
+    const addons = await query
+      .skip(start)
       .limit(limit);
 
     res.status(200).json({
@@ -112,9 +131,9 @@ exports.updateAddon = async (req, res) => {
     }
 
     const addonImage = req.file
-      ? process.env.baseURL + req.file.path
+      ? process.env.baseURL + req.file.filename
       : addon.addonImage;
-console.log("addonimage",addonImage,process.env.baseURL + req.file.path)
+console.log("addonimage",addonImage,req.file?.filename)
     addon = await Addon.findByIdAndUpdate(
       id,
       { addonName, description, price, quantity, addonImage, doctorId },
