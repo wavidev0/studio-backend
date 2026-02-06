@@ -414,7 +414,7 @@ io.on("connection", async (socket) => {
                   callStartTime: moment().format("HH:mm:ss"),
                 },
               },
-              { new: true }
+              { new: true },
             ),
           ]);
 
@@ -558,7 +558,7 @@ io.on("connection", async (socket) => {
                   callStartTime: moment().format("HH:mm:ss"),
                 },
               },
-              { new: true }
+              { new: true },
             ),
           ]);
 
@@ -649,6 +649,7 @@ io.on("connection", async (socket) => {
         chat.messageType = 5;
         chat.message = "📽 Video Call";
         chat.callType = 3; //3.missedCall
+        chat.role = role;
         chat.date = data?.time;
         chat.isRead = true;
 
@@ -694,6 +695,7 @@ io.on("connection", async (socket) => {
         chat.message = "📽 Video Call";
         chat.callType = 3; //3.missedCall
         chat.date = data?.time;
+        chat.role = role;
         chat.isRead = true;
 
         chatTopic.chat = chat._id;
@@ -778,7 +780,7 @@ io.on("connection", async (socket) => {
                   callType: 1, //1.received
                 },
               },
-              { new: true }
+              { new: true },
             ),
             callHistory.save(),
           ]);
@@ -824,7 +826,7 @@ io.on("connection", async (socket) => {
                   callType: 1, //1.received
                 },
               },
-              { new: true }
+              { new: true },
             ),
             callHistory.save(),
           ]);
@@ -895,7 +897,7 @@ io.on("connection", async (socket) => {
                       isRead: true,
                     },
                   },
-                  { new: true }
+                  { new: true },
                 ),
               ]);
             }
@@ -949,7 +951,7 @@ io.on("connection", async (socket) => {
                       isRead: true,
                     },
                   },
-                  { new: true }
+                  { new: true },
                 ),
               ]);
             }
