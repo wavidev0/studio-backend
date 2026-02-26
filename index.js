@@ -4,13 +4,33 @@ const cors = require("cors");
 const app = express();
 const port = process.env.PORT || 5047;
 const moment = require("moment");
-var logger = require("morgan");
+const logger = require("morgan");
 const path = require("path");
 const cron = require("node-cron");
+const fs = require("fs");
+
+// ====================
+// MIDDLEWARE (TOP ORDER MATTERS)
+// ====================
 
 app.use(express.json());
-app.use(cors());
+
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5001",
+      "https://beta.poshub.in",
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    credentials: true,
+  })
+);
+
+app.options("*", cors());
+
 app.use(logger("dev"));
+
+// MongoDB connection
 require("./middleware/mongodb");
 
 const fs = require("fs");
