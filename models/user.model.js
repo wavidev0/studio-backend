@@ -34,10 +34,10 @@ const userSchema = new mongoose.Schema(
         ref: "SubPatient",
       },
     ],
-    doctors: [
+    studios: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Doctor",
+        ref: "Doctor", // Studio owners
       },
     ],
 

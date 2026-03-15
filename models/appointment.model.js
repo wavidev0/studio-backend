@@ -10,17 +10,17 @@ const appointmentSchema = new mongoose.Schema(
 
     doctor: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Doctor",
+      ref: "Doctor", // Studio owner
     },
 
     service: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Service",
+      ref: "Service", // Studio equipment/service
     },
 
-    patient: {
+    creator: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "SubPatient",
+      ref: "SubPatient", // Booking made for a creator/guest
     },
 
     time: { type: String, default: "" },
@@ -31,9 +31,9 @@ const appointmentSchema = new mongoose.Schema(
       default: 1,
     },
 
-    appointmentId: { type: String, unique: true },
+    appointmentId: { type: String, unique: true }, // bookingId
 
-    date: {
+    bookingDate: {
       type: String,
       default: "",
     },
@@ -56,7 +56,7 @@ const appointmentSchema = new mongoose.Schema(
     adminEarning: { type: Number, default: 0 },
     adminCommissionPercent: { type: Number, default: 0 },
 
-    doctorEarning: { type: Number, default: 0 },
+    studioEarning: { type: Number, default: 0 }, // formerly: doctorEarning
 
     isSettle: { type: Boolean, default: false },
 
@@ -73,7 +73,7 @@ const appointmentSchema = new mongoose.Schema(
     checkInTime: { type: String, default: "" },
     checkOutTime: { type: String, default: "" },
 
-    details: String,
+    sessionNotes: String, // formerly: details / prescription
     image: String,
   },
   {

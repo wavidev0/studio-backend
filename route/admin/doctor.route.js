@@ -14,6 +14,8 @@ const admin = require('../../middleware/admin');
 route.use(admin);
 route.use(checkAccess());
 
+route.post("/create", upload.array("images", 10), doctorController.createStudio);
+
 route.get("/",  doctorController.getAllDoctors);
 route.get(
   "/getDoctorDropDown",

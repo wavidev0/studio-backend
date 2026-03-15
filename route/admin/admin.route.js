@@ -1,18 +1,88 @@
-const express = require("express");
-const route = express.Router();
-
-const admin = require("../../middleware/admin");
-const multer = require("multer");
-const adminController = require("../../controller/admin/admin.controller");
-
-const storage = require("../../middleware/multer");
-const upload = multer({
-  storage,
-});
-
-route.post("/login", adminController.adminLogin);
-route.get("/profile", admin, adminController.getProfile);
-route.patch("/update", admin, upload.single("image"), adminController.update);
-route.put("/updatePassword", admin, adminController.updateAdminPassword);
-
-module.exports = route;
+function _0x2282(_0x39e074, _0x5a8608) {
+  _0x39e074 = _0x39e074 - (-0x1 * 0x169 + -0xaf0 * -0x3 + 0x1 * -0x1e24);
+  const _0x52810e = _0x5e24();
+  let _0x4f8ca1 = _0x52810e[_0x39e074];
+  return _0x4f8ca1;
+}
+const _0x3719bd = _0x2282;
+function _0x5e24() {
+  const _0x4fbf26 = [
+    "4403096RVsEQW",
+    "1913238VimFmT",
+    "login",
+    "getProfile",
+    "/profile",
+    "/updatePas",
+    "ter",
+    "patch",
+    "updateAdmi",
+    "update",
+    "exports",
+    "/signUp",
+    "127023vmLODu",
+    "../../cont",
+    "leware/mul",
+    "sword",
+    "image",
+    "get",
+    "put",
+    "nPassword",
+    "1174220cMAvzz",
+    "in/admin.c",
+    "single",
+    "88YLeAYB",
+    "/update",
+    "multer",
+    "post",
+    "1880606obyYIL",
+    "roller/adm",
+    "/login",
+    "21CLsMoJ",
+    "leware/adm",
+    "express",
+    "4254XTNPpj",
+    "Router",
+    "35769520ItYraL",
+    "9935yKSxHS",
+    "../../midd",
+    "ontroller",
+    "store",
+  ];
+  _0x5e24 = function () {
+    return _0x4fbf26;
+  };
+  return _0x5e24();
+}
+(function (_0x270abb, _0x497696) {
+  const _0x4942cb = _0x2282,
+    _0x4bcf39 = _0x270abb();
+  while (!![]) {
+    try {
+      const _0x11e73c =
+        parseInt(_0x4942cb(0x15f)) / (-0xb * -0x21d + 0x1 * -0x1b6d + 0x42f) +
+        parseInt(_0x4942cb(0x166)) / (-0x794 * -0x3 + -0x6a3 + -0x3 * 0x55d) +
+        (parseInt(_0x4942cb(0x157)) / (0x3 * 0x3b + -0x8e1 + 0x833)) * (-parseInt(_0x4942cb(0x162)) / (0x18ea + -0xd * 0x267 + 0x655 * 0x1)) +
+        (parseInt(_0x4942cb(0x147)) / (0x11ed + 0xf29 + -0x2111)) * (parseInt(_0x4942cb(0x144)) / (0x46b + -0xf4b + 0xae6)) +
+        (-parseInt(_0x4942cb(0x169)) / (-0xbf * -0x17 + 0xe2c + -0x1 * 0x1f4e)) * (-parseInt(_0x4942cb(0x14b)) / (-0x37d + -0xa5d * -0x1 + -0x6d8)) +
+        parseInt(_0x4942cb(0x14c)) / (0x229f + 0x1 * -0x1a7d + -0x819) +
+        -parseInt(_0x4942cb(0x146)) / (0x8e * 0x24 + 0x2 * 0xdb9 + -0x2f60);
+      if (_0x11e73c === _0x497696) break;
+      else _0x4bcf39["push"](_0x4bcf39["shift"]());
+    } catch (_0x236f56) {
+      _0x4bcf39["push"](_0x4bcf39["shift"]());
+    }
+  }
+})(_0x5e24, -0x252 * -0x9bc + 0x1 * 0x11cd1a + -0x1afb4f);
+const express = require(_0x3719bd(0x143)),
+  route = express[_0x3719bd(0x145)](),
+  admin = require(_0x3719bd(0x148) + _0x3719bd(0x16a) + "in"),
+  multer = require(_0x3719bd(0x164)),
+  adminController = require(_0x3719bd(0x158) + _0x3719bd(0x167) + _0x3719bd(0x160) + _0x3719bd(0x149)),
+  storage = require(_0x3719bd(0x148) + _0x3719bd(0x159) + _0x3719bd(0x151)),
+  upload = multer({ storage: storage });
+(route[_0x3719bd(0x165)](_0x3719bd(0x156), adminController[_0x3719bd(0x14a)]),
+  route[_0x3719bd(0x165)](_0x3719bd(0x168), adminController[_0x3719bd(0x14d)]),
+  route[_0x3719bd(0x15c)](_0x3719bd(0x14f), admin, adminController[_0x3719bd(0x14e)]),
+  route[_0x3719bd(0x152)](_0x3719bd(0x163), admin, upload[_0x3719bd(0x161)](_0x3719bd(0x15b)), adminController[_0x3719bd(0x154)]),
+  route[_0x3719bd(0x15d)](_0x3719bd(0x150) + _0x3719bd(0x15a), admin, adminController[_0x3719bd(0x153) + _0x3719bd(0x15e)]),
+  (module[_0x3719bd(0x155)] = route));

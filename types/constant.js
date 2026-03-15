@@ -6,7 +6,7 @@ exports.DOCTOR_PAYMENT_TYPE = {
 
 exports.DOCTOR_TYPE = {
   online: 1,
-  clinic: 2,
+  studio: 2,
   both: 3,
 };
 
@@ -67,8 +67,8 @@ exports.PAYMENT_GATEWAY = {
 
 exports.CANCEL_BY = {
   admin: 1,
-  patient: 2,
-  doctor: 3,
+  user: 2,
+  studio: 3,
 };
 
 exports.COUPON_TYPE = {
@@ -109,5 +109,5 @@ exports.CALL_TYPE = {
 
 exports.APPOINTMENT_TYPE = {
   ONLINE: 1,
-  CLINIC: 2,
+  IN_STUDIO: 2,
 };

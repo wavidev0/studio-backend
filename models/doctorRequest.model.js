@@ -22,19 +22,19 @@ const doctorRequestSchema = new mongoose.Schema(
       },
     ],
 
-    designation: { type: String, default: "" },
-    degree: [{ type: String, default: "" }],
+    designation: { type: String, default: "" }, // studio type
+    degree: [{ type: String, default: "" }],    // certifications
     language: [{ type: String, default: "" }],
     experience: { type: Number, default: 0 },
     charge: { type: Number, default: 0 },
 
-    type: { type: Number, default: 2, enum: DOCTOR_TYPE }, //offline online both
+    type: { type: Number, default: 2, enum: DOCTOR_TYPE }, // online / in-studio / both
 
-    clinicName: { type: String },
+    studioName: { type: String },   // formerly: clinicName
     address: { type: String },
 
     awards: [{ type: String, default: "" }],
-    expertise: [{ type: String, default: "" }],
+    equipment: [{ type: String, default: "" }],  // formerly: expertise
     yourSelf: { type: String, default: "" },
     education: { type: String, default: "" },
     experienceDetails: [{ type: String, default: "" }],

@@ -226,6 +226,58 @@ exports.delete = async (req, res) => {
   }
 };
 
+exports.createStudio = async (req, res) => {
+  try {
+    const { name, ownerName, mobile, email, password, country, city, address, pricePerHour, equipment, studioDescription, category } = req.body;
+
+    if (!name || !ownerName || !mobile || !email || !password || !country || !city || !address || !pricePerHour) {
+      if (req.files) req.files.forEach((f) => deleteFile(f));
+      return res.status(200).json({ status: false, message: "Required fields are missing" });
+    }
+
+    const existing = await Doctor.findOne({ email: email.trim(), isDelete: false });
+    if (existing) {
+      if (req.files) req.files.forEach((f) => deleteFile(f));
+      return res.status(200).json({ status: false, message: "Email already registered" });
+    }
+
+    const hashedPassword = password;
+
+    const images = req.files ? req.files.map((f) => process.env.baseURL + f.path) : [];
+    const image = images.length > 0 ? images[0] : "";
+
+    const equipmentArr = equipment
+      ? Array.isArray(equipment) ? equipment : equipment.split(",").map((e) => e.trim())
+      : [];
+
+    const studio = new Doctor({
+      uniqueId: Math.floor(Math.random() * 1000000 + 999999),
+      name: ownerName,
+      studioName: name,
+      mobile,
+      email: email.trim(),
+      password: hashedPassword,
+      country,
+      address,
+      pricePerHour: Number(pricePerHour),
+      charge: Number(pricePerHour),
+      equipment: equipmentArr,
+      studioDescription,
+      yourSelf: studioDescription,
+      image,
+      service: category ? (Array.isArray(category) ? category : [category]) : [],
+      designation: city,
+    });
+
+    await studio.save();
+
+    return res.status(200).json({ status: true, message: "Studio created successfully", data: studio });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ status: false, error: error.message || "Internal Server Error" });
+  }
+};
+
 exports.updateProfile = async (req, res) => {
   try {
     if (!req.query.doctorId) {

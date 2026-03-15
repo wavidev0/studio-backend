@@ -29,7 +29,7 @@ const doctorSchema = new mongoose.Schema(
     currentBookingCount: { type: Number, default: 0 },
     wallet: { type: Number, default: 0 },
     totalWallet: { type: Number, default: 0 },
-    patients: { type: Number, default: 0 },
+    creators: { type: Number, default: 0 }, // formerly: patients
 
     service: [
       {
@@ -40,20 +40,22 @@ const doctorSchema = new mongoose.Schema(
 
     charge: { type: Number, default: 0 },
     commission: { type: Number, default: 0 },
-    designation: { type: String, default: "" },
-    degree: [{ type: String, default: "" }],
+    designation: { type: String, default: "" }, // studio type / role
+    degree: [{ type: String, default: "" }],    // certifications
     language: [{ type: String, default: "" }],
-    experience: { type: Number, default: 1 },
-    type: { type: Number, default: 3, enum: DOCTOR_TYPE }, //offline online both
+    experience: { type: Number, default: 1 },   // years in operation
+    studioDescription: { type: String, default: "" }, // about the studio
+    pricePerHour: { type: Number, default: 0 },
+    type: { type: Number, default: 3, enum: DOCTOR_TYPE }, // online / in-studio / both
 
     latitude: { type: String, default: "" },
     longitude: { type: String, default: "" },
     country: { type: String, default: "" },
-    clinicName: { type: String, default: "" },
+    studioName: { type: String, default: "" },  // formerly: clinicName
     address: { type: String, default: "" },
 
     awards: [{ type: String, default: "" }],
-    expertise: [{ type: String, default: "" }],
+    equipment: [{ type: String, default: "" }],  // formerly: expertise
     yourSelf: { type: String, default: "" },
     education: { type: String, default: "" },
     experienceDetails: [{ type: String, default: "" }],
